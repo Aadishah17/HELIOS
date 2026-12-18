@@ -21,7 +21,9 @@ Each checked item links to evidence or gives a command. Local tests, emulator ch
 - [x] [Live AWS verification](docs/TESTING.md#live-aws-verification) covers the hosted web client, Android emulator and Lambda traces.
 - [ ] Verify production Android App Links with the release signing certificate.
 - [ ] Real outdoor sensor and camera checks need a physical Android handset.
-- [ ] Publication, check-in, verification and submission stay with the entrant unless explicitly authorized.
+- [x] Published the [repository](https://github.com/Aadishah17/HELIOS) and [public demo](https://www.youtube.com/watch?v=qiZ3b0tULs0). The solo entrant confirmed event check-in and student verification.
+- [x] The entrant confirmed the public YouTube video plays while signed out.
+- [ ] Review the [Winter Hacks form](https://www.wemakedevs.org/aws/winter/submit) and obtain final approval before submitting.
 
 The log below preserves earlier observations and next actions as they were recorded. The checklist above and [release evidence](docs/TESTING.md) supersede earlier status reports.
 
@@ -114,3 +116,5 @@ Working commands assume Python 3.12, backend and repository root on PYTHONPATH, 
 
 - [x] Reviewed both source revisions and tested the release ZIP. Preserved the original Git tree, message and timestamps in the public history while replacing the first commit's private email with the owner's GitHub no-reply address. The original commit remains local.
 - [x] Rechecked web, service and infrastructure dependencies with npm audit and pip-audit. No known advisories were returned. Reviewed images, tracked files, the solo [write-up](docs/SUBMISSION.md) and third-party credits.
+- [x] Verified the public video ID, channel, title and description. YouTube reports 2 minutes 46 seconds.
+- [x] Reproduced the hosted Linux reference difference. Rounded the detour limit and sun gain to microseconds in the audit fixture. Windows and Ubuntu matched all 598 walks. Verified immediate POSIX server restarts and active listener rejection. [Hosted checks](https://github.com/Aadishah17/HELIOS/actions/workflows/verify.yml) track each revision.

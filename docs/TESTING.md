@@ -95,4 +95,4 @@ Follow [the Android instructions](ANDROID.md) to install the debug app and test 
 - [ ] A physical Android device for GPS, compass, optical QR capture, camera calibration, TalkBack and sustained frame pacing. Emulator measurements include missed deadlines. Desktop software rendering averaged 59.9 frames/s over the test window and 60.0 between the first and last submissions. Physical display pacing remains unverified. See [performance definitions](WEB.md).
 - [ ] Confirm delivery if an alert threshold is crossed. Teardown is deferred while the approved demo is online.
 - [ ] Owned HTTPS domain and actual app-signing certificate for verified App Links. Release signing keys remain outside this repository.
-- [ ] Hosted CI, public browser and assistive technology validation. GitHub-hosted jobs, event check-in, public repository, video publishing and submission remain unexecuted. See the [entrant checklist](SUBMISSION.md).
+- [ ] Manual assistive technology checks and final event submission. See the [hosted checks for each revision](https://github.com/Aadishah17/HELIOS/actions/workflows/verify.yml) and the [entry with public demo](SUBMISSION.md).

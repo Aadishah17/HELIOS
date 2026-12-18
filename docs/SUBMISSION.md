@@ -1,6 +1,6 @@
 # HELIOS · A winter walk through time
 
-**Solo entry by [Aadi Shah](https://github.com/Aadishah17) for AWS Winter Hacks.** [Try HELIOS](https://main.d1c4je2njhvj3c.amplifyapp.com/route) · [Walkthrough](DEMO_SCRIPT.md)
+**Solo entry by [Aadi Shah](https://github.com/Aadishah17) for AWS Winter Hacks.** [Try HELIOS](https://main.d1c4je2njhvj3c.amplifyapp.com/route) · [Watch the demo](https://www.youtube.com/watch?v=qiZ3b0tULs0) · [Source](https://github.com/Aadishah17/HELIOS) · [Script](DEMO_SCRIPT.md)
 
 ## Why build this?
 

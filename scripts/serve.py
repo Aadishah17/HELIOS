@@ -21,6 +21,9 @@ HOST = "127.0.0.1"
 
 def require_free(port: int) -> None:
     with socket.socket() as probe:
+        # Match the POSIX server's restart behaviour after connections enter TIME_WAIT.
+        if os.name == "posix":
+            probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         try:
             probe.bind((HOST, port))
         except OSError as exc:

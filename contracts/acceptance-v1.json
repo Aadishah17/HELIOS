@@ -187,7 +187,7 @@
           "sunSeconds": 413.3714412,
           "addedSeconds": 86.8300714,
           "sunPct": 91.5598325,
-          "gainedSunSeconds": 234.7367262,
+          "gainedSunSeconds": 234.736726,
           "stateMismatches": []
         },
         "shaded": {
@@ -255,7 +255,7 @@
           "sunSeconds": 109.353175,
           "addedSeconds": 99.5036949,
           "sunPct": 23.5598546,
-          "gainedSunSeconds": -69.2815399,
+          "gainedSunSeconds": -69.28154,
           "stateMismatches": []
         },
         "balanced": {
@@ -315,7 +315,7 @@
           "sunSeconds": 397.7848527,
           "addedSeconds": 71.243483,
           "sunPct": 91.2580286,
-          "gainedSunSeconds": 219.1501378,
+          "gainedSunSeconds": 219.150138,
           "stateMismatches": []
         }
       }
@@ -513,7 +513,7 @@
           "sunSeconds": 79.9251398,
           "addedSeconds": 26.5116542,
           "sunPct": 20.4329332,
-          "gainedSunSeconds": -87.0826217,
+          "gainedSunSeconds": -87.082622,
           "stateMismatches": []
         },
         "balanced": {
@@ -573,7 +573,7 @@
           "sunSeconds": 382.7727381,
           "addedSeconds": 71.243483,
           "sunPct": 87.8140161,
-          "gainedSunSeconds": 215.7649766,
+          "gainedSunSeconds": 215.764977,
           "stateMismatches": []
         }
       }
@@ -771,7 +771,7 @@
           "sunSeconds": 79.9251398,
           "addedSeconds": 26.5116542,
           "sunPct": 20.4329332,
-          "gainedSunSeconds": -87.0826217,
+          "gainedSunSeconds": -87.082622,
           "stateMismatches": []
         },
         "balanced": {
@@ -831,7 +831,7 @@
           "sunSeconds": 382.7727381,
           "addedSeconds": 71.243483,
           "sunPct": 87.8140161,
-          "gainedSunSeconds": 215.7649766,
+          "gainedSunSeconds": 215.764977,
           "stateMismatches": []
         }
       }

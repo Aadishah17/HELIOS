@@ -140,12 +140,26 @@ jobs:
         shell: bash
         run: |
           sudo setfacl -m "u:$(whoami):rw" /dev/kvm
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/helios-avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          df -h "$ANDROID_AVD_HOME"
           echo no | avdmanager create avd -n helios_ci -k "system-images;android-37.0;google_apis_playstore;x86_64" --device pixel_6
-          "$ANDROID_HOME/emulator/emulator" -avd helios_ci -no-window -no-audio -no-snapshot -gpu swiftshader -no-boot-anim -camera-back none -camera-front none >"$RUNNER_TEMP/helios-emulator.log" 2>&1 &
+          # Keep the writable partition within the space left after Gradle and the SDK.
+          sed -i '/^disk.dataPartition.size=/d' "$ANDROID_AVD_HOME/helios_ci.avd/config.ini"
+          echo 'disk.dataPartition.size=3G' >> "$ANDROID_AVD_HOME/helios_ci.avd/config.ini"
+          adb start-server
+          "$ANDROID_HOME/emulator/emulator" -avd helios_ci -no-window -no-audio -no-snapshot -gpu swiftshader -no-boot-anim -camera-back none -camera-front none -cores 2 -memory 2048 >"$RUNNER_TEMP/helios-emulator.log" 2>&1 &
           emu=$!
           trap 'kill "$emu" 2>/dev/null || true' EXIT
-          timeout 150 adb wait-for-device
-          timeout 240 bash -c 'until [[ $(adb shell getprop sys.boot_completed | tr -d "\r") == 1 ]]; do sleep 2; done'
+          deadline=$((SECONDS + 390))
+          until [[ $(timeout 8 adb shell getprop sys.boot_completed 2>/dev/null | tr -d "\r") == 1 ]]; do
+            if ! kill -0 "$emu" 2>/dev/null || (( SECONDS >= deadline )); then
+              adb devices
+              tail -80 "$RUNNER_TEMP/helios-emulator.log"
+              exit 1
+            fi
+            sleep 2
+          done
           adb shell input keyevent 82
           adb shell settings put global window_animation_scale 0
           adb shell settings put global transition_animation_scale 0

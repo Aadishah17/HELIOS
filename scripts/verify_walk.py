@@ -212,7 +212,7 @@ def compute() -> tuple[Data, list[PathNodes], list[np.ndarray], np.ndarray, np.n
             "pathCount": len(paths),
             "uniqueTimedRays": len(points),
             "sampleVisits": sum(map(len, samples)),
-            "maxExtraSeconds": (cap - targets[a]) / speed,
+            "maxExtraSeconds": round((cap - targets[a]) / speed, 6),
             "originNode": a,
             "destinationNode": b,
             "pointBefore": "sun",
@@ -298,7 +298,8 @@ def check_service() -> Data:
                 "sunSeconds": round(float(sun[j]), 7),
                 "addedSeconds": round(float(costs[j] - costs.min()), 7),
                 "sunPct": round(float(100 * sun[j] / costs[j]), 7),
-                "gainedSunSeconds": round(float(sun[j] - sun[ranks["fastest"]]), 7),
+                # Subtracting two geodesic sums can shift the seventh decimal across platforms.
+                "gainedSunSeconds": round(float(sun[j] - sun[ranks["fastest"]]), 6),
                 "stateMismatches": mismatches,
             }
         report = study(SimulationRequest(walk=w, point=area.inspection))
