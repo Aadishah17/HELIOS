@@ -293,7 +293,7 @@ class Deployment:
                 or not 1 <= available == limits["ConcurrentExecutions"] <= 10
             ):
                 raise SystemExit(
-                    "Shared capacity requires a regional quota of 1–10, no reserved "
+                    "Shared capacity requires a regional quota of 1 to 10, no reserved "
                     "functions and no reserved-cap dashboard."
                 )
             print("Shared regional Lambda pool, no dedicated reservation:", available)

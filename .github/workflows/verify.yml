@@ -127,7 +127,11 @@ jobs:
         working-directory: android
         run: |
           echo "621008afc4f5d59357fcf06ffa644dd5aade5e091bdc363742710445f73cdaf8  gradle/wrapper/gradle-wrapper.jar" | sha256sum -c -
-          sdkmanager "platforms;android-37.0" "build-tools;37.0.0" "platform-tools" "emulator" "system-images;android-37.0;google_apis_playstore;x86_64"
+          tools="$ANDROID_HOME/cmdline-tools/latest/bin"
+          test -x "$tools/sdkmanager"
+          echo "$tools" >> "$GITHUB_PATH"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          "$tools/sdkmanager" --sdk_root="$ANDROID_HOME" "platforms;android-37.0" "build-tools;37.0.0" "platform-tools" "emulator" "system-images;android-37.0;google_apis_playstore;x86_64"
       - name: Build and lint against the locked dependencies
         working-directory: android
         run: ./gradlew --no-daemon assembleDebug assembleDebugAndroidTest testDebugUnitTest lintDebug
