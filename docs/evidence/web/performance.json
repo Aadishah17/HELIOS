@@ -1,8 +1,8 @@
 {
-  "capturedAt": "2026-12-18T05:54:43.204Z",
+  "capturedAt": "2026-12-18T06:38:24.233Z",
   "client": "Headless Chromium 160.0.8195.19",
   "device": "Browser viewports at DPR 1 on win32 x64",
-  "method": "Navigation start to two animation frames after WebGL, route paths and Compare walks are present. Warm latency includes a Playwright click and the local HTTP response body. Cadence counts animation frames with a WebGL clear during alternating zoom controls, not physical display refresh.",
+  "method": "Navigation start to two animation frames after WebGL, route paths and Compare walks are present. Warm latency includes a Playwright click and the local HTTP response body. Cadence counts animation frames with a WebGL clear during alternating zoom controls. fps covers the entire test window, activeFps measures intervals between first and last submissions. Neither measures physical display refresh.",
   "runs": [
     {
       "viewport": [
@@ -10,18 +10,23 @@
         900
       ],
       "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
-      "sceneMs": 1356,
+      "sceneMs": 1208,
       "warmMs": [
-        102,
+        129,
+        101,
         97,
-        98,
-        98
+        85
       ],
       "cadence": {
-        "elapsedMs": 4308,
-        "renderFrames": 116,
-        "fps": 26.9,
-        "medianGapMs": 33
+        "elapsedMs": 4306,
+        "renderFrames": 258,
+        "fps": 59.9,
+        "activeFps": 60,
+        "routeMoved": true,
+        "medianGapMs": 17,
+        "p95GapMs": 17,
+        "stillWidth": 1484,
+        "minWidth": 598
       },
       "source": "local",
       "model": "1.1.1",
@@ -33,18 +38,23 @@
         844
       ],
       "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
-      "sceneMs": 1204,
+      "sceneMs": 1086,
       "warmMs": [
-        111,
-        88,
-        82,
-        86
+        73,
+        67,
+        64,
+        66
       ],
       "cadence": {
-        "elapsedMs": 4308,
-        "renderFrames": 174,
-        "fps": 40.4,
-        "medianGapMs": 17
+        "elapsedMs": 4300,
+        "renderFrames": 256,
+        "fps": 59.5,
+        "activeFps": 59.8,
+        "routeMoved": true,
+        "medianGapMs": 17,
+        "p95GapMs": 17,
+        "stillWidth": 585,
+        "minWidth": 390
       },
       "source": "local",
       "model": "1.1.1",

@@ -62,11 +62,18 @@ test('record local readiness, warm walk latency and active map rendering cadence
       }
       const duration = 4300
       const times: number[] = []
+      const stillWidth = canvas.width
+      const route = document.querySelector('.map-overlay g[data-route-id] path')!
+      const beforeZoom = route.getAttribute('d')
+      let minWidth = stillWidth
       let latestStep = -1
       const started = performance.now()
       await new Promise<void>((resolve) => {
         function check(t: number) {
-          if (drawn) times.push(t)
+          if (drawn) {
+            times.push(t)
+            minWidth = Math.min(minWidth, canvas.width)
+          }
           drawn = false
           const elapsed = performance.now() - started
           if (elapsed >= duration) {
@@ -95,10 +102,45 @@ test('record local readiness, warm walk latency and active map rendering cadence
         elapsedMs: elapsed,
         renderFrames: times.length,
         fps: Number(((1000 * times.length) / elapsed).toFixed(1)),
+        activeFps: Number(((1000 * (times.length - 1)) / (times.at(-1)! - times[0]!)).toFixed(1)),
+        routeMoved: beforeZoom !== route.getAttribute('d'),
         medianGapMs: Math.round(values[Math.floor(values.length * 0.5)] ?? 0),
+        p95GapMs: Math.round(values[Math.floor(values.length * 0.95)] ?? 0),
+        stillWidth,
+        minWidth,
       }
     })
     expect(cadence.renderFrames).toBeGreaterThan(3)
+    expect(cadence.routeMoved).toBe(true)
+    await expect
+      .poll(() =>
+        page
+          .locator('canvas')
+          .first()
+          .evaluate((c) => (c as HTMLCanvasElement).width),
+      )
+      .toBe(cadence.stillWidth)
+    if (width === 1440) {
+      const canvas = page.locator('.maplibregl-canvas')
+      const path = page.locator('.map-overlay g[data-route-id] path').first()
+      const beforeDrag = await path.getAttribute('d')
+      const box = (await canvas.boundingBox())!
+      const x = box.x + box.width / 2
+      const y = box.y + box.height / 2
+      await page.mouse.move(x, y)
+      await page.mouse.down()
+      await page.mouse.move(x + 75, y + 25, { steps: 8 })
+      await page.mouse.up()
+      await expect.poll(() => path.getAttribute('d')).not.toBe(beforeDrag)
+      const buffer = () => canvas.evaluate((el) => (el as HTMLCanvasElement).width)
+      await expect.poll(buffer).toBe(cadence.stillWidth)
+      await button(page, 'Settings').click()
+      const detail = page.getByRole('checkbox', { name: 'Reduce map detail' })
+      await detail.check()
+      await expect.poll(buffer).toBeLessThan(cadence.stillWidth)
+      await detail.uncheck()
+      await expect.poll(buffer).toBe(cadence.stillWidth)
+    }
     const meta = (await compared.json()).meta
     runs.push({
       viewport: [width, height],
@@ -117,7 +159,7 @@ test('record local readiness, warm walk latency and active map rendering cadence
     client: 'Headless Chromium ' + browser.version(),
     device: 'Browser viewports at DPR 1 on ' + process.platform + ' ' + process.arch,
     method:
-      'Navigation start to two animation frames after WebGL, route paths and Compare walks are present. Warm latency includes a Playwright click and the local HTTP response body. Cadence counts animation frames with a WebGL clear during alternating zoom controls, not physical display refresh.',
+      'Navigation start to two animation frames after WebGL, route paths and Compare walks are present. Warm latency includes a Playwright click and the local HTTP response body. Cadence counts animation frames with a WebGL clear during alternating zoom controls. fps covers the entire test window, activeFps measures intervals between first and last submissions. Neither measures physical display refresh.',
     runs,
   }
   console.log(JSON.stringify(summary))

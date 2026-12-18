@@ -44,7 +44,7 @@ def run(
         for key, value in os.environ.items()
         if not key.startswith(("VITE_", "HELIOS_"))
     }
-    if args[:2] != ("sam", "deploy"):
+    if args[:2] not in (("sam", "deploy"), ("sam", "package")):
         # Never forward a caller's AWS session to the browser build or local Lambda.
         env = {k: v for k, v in env.items() if not k.startswith("AWS_")}
         env.update(

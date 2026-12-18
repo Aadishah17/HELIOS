@@ -142,7 +142,10 @@ class Deployment(unittest.TestCase):
 
         self.session.client.side_effect = aws_client
         self.sts = aws_client("sts")
-        self.sts.get_caller_identity.return_value = {"Account": ACCOUNT}
+        self.sts.get_caller_identity.return_value = {
+            "Account": ACCOUNT,
+            "Arn": f"arn:aws:iam::{ACCOUNT}:user/deployer",
+        }
         self.target = cloud.Deployment(ACCOUNT, REGION, "demo")
         self.fn = aws_client("lambda")
         self.fn.get_account_settings.return_value = {
@@ -150,7 +153,13 @@ class Deployment(unittest.TestCase):
         }
         self.regional = aws_client("cloudformation")
         self.billing = aws_client("cloudformation", "us-east-1")
-        self.args = Namespace(concurrency=4, dashboard=False, budget=10)
+        self.args = Namespace(
+            concurrency=4,
+            dashboard=False,
+            budget=10,
+            existing_role=False,
+            stage_image_only=False,
+        )
         self.enterContext(
             patch.dict(os.environ, {"HELIOS_ALERT_EMAIL": "unit@example.invalid"})
         )
@@ -165,6 +174,15 @@ class Deployment(unittest.TestCase):
         ]:
             with self.assertRaises(SystemExit):
                 cloud.Deployment(account, region, env)
+
+    def test_root_identity_cannot_deploy(self):
+        self.sts.get_caller_identity.return_value["Arn"] = (
+            f"arn:aws:iam::{ACCOUNT}:root"
+        )
+        with self.assertRaisesRegex(SystemExit, "non-root"):
+            cloud.Deployment(ACCOUNT, REGION, "demo")
+        self.billing.create_stack.assert_not_called()
+        self.regional.create_stack.assert_not_called()
 
     def test_explicit_operator_flags(self):
         for command in [
@@ -231,6 +249,113 @@ class Deployment(unittest.TestCase):
         self.regional.create_stack.assert_not_called()
 
     def test_deploy_order_and_scope(self):
+        self.check_order("SharedCapacity=false", "MaxConcurrent=4")
+
+    def test_small_account_requires_explicit_opt_in(self):
+        self.fn.get_account_settings.return_value["AccountLimit"] = {
+            "UnreservedConcurrentExecutions": 10,
+            "ConcurrentExecutions": 10,
+        }
+        with (
+            patch.object(self.target, "stack", return_value=None),
+            self.assertRaises(SystemExit),
+        ):
+            self.target.deploy(self.args)
+        self.args.concurrency = None
+        self.args.existing_role = True
+        self.check_order("SharedCapacity=true", "MaxConcurrent=10")
+
+    def test_shared_mode_refuses_larger_or_reserved_accounts(self):
+        self.args.concurrency = None
+        for quota, free in [(11, 11), (10, 8), (0, 0)]:
+            self.fn.get_account_settings.return_value["AccountLimit"] = {
+                "UnreservedConcurrentExecutions": free,
+                "ConcurrentExecutions": quota,
+            }
+            with (
+                patch.object(self.target, "stack", return_value=None),
+                self.assertRaises(SystemExit),
+            ):
+                self.target.deploy(self.args)
+        self.billing.create_stack.assert_not_called()
+
+    def test_deployment_checks_image_and_notification_recipient(self):
+        fn = self.fn.get_function
+        fn.return_value = {"Code": {"ResolvedImageUri": "repo@sha256:verified"}}
+        billing = self.session.client("budgets", region_name="us-east-1")
+        billing.describe_budget.return_value = {
+            "Budget": {
+                "BudgetLimit": {"Amount": "10", "Unit": "USD"},
+                "TimeUnit": "MONTHLY",
+            }
+        }
+        billing.describe_notifications_for_budget.return_value = {
+            "Notifications": [{"Threshold": 50}]
+        }
+        address = {"SubscriptionType": "EMAIL", "Address": "unit@example.invalid"}
+        billing.describe_subscribers_for_notification.return_value = {
+            "Subscribers": [address]
+        }
+        args = [
+            "cloud.py",
+            "--account",
+            ACCOUNT,
+            "--environment",
+            "demo",
+            "verify",
+            "--deployment-state",
+            "--approve-test-traffic",
+        ]
+        with (
+            tempfile.TemporaryDirectory() as folder,
+            patch.object(release, "BUILD", Path(folder)),
+            patch.object(cloud, "Deployment", return_value=self.target),
+            patch.object(self.target, "outputs", return_value={"LambdaName": "demo"}),
+            patch.object(sys, "argv", args),
+            redirect_stdout(io.StringIO()),
+        ):
+            (Path(folder) / "registry-scan.json").write_text(
+                json.dumps({"digest": "sha256:verified", "status": "COMPLETE"})
+            )
+            cloud.main()
+            address["Address"] = "other@example.invalid"
+            with self.assertRaisesRegex(SystemExit, "email"):
+                cloud.main()
+            fn.return_value["Code"]["ResolvedImageUri"] = "repo@sha256:other"
+            with self.assertRaisesRegex(SystemExit, "image"):
+                cloud.main()
+
+    def test_stage_image_without_deploying_api(self):
+        self.args.stage_image_only = True
+        assets = {"DatasetBucket": BUCKET, "ImageRepository": "registry"}
+        with (
+            patch.object(self.target, "stack", return_value=None),
+            patch.object(self.target, "apply") as apply,
+            patch.object(
+                self.target,
+                "image_template",
+                side_effect=[
+                    Path("template.yaml"),
+                    release.BUILD / "previous-image.yaml",
+                ],
+            ),
+            patch.object(self.target, "outputs", return_value=assets),
+            patch.object(cloud, "seed"),
+            patch.object(release, "build"),
+            patch.object(release, "invoke"),
+            patch.object(release, "suite"),
+            patch.object(release, "check"),
+            patch.object(release, "run") as run,
+        ):
+            self.target.deploy(self.args)
+        self.assertEqual(run.call_args.args[:2], ("sam", "package"))
+        self.assertEqual(run.call_count, 1)
+        self.assertEqual(apply.call_count, 2)
+
+    def test_retry_omits_upload_mapping_for_verified_remote_image(self):
+        self.check_order("SharedCapacity=false", "MaxConcurrent=4", reuse=True)
+
+    def check_order(self, mode, limit, reuse=False):
         assets = {
             "DatasetBucket": BUCKET,
             "ImageRepository": "registry",
@@ -244,7 +369,11 @@ class Deployment(unittest.TestCase):
             patch.object(self.target, "stack", return_value=None),
             patch.object(self.target, "apply") as apply,
             patch.object(
-                self.target, "image_template", return_value=Path("template.yaml")
+                self.target,
+                "image_template",
+                return_value=release.BUILD / "previous-image.yaml"
+                if reuse
+                else Path("template.yaml"),
             ),
             patch.object(self.target, "outputs", side_effect=[assets, api]),
             patch.object(cloud, "seed") as seed,
@@ -262,8 +391,19 @@ class Deployment(unittest.TestCase):
         self.assertEqual(apply.call_args.kwargs["ApiOrigin"], api["ApiOrigin"])
         self.assertEqual(seed.call_args.args[-1], BUCKET)
         self.assertIn("--confirm-changeset", run.call_args.args)
-        self.assertIn("ApiFunction=registry", run.call_args.args)
+        self.assertEqual("--image-repositories" in run.call_args.args, not reuse)
+        self.assertEqual("--image-repository" in run.call_args.args, reuse)
+        if reuse:
+            i = run.call_args.args.index("--image-repository")
+            self.assertEqual(run.call_args.args[i + 1], "registry")
+        self.assertEqual("ApiFunction=registry" in run.call_args.args, not reuse)
         self.assertIn("EnableDashboard=false", run.call_args.args)
+        self.assertIn(mode, run.call_args.args)
+        self.assertIn(
+            f"UseExistingRole={str(self.args.existing_role).lower()}",
+            run.call_args.args,
+        )
+        self.assertIn(limit, run.call_args.args)
         self.assertIn("WebOrigin=https://web.example", run.call_args.args)
 
     def test_ecr_reuse_only_when_digest_matches(self):

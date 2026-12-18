@@ -88,7 +88,7 @@ export default function Options() {
             Reduce map detail
           </label>
           <p>
-            Hide roof outlines on slower devices. Use the flat view for analytical shadow polygons.
+            Hide roof outlines and reduce rendering resolution. Route calculations stay the same.
           </p>
         </div>
         <Offline />

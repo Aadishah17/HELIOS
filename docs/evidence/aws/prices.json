@@ -1,5 +1,5 @@
 {
-  "retrieved": "2026-12-17",
+  "retrieved": "2026-12-18",
   "rates": {
     "api": {
       "sku": "S2BWD3VP3K4M5Q9P",
@@ -130,8 +130,8 @@
     "logs": {
       "sku": "JBQP6QEETS2BK5DQ",
       "usage": "APS3-DataProcessing-Bytes",
-      "url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261211174547/ap-south-1/index.json",
-      "published": "2026-12-11T17:45:47Z",
+      "url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/ap-south-1/index.json",
+      "published": "2026-12-17T17:17:58Z",
       "beginRange": 0,
       "unit": "GB",
       "usd": "0.6700000000"
@@ -139,8 +139,8 @@
     "retention": {
       "sku": "M9PG5USRE2QBB6FU",
       "usage": "APS3-TimedStorage-ByteHrs",
-      "url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261211174547/ap-south-1/index.json",
-      "published": "2026-12-11T17:45:47Z",
+      "url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/ap-south-1/index.json",
+      "published": "2026-12-17T17:17:58Z",
       "beginRange": 0,
       "unit": "GB-Mo",
       "usd": "0.0300000000"
@@ -148,8 +148,8 @@
     "alarms": {
       "sku": "MBFPHE42AKJWSCZH",
       "usage": "APS3-CW:AlarmMonitorUsage",
-      "url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261211174547/ap-south-1/index.json",
-      "published": "2026-12-11T17:45:47Z",
+      "url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/ap-south-1/index.json",
+      "published": "2026-12-17T17:17:58Z",
       "beginRange": 0,
       "unit": "Alarms",
       "usd": "0.1000000000"
@@ -157,8 +157,8 @@
     "dashboard": {
       "sku": "5P8PBB6MXV325TDC",
       "usage": "DashboardsUsageHour-Basic",
-      "url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261211174547/index.json",
-      "published": "2026-12-11T17:45:47Z",
+      "url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/index.json",
+      "published": "2026-12-17T17:17:58Z",
       "beginRange": 0,
       "unit": "Dashboards",
       "usd": "3.0000000000"

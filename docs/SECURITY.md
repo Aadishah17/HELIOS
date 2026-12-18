@@ -17,7 +17,9 @@ This is a source review of model 1.1.1. The [architecture](ARCHITECTURE.md) cove
 
 Review the endpoints, departure, inspection point, map centre, virtual building positions, Lens coordinates and simulation inputs. The [server consent check](../backend/helios/scenarios.py#L180) requires `includeLocation=true` for non-demo endpoints, an inspection point outside the public set or a non-public Lens location. This is a declaration from the client. It cannot establish what a person saw.
 
-The server check does **not** inspect the map centre or building edits. [Android](../android/app/src/main/kotlin/dev/helios/walk/domain/Journey.kt#L29) substitutes the public centre by default. [Web](../web/src/components/ShareTools.tsx#L88) shows the centre in the preview and resets a previous private Lens focus when returning to the default inspection point after clearing Lens. A panned centre can still be shared. Reset the camera before saving if that position is sensitive. Custom clients should discard any device-derived centre by default and ask before including it.
+The server does **not** check the map centre or building edits. [Android](../android/app/src/main/kotlin/dev/helios/walk/domain/Journey.kt#L37) uses the public neighbourhood centre unless the sender approves location sharing. [Web](../web/src/components/ShareTools.tsx#L97) defaults to that public centre for saves and links, preserving zoom, pitch and bearing. A separate checkbox lets the sender include the current or saved centre. The preview shows the outgoing coordinates. Route endpoints, selected points, Lens locations and building positions can still reveal a location.
+
+A link exposes the entire immutable snapshot. When a saved view has a custom centre, the web preview explains that omitting it will recalculate and save a separate copy with the public centre. The original and its existing links stay unchanged. Including the saved centre reuses the original result. [Client tests](../web/test/share-camera.test.tsx) cover both paths and withdrawal of consent after a failed link request.
 
 ## Access and retention
 

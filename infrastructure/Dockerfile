@@ -12,6 +12,11 @@ RUN python -m pip install --disable-pip-version-check --no-cache-dir --no-compil
         --require-hashes --only-binary=:all: -r requirements.txt --target "${LAMBDA_TASK_ROOT}" \
     && python -c "import cv2, shapely, numpy, pyproj, networkx, astral, fastapi, mangum, boto3"
 
+# Pin the signed Amazon Linux security updates separately from the Lambda base.
+RUN dnf --releasever=2023.12.20261217 --setopt=install_weak_deps=0 -y upgrade \
+    && dnf clean all \
+    && python -c "import cv2, shapely, numpy, pyproj, networkx, astral, fastapi, mangum, boto3"
+
 COPY helios/ ${LAMBDA_TASK_ROOT}/helios/
 COPY data/ ${LAMBDA_TASK_ROOT}/data/
 CMD ["helios.main.handler"]

@@ -15,7 +15,7 @@ try {
         const canvas = document.createElement('canvas')
         canvas.width = canvas.height = size
         const context = canvas.getContext('2d')
-        context.fillStyle = '#101827'
+        context.fillStyle = '#000000'
         context.fillRect(0, 0, size, size)
         const image = new Image()
         image.src =

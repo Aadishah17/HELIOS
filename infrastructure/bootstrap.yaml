@@ -91,6 +91,9 @@ Resources:
   Hosting:
     Type: AWS::Amplify::App
     Properties:
+      Tags:
+        - {Key: Project, Value: HELIOS}
+        - {Key: Environment, Value: !Ref Environment}
       Name: !Sub 'helios-${Environment}'
       Platform: WEB
       # Only these are SPA routes. Missing assets and /.well-known must remain real 404s.
@@ -155,6 +158,9 @@ Resources:
   MainBranch:
     Type: AWS::Amplify::Branch
     Properties:
+      Tags:
+        - {Key: Project, Value: HELIOS}
+        - {Key: Environment, Value: !Ref Environment}
       AppId: !GetAtt Hosting.AppId
       BranchName: main
       EnableAutoBuild: false

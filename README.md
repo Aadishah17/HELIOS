@@ -8,6 +8,16 @@ On the modelled 08:00 walk from Rajiv Chowk Metro Gate No 3 to Palika Park in Ne
 
 HELIOS lets you change the city and repeat the calculation. Plan a walk in **Route**, add a high-rise in **Twin**, test a cold wave in **Winterverse**, find a sunny seat in **Thermal** and use **Lens** to reconstruct when a shadow could have been photographed. The React website and native Kotlin app use the same versioned Python service and the same neighbourhood.
 
+Both clients use an AMOLED theme with black panels and gold sunlight cues. In the web map, **Settings → Reduce map detail** lowers drawing resolution and hides roof outlines. The routes and simulated conditions stay the same. See [desktop measurements](docs/WEB.md#measured-local-performance) and [Android checks](docs/ANDROID.md).
+
+## Hosted demo
+
+[Hackathon write-up](docs/SUBMISSION.md) · [2:45 walkthrough](docs/DEMO_SCRIPT.md)
+
+[Compare the walks](https://main.d1c4je2njhvj3c.amplifyapp.com/route) · [Open the digital twin](https://main.d1c4je2njhvj3c.amplifyapp.com/twin) · [API health](https://f7pr8v1vdj.execute-api.ap-south-1.amazonaws.com/api/v1/health)
+
+The Amplify website and Android debug build reached the Mumbai API. Both calculations matched their [CloudWatch Lambda reports](docs/evidence/aws/live-verification.json). [Verification details](docs/TESTING.md#live-aws-verification) distinguish live requests from local tests.
+
 ## Start the local demo
 
 Use Python 3.12, uv and Node.js 22.12 or newer with npm. The initial install needs network access. The map, street graph and calibrated example are included. There is no account setup, API key, live weather dependency or map service to configure. Run from the repository root.
@@ -73,6 +83,6 @@ Remove the tunnel with `adb -d reverse --remove tcp:8000` when finished. See [An
 | Where does AWS fit? | [SAM setup](docs/AWS_SETUP.md) · [Local invocation evidence](docs/evidence/aws/sam-local.json) · [Deployment and removal](docs/DEPLOYMENT.md) · [Costs](docs/COSTS.md) |
 | How do I show the build? | [165-second script](docs/DEMO_SCRIPT.md) · [Write-up and AI disclosure](docs/SUBMISSION.md) |
 
-The Lambda image was exercised locally on Linux x86-64. Live AWS deployment, public URLs and verified Android App Links are pending.
+The deployed Lambda image matches the [completed ECR scan](docs/evidence/aws/ecr-verified.json). Verified Android App Links and physical handset testing remain open.
 
 Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), [ODbL 1.0](data/LICENSE.md). The repository includes the [processed database](data/processed/area.json.gz) and [importer](scripts/import_area.py). Keep these notices with redistributed data. See [third-party credits](docs/CREDITS.md).

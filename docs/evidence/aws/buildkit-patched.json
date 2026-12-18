@@ -1,0 +1,18 @@
+{
+  "execution": "SAM Local, Linux x86_64",
+  "source": "local",
+  "routesSha256": "2fc2e962c1ffa41ff6c1d039d8bb15074fc5e6046a94c40cb1dd579d0089248a",
+  "datasetVersion": "cp-20261217-22da7a62cc",
+  "datasetSha256": "f994faedabdedaec6b44f57151310d3209944b2a6b55864cdd7d7a60438d1dc8",
+  "modelVersion": "1.1.1",
+  "calculationId": "eed2fa63-94e7-4c98-935f-14578fb5e004",
+  "generatedAt": "2026-12-18T07:27:30.855544Z",
+  "candidateCount": 598,
+  "fastestId": "walk-705b7200d857e6fe",
+  "sunniestId": "walk-4204a85daea0de61",
+  "extraSeconds": 86.83007144658251,
+  "gainedSunSeconds": 234.73672622784773,
+  "packaging": "SAM BuildKit",
+  "goldenMaxAbsoluteDifference": 1.7272441255045123e-09,
+  "imageId": "sha256:1f4186a822d64c8892172bdc89c8e2f78d4e3c8297960e3aca075bd1c74d34a2"
+}

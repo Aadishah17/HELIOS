@@ -17,6 +17,6 @@ The 3D view previews sunshine while the clock moves. The reported numbers come f
 
 ## Operational boundaries
 
-Local performance depends on available memory and graphics acceleration. The [software-rendered run](evidence/web/performance.json) fell below the 60-frame desktop target. A phone-sized desktop browser window does not measure handset performance. Use 2D on constrained devices. Concurrent test runners can exhaust the local per-address rate budget. Run suites sequentially and respect Retry-After.
+Local performance depends on available memory and graphics acceleration. The [desktop software run](evidence/web/performance.json) reached 59.9 frames/s during zoom with a temporary reduction in map detail. Headless results cannot establish physical display performance. A phone-sized desktop browser window does not measure handset performance. Use 2D on constrained devices. Concurrent test runners can exhaust the local per-address rate budget. Run suites sequentially and respect Retry-After.
 
 [Verification](TESTING.md) distinguishes local checks from remaining physical Android, live cloud, release-signing, verified-domain and hosted CI checks. No public service or uptime guarantee is implied. See [security](SECURITY.md) before distributing a build.

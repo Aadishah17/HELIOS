@@ -10,7 +10,7 @@ Use [Vite](https://vite.dev/guide/) and [React](https://react.dev/) for the inte
 
 ## Visual pass
 
-- Palette from the brief — ink #070B14, panel #101827, raised #172235, sunlight #FFB547, shadow #527BCE, text #F8FAFC.
+- AMOLED palette with black #000000, panel #080A0D and raised surface #14181E. Sunlight #FFB547, shadow #527BCE and text #F8FAFC retain their original roles.
 - Space Grotesk carries headings, Inter the controls, JetBrains Mono the measurements. Serve fonts locally.
 - Keep controls left-aligned and readings inline. Make the sunlit street geometry the dominant image. Reserve strong gold for the active path, sun and primary action.
 
@@ -55,7 +55,7 @@ The cold-wave study uses `winterverse-1.0.0`. It simulates 21,078.95 kWh of heat
 
 MapLibre supplies the camera and locally sourced street and label layers. Three.js uses the same WebGL context and converts the Mercator projection into local east, north and up using the centre's metre scale. A negative Y scale maps north to decreasing map Y. Outward normals are preserved across this reflection. Back faces cast shadows within an elevation-adjusted frustum. The renderer previews daylight during scrubbing. Server calculations resume after 300 ms of stability, with request cancellation and query keys tied to the specific input. The service computes exposure and 2D polygons. A canvas fallback retains panning, zoom, picking, overlays and the analytical view when WebGL fails. The map needs no external tile or font requests.
 
-A shared URL keeps its expiring reader token in the fragment. The receiver strips the fragment at confirmation. The encrypted owner capability and snapshot references live in session storage. The non-extractable AES-GCM key resides in IndexedDB. Private selections require explicit link consent. The preview shows the selected point, map centre, camera orientation and Lens inputs. The browser never requests GPS or uploads photo bytes. The Lens decoder accepts bounded still JPEG, PNG or WebP files up to 12 MiB, 16 megapixels and 8192 pixels on either side. Only measurements and calibration coordinates reach the API.
+A shared URL keeps its expiring reader token in the fragment. The receiver strips the fragment at confirmation. The encrypted owner capability and snapshot references live in session storage. The non-extractable AES-GCM key resides in IndexedDB. Private selections require explicit link consent. A separate choice lets the sender include the exact camera centre. Saves and links default to the public neighbourhood centre. The preview shows the selected point, map centre, camera orientation and Lens inputs. The browser never requests GPS or uploads photo bytes. The Lens decoder accepts bounded still JPEG, PNG or WebP files up to 12 MiB, 16 megapixels and 8192 pixels on either side. Only measurements and calibration coordinates reach the API.
 
 ### Offline browser demo
 
@@ -86,23 +86,33 @@ Remove-Item Env:HELIOS_FULL_CHROMIUM, Env:HELIOS_EVIDENCE
 
 The evidence flag refreshes the [screenshots and measurements](evidence/web/). Omit it to avoid writing new captures. The tests use public demo inputs. Transfer tests disable screenshots, traces and video. Comparisons to stored fixtures tolerate platform variation under 0.00000005 on fractional outputs. Integer counts, IDs, timestamps and sequence order remain exact. The read-only handoff compares the complete snapshot exactly.
 
-Windows x64 with Node 26.3.1 and npm 11.17.0 passed format, lint, typecheck, production build, unchanged generated API declarations and a zero-finding npm audit. Vitest passed 42 tests. Its jsdom run measured 58.29% statement coverage overall and 90.87% in the Winterverse folder. Real WebGL, service worker, encrypted session and canvas flows run separately in Chromium and are outside that coverage measurement.
+On Windows x64 with Node 26.3.1 and npm 11.17.0, the AMOLED build passed formatting, lint, type checking and production compilation. Regenerating the API declarations produced no changes. The preceding clean build also passed npm audit with the same lockfile. Vitest passed 54 tests. Its jsdom run measured 62.01% statement coverage overall and 90.87% in the Winterverse folder. Real WebGL, service worker, encrypted session and canvas flows run separately in Chromium and are outside that coverage measurement.
 
-The build budget script measured 118.8 KiB of gzipped initial JavaScript, 3.1–10.9 KiB per deferred feature and 420.8 KiB for the separate 3D map module. Vite still warns about the map chunk over 500 kB uncompressed. These script budgets exclude the separate map worker, fonts, styles and API payloads.
+The build budget script measured 118.9 KiB of gzipped initial JavaScript, 3.1–10.9 KiB per deferred feature and 421.2 KiB for the separate 3D map module. Vite still warns about the map chunk over 500 kB uncompressed. These script budgets exclude the separate map worker, fonts, styles and API payloads.
 
-All 15 production browser tests passed on 18 December 2026 in 1.7 minutes on the final clean build. The [test fixture](../web/e2e/budget.ts) records request times and delays the next case at high volume. The application limit stays in force. Nine axe checks found no violations of the selected WCAG 2.0–2.2 A and AA rules. This leaves manual assistive technology review, cross-browser testing, physical device performance and field web vitals open. Portrait layout checks at 320, 360, 390 and 768 CSS pixels verify that the compact panel ends after the actions. At 390 × 844, expanding the panel exposes both endpoint buttons and swapping twice restores the journey.
+All 15 production browser tests passed on 18 December 2026 in 1.8 minutes on the AMOLED build. The [test fixture](../web/e2e/budget.ts) records request times and delays the next case at high volume. The application limit stays in force. Nine axe checks found no violations of the selected WCAG 2.0–2.2 A and AA rules. This leaves manual assistive technology review, cross-browser testing, physical device performance and field web vitals open. Portrait layout checks at 320, 360, 390 and 768 CSS pixels verify that the compact panel ends after the actions. At 390 × 844, expanding the panel exposes both endpoint buttons and swapping twice restores the journey.
 
-At the public outdoor probe the API changed from sunlight to shade after adding the 52 m tower. The [render check](evidence/web/shadow-probe.json) measured brightness falling from 97.09 to 34.89 in 3D and from 86.01 to 38.81 in 2D. Disabling shadows restored brightness to 95.95 and 97.18 respectively. These samples verify a visual change at one point. Route exposure still comes from the geometric model.
+At the public outdoor probe the API changed from sunlight to shade after adding the 52 m tower. The [render check](evidence/web/shadow-probe.json) measured brightness falling from 102.55 to 35.60 in 3D and from 90.91 to 39.77 in 2D. Disabling shadows restored brightness to 101.30 and 102.24 respectively. These samples verify a visual change at one point. Route exposure still comes from the geometric model.
+
+### Rendering policy
+
+At rest the map targets 1.5–1.8 drawing pixels per CSS pixel. Extra detail is capped at four million pixels, with a floor of one drawing pixel per CSS pixel. The shared WebGL context uses a single pass for the shadow receiver and reuses the filtered shadow map as the camera moves. The 3D renderer draws buildings and their shadows throughout a zoom.
+
+When the browser reports a software renderer, camera motion temporarily uses a smaller drawing buffer and hides fine roof outlines. The motion budget is about 300,000 pixels with a minimum scale of 0.55. Full detail returns 130 ms after the last movement ends. GPU rendering keeps the full buffer throughout by default. **Reduce map detail** enables the motion budget on any renderer, hides roof outlines, limits the stationary scale to 1 and changes shadow resolution from 2048 to 1024. The renderer name stays in the browser during normal use.
+
+Route strokes, endpoint controls and route labels stay at screen resolution. The overlay projects each route vertex once and draws adjacent segments with the same exposure as one path. With exposure enabled, the [demo regression test](../web/test/overlay.test.tsx) uses 279 projections and 12 exposure paths, down from 1,107 and 275. The simulation inputs and server calculations are unchanged.
 
 ### Measured local performance
 
 Both [full Chromium](evidence/web/performance-full-chromium.json) and [Chromium with SwiftShader](evidence/web/performance.json) used build 160.0.8195.19 on the same Windows desktop. The first two rows use ANGLE on Intel Graphics with Direct3D 11. The last two use software rendering.
 
-| Renderer | CSS viewport | Scene ready | Warm comparison, four runs | WebGL submissions per second |
-|---|---:|---:|---:|---:|
-| Intel | 1440 × 900 | 1,207 ms | 32–43 ms | 182.0 |
-| Intel | 390 × 844 | 1,037 ms | 28–115 ms | 235.3 |
-| SwiftShader | 1440 × 900 | 1,356 ms | 97–102 ms | 26.9 |
-| SwiftShader | 390 × 844 | 1,204 ms | 82–111 ms | 40.4 |
+| Renderer | CSS viewport | Scene ready | Warm comparison, four runs | Whole window, FPS | Active FPS | Median / p95 gap |
+|---|---:|---:|---:|---:|---:|---:|
+| Intel | 1440 × 900 | 1,095 ms | 32–42 ms | 229.8 | 230.3 | 4 / 4 ms |
+| Intel | 390 × 844 | 1,107 ms | 28–73 ms | 236.4 | 236.6 | 4 / 4 ms |
+| SwiftShader | 1440 × 900 | 1,208 ms | 85–129 ms | 59.9 | 60.0 | 17 / 17 ms |
+| SwiftShader | 390 × 844 | 1,086 ms | 64–73 ms | 59.5 | 59.8 | 17 / 17 ms |
 
-Readiness includes two animation frames after the map, routes and enabled comparison action appear. Warm times span the automated click through the local response body. During about 4.3 seconds of alternating zoom, the probe counts animation frames with at least one WebGL clear. Headless submissions can exceed display refresh. SwiftShader missed the desktop 60 FPS target. The smaller viewport uses the same host GPU or software renderer. A phone's GPU, display, network and battery behaviour remain unmeasured.
+The [previous desktop software run](evidence/web/performance-before-amoled.json) recorded 26.9 FPS with a median gap of 33 ms. The new run recorded 258 frames in 4,306 ms. During zoom, the desktop drawing buffer went from 1,484 pixels wide to 598 on SwiftShader and stayed at 1,484 on Intel. The [browser test](../web/e2e/performance.spec.ts) verifies route movement, resolution recovery after zoom and drag, and switching reduced detail on and off.
+
+Readiness includes two animation frames after the map, routes and enabled comparison action appear. Warm times span the automated click through the local response body. During about 4.3 seconds of alternating zoom, the probe counts animation frames with at least one WebGL clear. Whole-window FPS includes startup. Active FPS divides the number of intervals by the time between the first and last counted frames. Both measure browser submissions. These headless rates can exceed physical display refresh. The smaller viewport uses the same desktop hardware. A phone's GPU, display, network and battery behaviour remain unmeasured.

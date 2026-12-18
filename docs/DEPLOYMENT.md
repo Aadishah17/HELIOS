@@ -1,14 +1,16 @@
 # Deploy, verify and remove a HELIOS demo
 
-**Operator runbook.** No live deployment is evidenced by the local builds. Follow the [local setup](AWS_SETUP.md), read the [cost model](COSTS.md) and obtain explicit authorization for the target account, billing alert recipient, public API and site. These commands make real external changes. The account guard checks identity and stack tags. It cannot grant authorization or prevent all charges.
+**Operator runbook.** Follow the [local setup](AWS_SETUP.md), read the [cost model](COSTS.md) and obtain explicit authorization for the target account, billing alert recipient, public API and site. These commands make real external changes. The account guard checks identity and stack tags. It cannot grant authorization or prevent all charges.
 
-The latest [local verification](AWS_SETUP.md#verified-locally-on-18-december-2026) used a portable OCI archive. Deployment builds a new image with SAM BuildKit and reruns local checks. Record the resulting image digest and reviewed revision alongside deployment evidence. Do not use the packaged example ZIP or the guest's local UUID for the public release.
+The approved Mumbai deployment succeeded after a stage-tagging rollback and an image upload retry. See [live verification](TESTING.md#live-aws-verification). The budget, assets and API stacks are active. The separately managed runtime role and deployment identity require their own cleanup during authorized teardown.
+
+The latest [local verification](AWS_SETUP.md#verified-locally-on-18-december-2026) covered both SAM BuildKit and the portable OCI archive. Deployment builds a new image with SAM BuildKit and reruns local checks. Record the resulting image digest and reviewed revision alongside deployment evidence. Do not use the packaged example ZIP or the guest's local UUID for the public release.
 
 ## Prepare an approved account
 
 Use an isolated AWS demo account and a temporary federated session. Use the AWS CLI v2 and the activated SAM tools from [AWS setup](AWS_SETUP.md). Keep long-lived secrets, owner keys, share fragments, signed URLs and signing material out of the repository, shell history and screenshots. Do not use a root user. Do not enable request-body tracing, verbose network logs or shell command tracing for these procedures.
 
-1. Confirm the account and region, approved monthly limit and billing email out of band. Pass the expected account ID independently of the current identity. Review the [regional and quota checks](AWS_SETUP.md#region-and-deployment-layout). Four reserved Lambda executions require at least 104 available unreserved executions for a new function under the [100-unit reserve rule](https://docs.aws.amazon.com/lambda/latest/dg/configuration-concurrency.html). If this fails, resolve the quota with the account administrator before retrying.
+1. Confirm the account and region, approved monthly limit and billing email out of band. Pass the expected account ID independently of the current identity. Review the [regional and quota checks](AWS_SETUP.md#region-and-deployment-layout). Four reserved Lambda executions require at least 104 available unreserved executions for a new function under the [100-unit reserve rule](https://docs.aws.amazon.com/lambda/latest/dg/configuration-concurrency.html). If the dedicated demo account has a regional quota of ten or fewer and no reservations, the shared option below is available. Otherwise resolve the quota with the account administrator before retrying.
 2. Review the [budget](../infrastructure/budget.yaml), [bootstrap](../infrastructure/bootstrap.yaml) and [SAM API](../infrastructure/template.yaml). The first two are applied directly by CloudFormation. SAM prompts for the API change set **after** the budget, storage, registry, Amplify app and application artifacts can already exist. Declining the change set leaves those resources in place.
 3. Select a deployment role with CloudFormation stack and change-set permissions for the three HELIOS stacks, permission to create and pass the generated Lambda role to `lambda.amazonaws.com`, management access to the named Lambda function, HTTP API, log groups and alarms, and management of the stack-owned DynamoDB table, S3 bucket, ECR repository and Amplify app. Scope the budget permissions to its unique name. ECR upload needs registry authorization and repository-scoped upload permissions. The verifier needs stack outputs, S3 block and object metadata, and read access to this Lambda log group. Teardown needs version listing and deletion as well as deletion of the stack resources. The [execution role](AWS_SETUP.md#runtime-configuration-and-permissions) has none of these deployment privileges.
 4. Confirm [API Gateway log delivery](https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-logging.html) is permitted, inspect the ECR registry's existing scan settings, and run `python infrastructure/pricing.py --refresh`. Check that the current account supports the intended permissions, budget and service quotas. A template lint pass cannot validate these account-level constraints.
@@ -25,6 +27,28 @@ if ($LASTEXITCODE -ne 0 -or $active -ne $account) { throw 'Unexpected AWS accoun
 $target = @('--account', $account, '--environment', $environment, '--region', $region)
 $stack = "helios-$environment"
 ```
+
+### Small-account deployment
+
+The operator rejects root credentials. A separate administrator can pre-create the Lambda execution role named `helios-demo-calculator` with the template's Lambda trust, dataset, scenario and log permissions. In that case the deployer needs permission to pass this role to Lambda. It does not need IAM user or role administration. Limit the runtime permissions to the dataset key, demo bucket and table, and calculation log group. The role is managed outside the API stack. Remove it separately after teardown.
+
+For a small dedicated demo account with that role, run the following command instead of the default deploy command. Use the same options for updates.
+
+```powershell
+python infrastructure/cloud.py @target deploy --approve-charges --budget 10 --shared-capacity --existing-role
+```
+
+This omits Lambda reserved concurrency. The deployment checks that all regional capacity is unreserved and the current quota is between one and ten. The public gateway retains its rate and burst limits. Other functions can contend for capacity, and a subsequent AWS quota increase can raise the maximum concurrent workload. Monitor quotas and the billing alert. The optional reserved-cap dashboard is unavailable in this mode. The hosting upload needs Amplify deployment and job permissions on the resulting application and main branch. Grant those after reviewing the bootstrap outputs.
+
+### Inspect a private image before publishing
+
+To review the registry scan first, append `--stage-image-only` to your deployment command. This provisions or updates the budget and supporting assets, then checks the ECR digest. It stops before applying the API stack. Run the following command after scanning finishes.
+
+```powershell
+python infrastructure/cloud.py @target verify --approve-test-traffic --image-scan-only
+```
+
+Compare the reported digest for the newest image to the staged image. Review the findings in `infrastructure/build/registry-scan.json`. On an unchanged build, repeating the deployment without the staging option reuses the verified immutable tag. A changed build requires a fresh review. After deployment, review function and hosting access, and remove temporary deployment permissions when operational access is no longer needed.
 
 ## Provision the API and its dependencies
 

@@ -140,7 +140,7 @@ fun Shell(studio: Studio) {
             }
         },
         bottomBar = {
-            NavigationBar(containerColor = Panel, tonalElevation = 0.dp) {
+            NavigationBar(containerColor = Ink, tonalElevation = 0.dp) {
                 Tab.entries.forEach { target ->
                     NavigationBarItem(
                         selected = tab == target, onClick = { navigate(target) },

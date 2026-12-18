@@ -1,0 +1,206 @@
+{
+  "execution": "Isolated Docker, built Lambda image",
+  "source": "local",
+  "architecture": "x86_64",
+  "python": "3.12.16",
+  "model": "1.1.1",
+  "dataset": "cp-20261217-22da7a62cc",
+  "winterverseMs": 573.56,
+  "constrainedHours": 13,
+  "winterModel": "winterverse-1.0.0",
+  "winterTotals": {
+    "heatDemandKwh": 21078.950711291916,
+    "deliveredHeatKwh": 17044.830086961872,
+    "unmetHeatKwh": 4034.1206243300444,
+    "solarGainKwh": 228.28262204141777,
+    "electricityKwh": 17386.650039528122,
+    "baseElectricityKwh": 9639.0,
+    "heatingElectricityKwh": 7747.650039528123,
+    "peakKw": 900.0,
+    "shortfallKwh": 1833.691192877293,
+    "requests": 340.88698267630076,
+    "peakOccupancy": 169.33610800108062,
+    "peakWaiting": 0.0,
+    "maxDelayMinutes": 14.97478991596639,
+    "vehicleDelayHours": 1855.6339649893932,
+    "constrainedHours": 13
+  },
+  "winterRoute": "walk-634af7b4375b63e3",
+  "requests": 30,
+  "timings": [
+    {
+      "operation": "POST /routes/compare",
+      "status": 422,
+      "durationMs": 21.27
+    },
+    {
+      "operation": "POST /routes/compare",
+      "status": 413,
+      "durationMs": 0.39
+    },
+    {
+      "operation": "POST /routes/compare",
+      "status": 200,
+      "durationMs": 394.76,
+      "cacheHit": false
+    },
+    {
+      "operation": "POST /routes/compare",
+      "status": 200,
+      "durationMs": 1.91,
+      "cacheHit": true
+    },
+    {
+      "operation": "POST /routes/calculate",
+      "status": 200,
+      "durationMs": 1.63,
+      "cacheHit": true
+    },
+    {
+      "operation": "GET /health",
+      "status": 200,
+      "durationMs": 1.06,
+      "cacheHit": false
+    },
+    {
+      "operation": "GET /locations",
+      "status": 200,
+      "durationMs": 0.9,
+      "cacheHit": false
+    },
+    {
+      "operation": "GET /geography/buildings",
+      "status": 200,
+      "durationMs": 4.22,
+      "cacheHit": false
+    },
+    {
+      "operation": "GET /geography/network",
+      "status": 200,
+      "durationMs": 5.92,
+      "cacheHit": false
+    },
+    {
+      "operation": "POST /solar/position",
+      "status": 200,
+      "durationMs": 2.13,
+      "cacheHit": false
+    },
+    {
+      "operation": "POST /solar/day-profile",
+      "status": 200,
+      "durationMs": 2.39,
+      "cacheHit": false
+    },
+    {
+      "operation": "POST /shadows/calculate",
+      "status": 200,
+      "durationMs": 338.31,
+      "cacheHit": false
+    },
+    {
+      "operation": "POST /shadows/compare",
+      "status": 200,
+      "durationMs": 302.54,
+      "cacheHit": false
+    },
+    {
+      "operation": "POST /thermal/point",
+      "status": 200,
+      "durationMs": 6.08,
+      "cacheHit": false
+    },
+    {
+      "operation": "POST /thermal/grid",
+      "status": 200,
+      "durationMs": 25.45,
+      "cacheHit": false
+    },
+    {
+      "operation": "POST /thermal/discover",
+      "status": 200,
+      "durationMs": 17.12,
+      "cacheHit": false
+    },
+    {
+      "operation": "POST /simulation/run",
+      "status": 200,
+      "durationMs": 181.81,
+      "cacheHit": false
+    },
+    {
+      "operation": "POST /simulation/compare",
+      "status": 200,
+      "durationMs": 70.24,
+      "cacheHit": false
+    },
+    {
+      "operation": "POST /lens/estimate",
+      "status": 200,
+      "durationMs": 4.15,
+      "cacheHit": false
+    },
+    {
+      "operation": "POST /simulation/winterverse",
+      "status": 200,
+      "durationMs": 436.2,
+      "cacheHit": false
+    },
+    {
+      "operation": "POST /simulation/winterverse",
+      "status": 200,
+      "durationMs": 573.56,
+      "cacheHit": false
+    },
+    {
+      "operation": "POST /scenarios",
+      "status": 201,
+      "durationMs": 15.04,
+      "cacheHit": false
+    },
+    {
+      "operation": "GET /scenarios/{id}",
+      "status": 401,
+      "durationMs": 1.35
+    },
+    {
+      "operation": "GET /scenarios/{id}",
+      "status": 200,
+      "durationMs": 5.2,
+      "cacheHit": false
+    },
+    {
+      "operation": "POST /scenarios/{id}/shares",
+      "status": 201,
+      "durationMs": 4.97,
+      "cacheHit": false
+    },
+    {
+      "operation": "POST /shares/resolve",
+      "status": 200,
+      "durationMs": 4.4,
+      "cacheHit": false
+    },
+    {
+      "operation": "DELETE /shares/{id}",
+      "status": 204,
+      "durationMs": 2.25
+    },
+    {
+      "operation": "POST /shares/resolve",
+      "status": 404,
+      "durationMs": 1.15
+    },
+    {
+      "operation": "DELETE /scenarios/{id}",
+      "status": 204,
+      "durationMs": 1.74
+    },
+    {
+      "operation": "GET /scenarios/{id}",
+      "status": 404,
+      "durationMs": 1.43
+    }
+  ],
+  "packaging": "SAM BuildKit"
+}

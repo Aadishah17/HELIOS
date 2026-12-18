@@ -67,8 +67,9 @@ function createBlock(features: Buildings['features'], origin: Coord, unit: numbe
     const h = building.heightM
     const virtual = building.kind === 'virtual'
     const variation = 0.88 + Math.abs(Math.sin(h * 19 + rings[0][0]!.x)) * 0.24
-    const roof = new Color(virtual ? '#ffcb6e' : '#c3c8cb').multiplyScalar(variation)
-    const facade = new Color(virtual ? '#f99e3e' : '#a4a7aa').multiplyScalar(variation)
+    const roof = new Color(virtual ? '#ffcb6e' : '#c5cbd4').multiplyScalar(variation)
+    const facade = new Color(virtual ? '#f99e3e' : '#a8afbb').multiplyScalar(variation)
+    const base = facade.clone().multiplyScalar(0.58)
     const faces = ShapeUtils.triangulateShape(rings[0], rings.slice(1))
     const points = rings.flat()
     for (const face of faces) {
@@ -81,10 +82,10 @@ function createBlock(features: Buildings['features'], origin: Coord, unit: numbe
           q = ring[(i + 1) % ring.length]!
         const length = p.distanceTo(q)
         edges.push(p.x, p.y, h + 0.08, q.x, q.y, h + 0.08)
-        vertex(p, 0, facade, 0, 0)
-        vertex(q, 0, facade, length, 0)
+        vertex(p, 0, base, 0, 0)
+        vertex(q, 0, base, length, 0)
         vertex(q, h, facade, length, h)
-        vertex(p, 0, facade, 0, 0)
+        vertex(p, 0, base, 0, 0)
         vertex(q, h, facade, length, h)
         vertex(p, h, facade, 0, h)
         triangles.push(building, building)
@@ -166,7 +167,8 @@ export function cityLayer(area: Area, buildings: Buildings, settings: CitySettin
     }),
   )
   ground.receiveShadow = true
-  const ambient = new AmbientLight('#c3d8ff', 1.32)
+  ground.material.forceSinglePass = true
+  const ambient = new AmbientLight('#b1cfff', 1.32)
   const sun = new DirectionalLight('#ffd399', 3.3)
   sun.castShadow = true
   sun.shadow.mapSize.set(settings.lowPower ? 1024 : 2048, settings.lowPower ? 1024 : 2048)
@@ -190,14 +192,21 @@ export function cityLayer(area: Area, buildings: Buildings, settings: CitySettin
   let visible = settings.visible
   let shadow = settings.shadow
   let lowPower = settings.lowPower
+  let preview = false
   let lastSun = ''
   const update = (config: CitySettings) => {
     visible = config.visible
     shadow = config.shadow
-    lowPower = config.lowPower
+    if (lowPower !== config.lowPower) {
+      lowPower = config.lowPower
+      const size = lowPower ? 1024 : 2048
+      sun.shadow.mapSize.set(size, size)
+      sun.shadow.map?.dispose()
+      sun.shadow.map = null
+    }
     const elevation = config.sun?.elevationDeg ?? 18
     const azimuth = config.sun?.azimuthDeg ?? 130
-    const key = [elevation, azimuth, shadow, visible].join('/')
+    const key = [elevation, azimuth, shadow, visible, lowPower].join('/')
     const dirty = edits !== config.edits || lastSun !== key
     lastSun = key
     if (edits !== config.edits) {
@@ -257,9 +266,9 @@ export function cityLayer(area: Area, buildings: Buildings, settings: CitySettin
     type: 'custom',
     renderingMode: '3d',
     onAdd(map, gl) {
-      renderer = new WebGLRenderer({ canvas: map.getCanvas(), context: gl, antialias: true })
+      renderer = new WebGLRenderer({ canvas: map.getCanvas(), context: gl })
       renderer.autoClear = false
-      renderer.shadowMap.enabled = shadow
+      renderer.shadowMap.enabled = ground.visible
       renderer.shadowMap.type = PCFShadowMap
       renderer.shadowMap.autoUpdate = false
       renderer.shadowMap.needsUpdate = true
@@ -270,7 +279,8 @@ export function cityLayer(area: Area, buildings: Buildings, settings: CitySettin
         .fromArray(options.defaultProjectionData.mainMatrix)
         .multiply(transform)
       camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
-      blocks.roof.visible = !lowPower
+      blocks.roof.visible = !lowPower && !preview
+      if (proposed) proposed.roof.visible = blocks.roof.visible
       renderer.resetState()
       renderer.setViewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight)
       renderer.render(scene, camera)
@@ -286,5 +296,14 @@ export function cityLayer(area: Area, buildings: Buildings, settings: CitySettin
       renderer = undefined
     },
   }
-  return { layer, update, pick }
+  return {
+    layer,
+    update,
+    pick,
+    setPreview: (active: boolean) => {
+      if (preview === active) return false
+      preview = active
+      return true
+    },
+  }
 }

@@ -1,0 +1,55 @@
+{
+  "webOrigin": "https://main.d1c4je2njhvj3c.amplifyapp.com",
+  "apiOrigin": "https://f7pr8v1vdj.execute-api.ap-south-1.amazonaws.com",
+  "region": "ap-south-1",
+  "clientOrder": [
+    "Chromium on Windows",
+    "Android API 37 emulator with debug client"
+  ],
+  "verifiedLambdaDigest": "sha256:1f4186a822d64c8892172bdc89c8e2f78d4e3c8297960e3aca075bd1c74d34a2",
+  "hostingZipSha256": "dac00fff3317cda26c5b4b816f604988ed01081ac3259e9f35ffb2e6d12f55d6",
+  "debugApkSha256": "4543aa16e1be930c28686b92bd58ec1a71a15c687328271ca35d5f7362554345",
+  "monthlyBudgetUsd": 10,
+  "actualCostAlertPercentages": [
+    50,
+    80,
+    100
+  ],
+  "alertRecipientMatched": true,
+  "source": "aws",
+  "routesSha256": "2fc2e962c1ffa41ff6c1d039d8bb15074fc5e6046a94c40cb1dd579d0089248a",
+  "datasetVersion": "cp-20261217-22da7a62cc",
+  "datasetSha256": "f994faedabdedaec6b44f57151310d3209944b2a6b55864cdd7d7a60438d1dc8",
+  "modelVersion": "1.1.1",
+  "calculationId": "2b845655-8897-4309-a250-bf715a23b2b2",
+  "generatedAt": "2026-12-18T11:24:53.205984Z",
+  "candidateCount": 598,
+  "fastestId": "walk-705b7200d857e6fe",
+  "sunniestId": "walk-4204a85daea0de61",
+  "extraSeconds": 86.83007144658251,
+  "gainedSunSeconds": 234.73672622784773,
+  "goldenMaxAbsoluteDifference": 1.7272441255045123e-09,
+  "constrainedHours": 13,
+  "probeTrace": {
+    "calculationId": "2b845655-8897-4309-a250-bf715a23b2b2",
+    "durationMs": 388.32,
+    "cacheHit": false,
+    "lambdaReport": true
+  },
+  "clientTraces": [
+    {
+      "calculationId": "8e4bda81-a9f1-47dd-a57f-a16cc07d61e9",
+      "durationMs": 4.07,
+      "cacheHit": true,
+      "lambdaReport": true
+    },
+    {
+      "calculationId": "88f06cc8-a988-429f-9393-4fb759756edc",
+      "durationMs": 4.13,
+      "cacheHit": true,
+      "lambdaReport": true
+    }
+  ],
+  "hostingChecked": true,
+  "appLinksChecked": false
+}

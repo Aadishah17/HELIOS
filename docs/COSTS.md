@@ -1,10 +1,10 @@
 # Cost model and shutdown plan
 
-The [Mumbai demonstration workload](../infrastructure/pricing.py) costs about **USD 1.81 per 30 days** at published rates before credits. No HELIOS AWS bill has been observed. No live resources were provisioned during local verification. The monthly estimate assumes normal traffic in `ap-south-1` and omits tax, support plans, exchange fees and any unrelated account resources. An abuse spike or a large audience can cost much more.
+The [Mumbai demonstration workload](../infrastructure/pricing.py) costs about **USD 1.81 per 30 days** at published rates before credits. No HELIOS AWS bill has been observed. The approved deployment provisioned billing alerts and the assets stack. Registry and object storage can accrue charges even while the API is offline. The monthly estimate assumes normal traffic in `ap-south-1` and omits tax, support plans, exchange fees and any unrelated account resources. An abuse spike or a large audience can cost much more.
 
 ## Reproduce the estimate
 
-The [stored rate sheet](evidence/aws/prices.json) records AWS offer URLs, publication dates, SKU, usage type, unit and price tier. Rates were retrieved on 17 December 2026 through the [AWS Price List Bulk API](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/using-the-aws-price-list-bulk-api-fetching-price-list-files-manually.html). These are first paid on-demand tiers. The calculation assumes any shared free allowances have been consumed, including DynamoDB's first 25 GB-months, dashboard allowances and internet transfer allowances.
+The [stored rate sheet](evidence/aws/prices.json) records AWS offer URLs, publication dates, SKU, usage type, unit and price tier. Rates were refreshed on 18 December 2026 through the [AWS Price List Bulk API](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/using-the-aws-price-list-bulk-api-fetching-price-list-files-manually.html). These are first paid on-demand tiers. The calculation assumes any shared free allowances have been consumed, including DynamoDB's first 25 GB-months, dashboard allowances and internet transfer allowances.
 
 After the [tooling setup](AWS_SETUP.md), run `python infrastructure/pricing.py` for the offline calculation. Before provisioning, run `python infrastructure/pricing.py --refresh` to fetch the current public rate cards without account credentials. This replaces the local rate sheet. Review differences, service availability and the [AWS Pricing Calculator](https://calculator.aws/) for the target account and region. The script checks selected SKUs and fails on an unexpected tier or missing paid rate. A region change requires a matching rate sheet and SKU selection.
 
@@ -36,6 +36,8 @@ The [local SAM invocation](evidence/aws/sam-local-runtime.txt) exercised one rou
 ## Keep the exposure bounded
 
 The [budget template](../infrastructure/budget.yaml) deploys first in `us-east-1` with one approved email recipient. Its default USD 10 monthly limit covers account costs including other projects. Credits and refunds are excluded. Notifications trigger when actual spend exceeds 50%, 80% and 100%. The recipient must monitor delivery. [Billing data and notifications can lag](https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-managing-costs.html). **No automatic cutoff is configured.**
+
+Shared capacity has no dedicated per-function cap. At ten continuously busy 2 GB executions, the same 30-day stress case would reach about USD 864 in compute charges alone. An increased account quota could raise that exposure further. The monthly alert cannot enforce a spending ceiling.
 
 At the default concurrency of four, four 2 GB calculations busy continuously for 30 days would cost about **USD 345.60 for compute alone**. This omits API calls, requests, storage, transfer and logs. Gateway throttling at 5 requests per second with a burst of 12 is a [best-effort control](https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-throttling.html). It cannot guarantee a monthly cap or limit static hosting traffic. A public endpoint remains callable outside a browser. CORS only controls browser access to responses.
 

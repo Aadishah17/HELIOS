@@ -1,0 +1,17 @@
+{
+  "scan": "Amazon ECR basic scan",
+  "priorCounts": {
+    "HIGH": 24,
+    "MEDIUM": 23,
+    "LOW": 7,
+    "UNDEFINED": 1
+  },
+  "patched": {
+    "digest": "sha256:1f4186a822d64c8892172bdc89c8e2f78d4e3c8297960e3aca075bd1c74d34a2",
+    "status": "COMPLETE",
+    "counts": {},
+    "packages": []
+  },
+  "release": "2023.12.20261217",
+  "scope": "Operating-system packages in the scanned image. Excludes application-level testing."
+}

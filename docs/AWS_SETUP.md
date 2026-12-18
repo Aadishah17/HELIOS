@@ -1,10 +1,10 @@
 # AWS and SAM setup
 
-[Local evidence](evidence/aws/) and the [deployment runbook](DEPLOYMENT.md) cover different environments. The repository has a Lambda-compatible Python service, SAM template, Amplify package builder and cloud checks. A local request ID cannot demonstrate deployed Lambda execution. The live account, deployment, CloudWatch traces, public web, real signing certificate and domain association remain unverified.
+[Local evidence](evidence/aws/) and the [deployment runbook](DEPLOYMENT.md) cover different environments. The repository has a Lambda-compatible Python service, SAM template, Amplify package builder and cloud checks. A local request ID cannot demonstrate deployed Lambda execution. The approved account has a budget and assets stack. See the [registry scan](evidence/aws/ecr-verified.json), [patched SAM invocation](evidence/aws/buildkit-patched.json) and [image suite](evidence/aws/patched-suite.json). Live traces and client status are tracked in [release verification](TESTING.md).
 
 ## Verified locally on 18 December 2026
 
-The final run used model `1.1.1`, dataset `cp-20261217-22da7a62cc` and the portable OCI path below. The archive was loaded into Docker 29.10.2 in an offline Linux x86-64 QEMU guest. SAM CLI 1.175.0 invoked the packaged handler. All storage for this run stayed local.
+The portable run used model `1.1.1`, dataset `cp-20261217-22da7a62cc` and the portable OCI path below. The archive was loaded into Docker 29.10.2 in an offline Linux x86-64 QEMU guest. SAM CLI 1.175.0 invoked the packaged handler. All storage for this run stayed local.
 
 | Evidence | Result |
 | --- | --- |
@@ -16,9 +16,9 @@ The final run used model `1.1.1`, dataset `cp-20261217-22da7a62cc` and the porta
 
 SAM Local reported 1,303.20 ms for the invocation, including 366.35 ms in the application. These are individual local timings. The emulator's billed duration and memory fields cannot establish AWS charges, cold-start latency or actual peak memory. The isolated suite uses a separate process. The guest reported that swap limits were unavailable. The 2 GiB memory setting remained in force.
 
-The local tooling passed SAM validation, cfn-lint 1.58.0, 45 tests and the 80% coverage gate with 84% combined statement and branch coverage. [Static checks](evidence/aws/static.json) cover the templates, toolchain dependency audit and offline policy review. The [first SAM run](evidence/aws/sam-first-route.json) used model 1.0.0 and the [earlier Linux handler run](evidence/aws/linux-handler-1.1.0.json) used 1.1.0. Use the reports above for the current release.
+The local tooling passed SAM validation, cfn-lint 1.58.0, 51 tests and the 80% coverage gate with 84% combined statement and branch coverage. [Static checks](evidence/aws/static.json) cover the templates, toolchain dependency audit and offline policy review. The [first SAM run](evidence/aws/sam-first-route.json) used model 1.0.0 and the [earlier Linux handler run](evidence/aws/linux-handler-1.1.0.json) used 1.1.0. Use the reports above for the current release.
 
-The BuildKit release path, deployed service, real client traces, public hosting and verified Android links still require separate checks. Use the [deployment runbook](DEPLOYMENT.md) only with operator approval.
+Docker Desktop 29.6.2 also built the deployment image on Windows using SAM BuildKit. Its [local invocation and runtime log](evidence/aws/buildkit-local.json) returned HTTP 200 in 1,458.99 ms, with 392.46 ms in the application. The complete route digest matched the portable image. The [isolated container suite](evidence/aws/buildkit-suite.json) passed 30 requests. Live deployment, client traces, public hosting and verified Android links still require separate checks. Use the [deployment runbook](DEPLOYMENT.md) only with operator approval.
 
 ## Run the checks locally
 
@@ -99,6 +99,8 @@ The [1.1.1 image read-back](evidence/aws/oci-report.json) measured 319,607,900 b
 To refresh the base digest after security updates, inspect `docker buildx imagetools inspect public.ecr.aws/lambda/python:3.12` and choose the Linux amd64 manifest. Rebuild and run the checks before changing the release. Keep single-architecture image output and disabled build provenance, as required by the [Lambda container instructions](https://docs.aws.amazon.com/lambda/latest/dg/python-image.html). Use [SAM's BuildKit path](https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/serverless-sam-cli-using-build.html) in the locked CLI.
 
 ### Portable archive for a separate Linux host
+
+The portable verification image does not apply the Amazon Linux update step in the deployment Dockerfile. Keep it for offline model comparison only. For deployment, use SAM BuildKit and review the registry scan for that exact image.
 
 The optional [OCI packager](../infrastructure/oci.py) also works without a Docker daemon. It downloads the digest-pinned public Lambda base and uses [uv's target wheel installation](https://docs.astral.sh/uv/guides/integration/aws-lambda/) with the same hash lock, Python ABI and architecture as the Dockerfile. Host-specific CLI launchers are excluded. It derives runtime variables and the handler command from the Dockerfile, writes [OCI descriptors](https://specs.opencontainers.org/image-spec/image-layout/) plus a Docker load manifest, then verifies compressed and unpacked SHA-256 values by reading back the archive. This check uses no account or push. The archive and the BuildKit image contain different layer histories. Keep their verification reports separate.
 

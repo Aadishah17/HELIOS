@@ -18,13 +18,13 @@
 .annotate-photo .stage {
   width: 100%;
   max-height: 61dvh;
-  background: #050b13;
+  background: var(--ink);
   touch-action: none;
   cursor: crosshair;
   user-select: none;
   overflow: hidden;
   border-radius: 12px;
-  outline: 1px solid #3a4f68;
+  outline: 1px solid var(--stroke);
 }
 .annotate-photo .stage.pan {
   cursor: move;
@@ -46,7 +46,7 @@
   padding: 15px;
   border: 1px dashed #7185a3;
   border-radius: 11px;
-  background: #131f31;
+  background: var(--raised);
   cursor: pointer;
   text-align: center;
   gap: 7px;

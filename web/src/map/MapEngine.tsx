@@ -6,6 +6,7 @@ import { useData } from '../data'
 import { useSpace } from '../state'
 import { cityLayer, type CitySettings } from './city'
 import { cityStyle, empty } from './style'
+import { mapRatio, softwareRenderer } from './quality'
 import { cellTiles, editBuildings, fittedCamera, type Project } from './geometry'
 import Overlay from './Overlay'
 import type { SurfaceProps } from './types'
@@ -17,6 +18,7 @@ type Engine = {
   map: MapLibre
   city: ReturnType<typeof cityLayer>
   project: Project
+  refreshResolution: () => void
 }
 
 export default function MapEngine({
@@ -87,9 +89,14 @@ export default function MapEngine({
         maxZoom: 20,
         maxPitch: 68,
         renderWorldCopies: false,
-        pixelRatio: Math.min(window.devicePixelRatio, first.settings.lowPower ? 1 : 1.8),
+        pixelRatio: mapRatio(
+          first.width,
+          first.height,
+          window.devicePixelRatio,
+          first.settings.lowPower,
+        ),
         canvasContextAttributes: {
-          antialias: !first.settings.lowPower,
+          antialias: false,
           preserveDrawingBuffer: false,
         },
         fadeDuration: 0,
@@ -100,14 +107,46 @@ export default function MapEngine({
         'aria-label',
         'Neighbourhood map. Pan with arrows, zoom with plus or minus. Shift and arrows turn the camera.',
       )
+      const software = softwareRenderer(canvas)
       const city = cityLayer(area, buildings, first.settings)
+      let restore: number | undefined
+      let resizing = false
+      const resolution = (moving: boolean) => {
+        const { width, height, settings } = latest.current
+        const preview = moving && (software || settings.lowPower)
+        const desired = mapRatio(width, height, window.devicePixelRatio, settings.lowPower, preview)
+        if (resizing || done) return
+        const changed = city.setPreview(preview)
+        if (created.getPixelRatio() === desired) {
+          if (changed) created.triggerRepaint()
+          return
+        }
+        // setPixelRatio performs a resize, which itself can emit movement events.
+        resizing = true
+        try {
+          created.setPixelRatio(desired)
+        } finally {
+          resizing = false
+        }
+      }
+      created.on('movestart', () => {
+        if (resizing || !created.isMoving()) return
+        window.clearTimeout(restore)
+        resolution(true)
+      })
+      created.on('remove', () => window.clearTimeout(restore))
       created.on('webglcontextlost', fail)
       created.on('error', fail)
       created.on('load', () => {
         if (done) return
         try {
           created.addLayer(city.layer, 'park-names')
-          setEngine({ map: created, city, project: (point) => created.project(point) })
+          setEngine({
+            map: created,
+            city,
+            project: (point) => created.project(point),
+            refreshResolution: () => resolution(created.isMoving()),
+          })
         } catch {
           fail()
         }
@@ -121,6 +160,11 @@ export default function MapEngine({
       })
       created.on('move', () => redraw((n) => n + 1))
       created.on('moveend', () => {
+        if (resizing) return
+        window.clearTimeout(restore)
+        restore = window.setTimeout(() => {
+          if (!done && !created.isMoving()) resolution(false)
+        }, 130)
         const center = created.getCenter()
         set({
           camera: {
@@ -140,6 +184,9 @@ export default function MapEngine({
     }
   }, [area, network, buildings, set])
   useEffect(() => {
+    engine?.refreshResolution()
+  }, [engine, width, height, lowPower])
+  useEffect(() => {
     if (!engine) return
     const { map, city } = engine
     city.update(latest.current.settings)
@@ -148,10 +195,10 @@ export default function MapEngine({
   useEffect(() => {
     if (!engine) return
     const { map } = engine
-    map.resize()
+    if (command.type !== 'reset' && command.type !== 'fit') return
     const c = latest.current
     const fit = fittedCamera(area, c.walk, width, height, c.comparison, c.mode3d)
-    if (command.type === 'reset' || command.type === 'fit') map.jumpTo(fit)
+    map.jumpTo(fit)
   }, [engine, width, height, area, command])
   useEffect(() => {
     if (!engine) return

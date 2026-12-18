@@ -51,7 +51,6 @@
   }
   .endpoints {
     margin: 11px 0 10px;
-    gap: 6px;
   }
   .endpoint {
     min-height: 41px;
@@ -357,7 +356,7 @@
     grid-template-columns: repeat(6, 1fr);
     padding: 4px 7px calc(5px + env(safe-area-inset-bottom));
     border-right: 0;
-    border-top: 1px solid #33455f;
+    border-top: 1px solid var(--line);
     gap: 3px;
   }
   nav a {
@@ -378,8 +377,8 @@
   .panel {
     grid-area: 2/1;
     border: 0;
-    border-top: 1px solid #40506b;
-    background: #101928;
+    border-top: 1px solid var(--stroke);
+    background: var(--panel);
   }
   .panel-body {
     padding-top: 7px;
@@ -432,7 +431,7 @@
     max-width: calc(100% - 24px);
     text-align: left;
     font-size: 0.93rem;
-    color: #d0dcee;
+    color: var(--copy);
   }
   .panel.peek .sheet-summary .walk-summary,
   .panel.peek .sheet-summary > .loading,
@@ -454,7 +453,6 @@
   }
   .sheet-summary .gain > svg {
     padding: 5px;
-    border-radius: 10px;
   }
   .sheet-summary .gain > div {
     display: flex;
@@ -596,6 +594,14 @@
   }
 }
 @media (max-width: 350px) {
+  .sheet-summary .sheet-title {
+    font-size: 0.855rem;
+    max-width: 100%;
+  }
+  .panel.normal .sheet-summary .gain > div strong {
+    font-size: 1.04rem;
+    max-width: 67%;
+  }
   .header-actions .icon-button {
     width: 28px;
   }

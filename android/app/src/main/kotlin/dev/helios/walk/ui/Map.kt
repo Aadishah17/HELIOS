@@ -193,7 +193,13 @@ fun CityMap(state: StudioState, studio: Studio, modifier: Modifier) {
         if (failed) {
             GeometryStrip(state, Modifier.fillMaxSize().background(Panel))
         } else if (areaMap != null && ready != null) {
-            if (!moving) MapNames(areaMap, state, cameraTick, Modifier.fillMaxSize())
+            val walk = state.walk
+            if (!moving && walk != null) {
+                MapNames(
+                    areaMap, area, walk.origin, walk.destination,
+                    state.route?.takeUnless { thermal }, thermal, cameraTick, Modifier.fillMaxSize(),
+                )
+            }
             Column(
                 Modifier.align(Alignment.CenterEnd).padding(end = 8.dp).clip(RoundedCornerShape(20.dp))
                     .background(Ink.copy(alpha = .91f)),
@@ -241,9 +247,10 @@ private fun Source(style: Style, name: String, vararg keys: Any?, build: () -> S
 }
 
 @Composable
-private fun MapNames(map: MapLibreMap, state: StudioState, tick: Int, modifier: Modifier) {
-    val area = state.area ?: return
-    val walk = state.walk ?: return
+private fun MapNames(
+    map: MapLibreMap, area: Area, start: Coord, finish: Coord, route: Route?,
+    thermal: Boolean, tick: Int, modifier: Modifier,
+) {
     val assets = LocalContext.current.assets
     val places = remember(area) {
         // Park entrances lie on the walking path. Use an interior label anchor for display only.
@@ -263,16 +270,19 @@ private fun MapNames(map: MapLibreMap, state: StudioState, tick: Int, modifier: 
         }
     }
     val pen = remember { Paint(Paint.ANTI_ALIAS_FLAG) }
+    val samples = remember(route) {
+        route?.geometry?.coordinates.orEmpty().filterIndexed { index, _ -> index % 3 == 0 }.map { it.latLng() }
+    }
     key(tick) {
         Canvas(modifier) {
             val canvas = drawContext.canvas.nativeCanvas
             val occupied = mutableListOf<RectF>()
             val margin = 6.dp.toPx()
-            val path = if (state.tab == Tab.Thermal) emptyList() else
-                state.route?.geometry?.coordinates.orEmpty().filterIndexed { index, _ -> index % 3 == 0 }
-                    .map { map.projection.toScreenLocation(it.latLng()) }
+            val projection = map.projection
+            val zoom = map.cameraPosition.zoom
+            val path = samples.map { projection.toScreenLocation(it) }
             fun pin(position: Coord, letter: String, color: Color) {
-                val p = map.projection.toScreenLocation(position.latLng())
+                val p = projection.toScreenLocation(position.latLng())
                 val radius = 13.dp.toPx()
                 val y = p.y - radius - 3.dp.toPx()
                 val origin = Offset(p.x, y)
@@ -286,19 +296,20 @@ private fun MapNames(map: MapLibreMap, state: StudioState, tick: Int, modifier: 
                 canvas.drawText(letter, p.x, y - (pen.ascent() + pen.descent()) / 2f, pen)
                 occupied += RectF(p.x - radius, y - radius, p.x + radius, p.y)
             }
-            if (state.tab != Tab.Thermal) {
-                pin(walk.origin, "A", White)
-                pin(walk.destination, "B", Gold)
+            if (!thermal) {
+                pin(start, "A", White)
+                pin(finish, "B", Gold)
             }
             pen.textAlign = Paint.Align.CENTER
             pen.typeface = Typeface.DEFAULT_BOLD
             pen.textSize = 11.sp.toPx().coerceAtMost(16.dp.toPx())
             for (place in places) {
-                if (place.name.length !in 3..28 || occupied.size >= 8) continue
-                if (place.name.startsWith("Gate ") && map.cameraPosition.zoom < 16.4) continue
-                val p = map.projection.toScreenLocation(place.point.latLng())
+                if (occupied.size >= 8) break
+                if (place.name.length !in 3..28) continue
+                if (place.name.startsWith("Gate ") && zoom < 16.4) continue
+                val p = projection.toScreenLocation(place.point.latLng())
                 val half = pen.measureText(place.name) / 2 + 7.dp.toPx()
-                val displace = if (place.kind == "park" || place.point == walk.origin || place.point == walk.destination)
+                val displace = if (place.kind == "park" || place.point == start || place.point == finish)
                     listOf(0f, half + 23.dp.toPx(), -half - 23.dp.toPx()) else listOf(0f)
                 val rect = displace.map { offset ->
                     RectF(p.x - half + offset, p.y - pen.textSize - 8.dp.toPx(), p.x + half + offset, p.y + 10.dp.toPx())

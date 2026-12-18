@@ -143,10 +143,13 @@ class Deployment:
                 raise SystemExit(
                     f"SDK has no endpoint for {service} in this commercial region."
                 )
-        if self.session.client("sts").get_caller_identity()["Account"] != account:
+        identity = self.session.client("sts").get_caller_identity()
+        if identity["Account"] != account:
             raise SystemExit(
                 "Aborted. Your active AWS account differs from the requested account."
             )
+        if identity["Arn"].endswith(":root"):
+            raise SystemExit("Use a non-root AWS deployment profile for HELIOS.")
         self.account, self.region, self.env = account, region, env
         self.api = f"helios-{env}"
         self.assets = f"{self.api}-assets"
@@ -274,16 +277,27 @@ class Deployment:
         previous = self.outputs(self.api) if self.stack(self.api) else {}
         self.stack(self.assets)
         compute = self.session.client("lambda")
-        available = compute.get_account_settings()["AccountLimit"][
-            "UnreservedConcurrentExecutions"
-        ]
+        limits = compute.get_account_settings()["AccountLimit"]
+        available = limits["UnreservedConcurrentExecutions"]
         existing = 0
         if previous:
             current = compute.get_function_concurrency(
                 FunctionName=previous["LambdaName"]
             )
             existing = current.get("ReservedConcurrentExecutions", 0)
-        if args.concurrency > available - 100 + existing:
+        shared = args.concurrency is None
+        if shared:
+            if (
+                existing
+                or args.dashboard
+                or not 1 <= available == limits["ConcurrentExecutions"] <= 10
+            ):
+                raise SystemExit(
+                    "Shared capacity requires a regional quota of 1–10, no reserved "
+                    "functions and no reserved-cap dashboard."
+                )
+            print("Shared regional Lambda pool, no dedicated reservation:", available)
+        elif args.concurrency > available - 100 + existing:
             raise SystemExit(
                 "Insufficient Lambda concurrency. Check quotas before deploying."
             )
@@ -301,6 +315,39 @@ class Deployment:
         )
         assets = self.outputs(self.assets)
         seed(self.session.client("s3"), self.account, assets["DatasetBucket"])
+        template = self.image_template(assets["ImageRepository"])
+        # Remote ImageUri has no local logical ID to map, but SAM deploy still
+        # requires a repository option when the template contains an image.
+        mapping = (
+            []
+            if template == release.BUILD / "previous-image.yaml"
+            else ["--image-repositories", f"ApiFunction={assets['ImageRepository']}"]
+        )
+        if args.stage_image_only:
+            if mapping:
+                release.run(
+                    "sam",
+                    "package",
+                    "--region",
+                    self.region,
+                    "--template-file",
+                    str(template),
+                    *mapping,
+                    "--s3-bucket",
+                    assets["DatasetBucket"],
+                    "--s3-prefix",
+                    "packaging",
+                    "--output-template-file",
+                    str(release.BUILD / "packaged.yaml"),
+                    timeout=1800,
+                )
+                if (
+                    self.image_template(assets["ImageRepository"])
+                    != release.BUILD / "previous-image.yaml"
+                ):
+                    raise SystemExit("ECR did not confirm the staged image digest.")
+            print("Image verified in ECR. API stack unchanged.")
+            return
         release.run(
             "sam",
             "deploy",
@@ -309,9 +356,8 @@ class Deployment:
             "--region",
             self.region,
             "--template-file",
-            str(self.image_template(assets["ImageRepository"])),
-            "--image-repositories",
-            f"ApiFunction={assets['ImageRepository']}",
+            str(template),
+            *(mapping or ["--image-repository", assets["ImageRepository"]]),
             "--s3-bucket",
             assets["DatasetBucket"],
             "--s3-prefix",
@@ -329,7 +375,9 @@ class Deployment:
             f"DatasetBucket={assets['DatasetBucket']}",
             f"DatasetVersion={version}",
             f"DatasetSha256={digest}",
-            f"MaxConcurrent={args.concurrency}",
+            f"SharedCapacity={str(shared).lower()}",
+            f"UseExistingRole={str(args.existing_role).lower()}",
+            f"MaxConcurrent={available if shared else args.concurrency}",
             f"EnableDashboard={str(args.dashboard).lower()}",
             timeout=3600,
         )
@@ -394,7 +442,25 @@ def main() -> None:
     deploy = actions.add_parser("deploy")
     deploy.add_argument("--approve-charges", action="store_true", required=True)
     deploy.add_argument("--budget", type=int, default=10)
-    deploy.add_argument("--concurrency", type=int, choices=range(11), default=4)
+    deploy.add_argument(
+        "--stage-image-only",
+        action="store_true",
+        help="Prepare budget and assets, then stop after the image upload for review.",
+    )
+    deploy.add_argument(
+        "--existing-role",
+        action="store_true",
+        help="Pass a pre-provisioned HELIOS calculation role to Lambda.",
+    )
+    capacity = deploy.add_mutually_exclusive_group()
+    capacity.add_argument("--concurrency", type=int, choices=range(11), default=4)
+    capacity.add_argument(
+        "--shared-capacity",
+        dest="concurrency",
+        action="store_const",
+        const=None,
+        help="Opt in to the shared Lambda pool on small demo accounts (quota <= 10).",
+    )
     deploy.add_argument("--dashboard", action="store_true")
     publish = actions.add_parser("publish")
     publish.add_argument("--approve-publication", action="store_true", required=True)
@@ -409,6 +475,12 @@ def main() -> None:
         help="Lambda request UUID from a real client, repeat per client",
     )
     verify.add_argument("--fingerprint", action="append", default=[])
+    verify.add_argument("--image-scan-only", action="store_true")
+    verify.add_argument(
+        "--deployment-state",
+        action="store_true",
+        help="Compare deployed Lambda digest and billing notifications with the approved deployment.",
+    )
     delete = actions.add_parser("delete")
     delete.add_argument(
         "--destroy", required=True, help="Exact API stack name to tear down"
@@ -424,6 +496,75 @@ def main() -> None:
     elif args.action == "publish":
         target.publish(args.fingerprint)
     elif args.action == "verify":
+        if args.deployment_state:
+            function = target.outputs(target.api)["LambdaName"]
+            deployed = target.session.client("lambda").get_function(
+                FunctionName=function
+            )
+            digest = deployed["Code"]["ResolvedImageUri"].split("@")[-1]
+            scan = json.loads(
+                (release.BUILD / "registry-scan.json").read_text(encoding="utf-8")
+            )
+            if scan["digest"] != digest or scan["status"] != "COMPLETE":
+                raise SystemExit(
+                    "Deployed image differs from the completed local scan report."
+                )
+            print("Verified Lambda digest", digest)
+            budget = target.session.client("budgets", region_name="us-east-1")
+            params = {"AccountId": target.account, "BudgetName": target.budget}
+            result = budget.describe_budget(**params)["Budget"]
+            alerts = budget.describe_notifications_for_budget(**params)["Notifications"]
+            for alert in alerts:
+                recipients = budget.describe_subscribers_for_notification(
+                    **params, Notification=alert
+                )["Subscribers"]
+                if not any(
+                    x["SubscriptionType"] == "EMAIL"
+                    and x["Address"] == os.environ.get("HELIOS_ALERT_EMAIL")
+                    for x in recipients
+                ):
+                    raise SystemExit("Budget email does not match approved recipient.")
+            if not alerts:
+                raise SystemExit("No budget alerts configured.")
+            print(
+                "Verified alert recipient",
+                result["TimeUnit"],
+                result["BudgetLimit"],
+                sorted(n["Threshold"] for n in alerts),
+            )
+            return
+        if args.image_scan_only:
+            repo = target.outputs(target.assets)["ImageRepository"].split("/")[-1]
+            ecr = target.session.client("ecr")
+            images = ecr.describe_images(repositoryName=repo)["imageDetails"]
+            image = max(images, key=lambda item: item["imagePushedAt"])
+            findings = ecr.describe_image_scan_findings(
+                repositoryName=repo, imageId={"imageDigest": image["imageDigest"]}
+            )
+            report = {
+                "digest": image["imageDigest"],
+                "status": findings["imageScanStatus"]["status"],
+                "counts": findings["imageScanFindings"].get(
+                    "findingSeverityCounts", {}
+                ),
+                "packages": [
+                    {
+                        "name": item["name"],
+                        "severity": item["severity"],
+                        **{
+                            a["key"]: a["value"]
+                            for a in item["attributes"]
+                            if a["key"] in ("package_name", "package_version")
+                        },
+                    }
+                    for item in findings["imageScanFindings"].get("findings", [])
+                ],
+            }
+            (release.BUILD / "registry-scan.json").write_text(
+                json.dumps(report, indent=2) + "\n", encoding="utf-8"
+            )
+            print(report["status"], report["counts"])
+            return
         import smoke
 
         smoke.verify(target, args)

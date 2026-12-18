@@ -327,8 +327,10 @@ private fun WinterOutcomes(report: WinterReport, state: StudioState, studio: Stu
 
 @Composable
 private fun HourChart(report: WinterReport, topic: Topic, hour: Int) {
-    val series = listOf(report.baseline, report.weatherOnly, report.scenario).map { run -> run.hours.map(topic.read) }
-    val max = maxOf(series.maxOf { it.max() }, 1.0)
+    val series = remember(report, topic) {
+        listOf(report.baseline, report.weatherOnly, report.scenario).map { run -> run.hours.map(topic.read) }
+    }
+    val max = remember(series) { maxOf(series.maxOf { it.max() }, 1.0) }
     Canvas(
         Modifier.fillMaxWidth().height(110.dp).clip(RoundedCornerShape(12.dp)).background(Ink)
             .padding(12.dp).semantics {
@@ -344,7 +346,8 @@ private fun HourChart(report: WinterReport, topic: Topic, hour: Int) {
                 Offset(step * (i + .14f), bar), Size(step * .72f, size.height - bar),
             )
         }
-        series.take(2).forEachIndexed { index, values ->
+        for (index in 0..1) {
+            val values = series[index]
             val path = Path()
             values.forEachIndexed { i, value ->
                 val x = step * (i + .5f)

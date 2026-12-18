@@ -57,7 +57,7 @@
       "id": "terrain",
       "type": "background",
       "paint": {
-        "background-color": "#233146"
+        "background-color": "#181F29"
       }
     },
     {
@@ -73,8 +73,8 @@
         "park"
       ],
       "paint": {
-        "fill-color": "#20524C",
-        "fill-outline-color": "#3F6B65"
+        "fill-color": "#14433C",
+        "fill-outline-color": "#466E64"
       }
     },
     {
@@ -110,7 +110,7 @@
           19,
           52
         ],
-        "line-color": "#19273A"
+        "line-color": "#101620"
       }
     },
     {
@@ -146,7 +146,7 @@
           19,
           46
         ],
-        "line-color": "#425470"
+        "line-color": "#384659"
       }
     },
     {
@@ -193,7 +193,7 @@
           19,
           6
         ],
-        "line-color": "#8598AD",
+        "line-color": "#8CA0B5",
         "line-opacity": 0.75
       }
     },
@@ -202,7 +202,7 @@
       "type": "fill",
       "source": "shadow",
       "paint": {
-        "fill-color": "#081226",
+        "fill-color": "#020B21",
         "fill-opacity": 0.68,
         "fill-antialias": true
       }
@@ -222,15 +222,15 @@
             "heightM"
           ],
           0,
-          "#57677D",
+          "#424D5B",
           15,
-          "#7587A1",
+          "#65768E",
           60,
-          "#9CAAB8",
+          "#9AABB9",
           150,
           "#C5C7C9"
         ],
-        "fill-outline-color": "#A3ADC2"
+        "fill-outline-color": "#8C99A9"
       }
     },
     {

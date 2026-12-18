@@ -1,0 +1,34 @@
+{
+  "pages": [
+    "/route",
+    "/twin"
+  ],
+  "errors": [],
+  "id": "8e4bda81-a9f1-47dd-a57f-a16cc07d61e9",
+  "source": "aws",
+  "model": "1.1.1",
+  "dataset": "cp-20261217-22da7a62cc",
+  "routes": [
+    "walk-705b7200d857e6fe",
+    "walk-4204a85daea0de61",
+    "walk-82b60c981666e99a",
+    "walk-b88f97b1ae127852"
+  ],
+  "winter": {
+    "heatDemandKwh": 21078.950711291916,
+    "deliveredHeatKwh": 17044.830086961872,
+    "unmetHeatKwh": 4034.1206243300444,
+    "solarGainKwh": 228.28262204141777,
+    "electricityKwh": 17386.650039528122,
+    "baseElectricityKwh": 9639,
+    "heatingElectricityKwh": 7747.650039528123,
+    "peakKw": 900,
+    "shortfallKwh": 1833.691192877293,
+    "requests": 340.88698267630076,
+    "peakOccupancy": 169.33610800108062,
+    "peakWaiting": 0,
+    "maxDelayMinutes": 14.97478991596639,
+    "vehicleDelayHours": 1855.6339649893932,
+    "constrainedHours": 13
+  }
+}

@@ -94,7 +94,7 @@ node scripts/handoff.cjs --preview --cold-wave
 | Browser transfer and cleanup | The other two opt-in methods run together via the cross-device script. Both recorded transfers below passed. |
 | APK checks | Build Tools 37.0.0 verified the debug APK v2 signature and 16 KiB alignment |
 
-The six screenshots below were recorded before a final change that lets the connection label wrap at large text sizes. A [repeat check at 150% font scale](evidence/android/large-text.png) on a 360 dp wide emulator confirmed that the whole area and connection label remain visible. The displayed study date and the time the service calculated a result can differ.
+The AMOLED theme uses black for the system bars, app header and navigation. Charcoal panels separate controls from the map. Gold and blue show sunlight and shade alongside the duration labels. The connected test checks black, 4.5:1 contrast for text colours and 3:1 for control outlines across four background levels. At [150% font scale](evidence/android/large-text.png) on a 360 dp wide emulator the area and connection label wrap onto two lines. The screenshots below use the same build at 400 dp wide. The displayed study date and the time the service calculated a result can differ.
 
 | [Explore](evidence/android/explore.png) | [Route](evidence/android/route.png) | [Lens](evidence/android/lens.png) |
 |---|---|---|
@@ -106,10 +106,37 @@ Android used a private API 37 x86_64 emulator, a local FastAPI process and MapLi
 
 The [edited skyline](evidence/emulator-roundtrip.json) and [160 m cold wave](evidence/emulator-roundtrip-cold-wave.json) transfers both opened the browser's frozen walk on Android. Both reconstructed 09:40 IST with the rendered example and opened that selection in the browser. Both confirmed the original geometry after reset and deleted the temporary records.
 
-In a separate manual test, applying **Cold wave + fog** and **50 storeys** on Android gave 21,079.0 kWh of simulated heating demand, 17,386.7 kWh of simulated electricity consumption, 169.3 peak occupants out of 180 places and 15.0 minutes of peak simulated delay per vehicle journey. With the app force-stopped, airplane mode on, both radios off and no IP route, relaunching recovered the modified map and walk with the saved calculation time and a stale warning. Its sunnier walk gained 5 min 40 s for 2 min 56 s extra. Reconnecting restored local service access with the same report.
+In a separate manual test at 08:00 IST, applying **Cold wave + fog** and **50 storeys** on Android gave 21,079.0 kWh of simulated heating demand, 17,386.7 kWh of simulated electricity consumption, 169.3 peak occupants out of 180 places and 15.0 minutes of peak simulated delay per vehicle journey. With the app force-stopped, airplane mode on, both radios off and no default network, relaunching recovered the modified map and walk with the saved calculation time and a stale warning. Its sunnier walk gained 5 min 10 s for 2 min 56 s extra. **Retry** restored local service access and preserved that comparison.
 
-For one debug rendering sample, the emulator used host GPU acceleration and a display of 800 × 1782 pixels at 320 dpi. With the simulated report open, four alternating vertical swipes lasting 1,050 ms each produced 143 UI frames over 4.481 seconds in `adb shell dumpsys gfxinfo dev.helios.walk` after resetting its counters. That is roughly 32 frames per second over the sample. The median frame time was 17 ms and the 95th percentile was 20 ms. Android flagged 101 missed frame deadlines. This sample includes input gaps and does not measure the map renderer separately. Check a release build on a physical phone before drawing conclusions about sustained performance.
+### Android rendering sample
+
+The walk comparison now draws each exposure strip in one canvas. The map caches route samples for label placement. The hourly chart reuses the three series while the selected hour changes.
+
+The debug emulator used host GPU acceleration, two cores and a display of 800 × 1782 pixels at 320 dpi. With the edited Winterverse **Outcomes** report open, each run reset `adb shell dumpsys gfxinfo dev.helios.walk reset`, sent four alternating 1,050 ms vertical swipes between (450, 1470) and (450, 910) in one shell call, then read `adb shell dumpsys gfxinfo dev.helios.walk`.
+
+| Run | Android UI frames | Elapsed | Frames/s | Median | 95th percentile | Missed deadlines |
+|---|---:|---:|---:|---:|---:|---:|
+| 1 | 150 | 4.420 s | 33.9 | 17 ms | 31 ms | 94 |
+| 2 | 251 | 4.343 s | 57.8 | 17 ms | 18 ms | 4 |
+| 3 | 194 | 4.321 s | 44.9 | 17 ms | 18 ms | 58 |
+
+These wall-clock samples include input gaps and vary with host load. They do not isolate native map rendering or measure the desktop website. A release build on a physical phone is needed to assess sustained mobile performance.
 
 An earlier emulator pass verified permission denial for both location and camera, manual alternatives, a one-time virtual rear-camera capture, selecting the rendered reference from the system picker, editing transformed pixels and deleting the image. The camera disconnected on exit. The [compass warning](evidence/android/compass-warning.png) appeared while the virtual handset was tilted. The rotation-vector listener unregistered when Lens closed. A coarse-only permission grant without a fix led to manual selection. A force-stop and restart with airplane mode enabled, both radios disabled and no default route restored a modified 09:40 walk. Clearing walks and maps and restarting offline restored the unedited bundled 08:00 walk. Retry succeeded after reconnecting.
 
 An emulator cannot establish outdoor position accuracy, real handset frame rates, TalkBack speech quality or optical QR recognition from a display. Verification on a physical handset and signed App Links against an owned domain remain open. The checks above use the local service. AWS verification is tracked separately.
+
+## Hosted route check
+
+The debug APK was built for [the live site](https://main.d1c4je2njhvj3c.amplifyapp.com/route). The instrumented test runs a public demo walk through the installed app's Retrofit client. It returned the expected route, and the calculation ID matched a [Lambda report](evidence/aws/live-verification.json). Use an isolated connected emulator. These commands are for PowerShell in the Android project directory.
+
+```powershell
+$env:HELIOS_DEBUG_ORIGIN = 'https://f7pr8v1vdj.execute-api.ap-south-1.amazonaws.com'
+$env:HELIOS_WEB_ORIGIN = 'https://main.d1c4je2njhvj3c.amplifyapp.com'
+.\gradlew.bat assembleDebug assembleDebugAndroidTest
+adb -e install -r app/build/outputs/apk/debug/app-debug.apk
+adb -e install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+adb -e shell am instrument -w -e class dev.helios.walk.CloudRouteTest -e cloudRoute true -e expectedApi "$env:HELIOS_DEBUG_ORIGIN/api/v1/" -e expectedRoute walk-4204a85daea0de61 dev.helios.walk.test/androidx.test.runner.AndroidJUnitRunner
+```
+
+Keep manual code entry available until the release signing certificate is associated with the web origin. This APK uses the local debug signature.

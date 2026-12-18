@@ -5,7 +5,7 @@
   min-height: 0;
   min-width: 0;
   background: #101e31;
-  --map-panel: #0e1727f5;
+  --map-panel: #07090c;
   --control: 43px;
 }
 .map.fullscreen {
@@ -129,12 +129,9 @@
 }
 .float {
   background: var(--map-panel);
-  border: 1px solid #6b819852;
+  border: 1px solid var(--stroke);
   border-radius: 13px;
-  box-shadow:
-    0 5px 22px #02061236,
-    0 1px 3px #02061240;
-  backdrop-filter: blur(15px);
+  box-shadow: 0 3px 9px #0004;
 }
 .map .solar-compass,
 .map-tools,
@@ -171,14 +168,14 @@
 }
 .solar-compass > div:last-child {
   padding-left: 14px;
-  border-left: 1px solid #455571;
+  border-left: 1px solid var(--stroke);
 }
 .solar-compass strong {
   font: 580 1.07rem var(--font-mono);
 }
 .solar-compass span {
   font-size: 0.8rem;
-  color: #aabdd6;
+  color: var(--muted);
 }
 .computing,
 .pick-bar {
@@ -195,7 +192,7 @@
   padding: 0;
 }
 .pick-bar {
-  background: #2e2518f5;
+  background: #261a0a;
   color: var(--light);
   font-size: 0.96rem;
   z-index: 3;
@@ -220,10 +217,13 @@
   border-radius: 11px;
 }
 .map-tools > .icon-button:hover:enabled {
-  background: #243248;
+  background: var(--hover);
 }
 .map-tools > .icon-button.float {
   background: var(--map-panel);
+}
+.tool-group .icon-button:focus-visible {
+  outline-offset: -3px;
 }
 .tool-group {
   display: grid;
@@ -286,8 +286,8 @@
 }
 .attribution {
   font-size: 0.76rem;
-  color: #c2d3e7;
-  background: #07101de6;
+  color: var(--detail);
+  background: var(--map-panel);
   border-radius: 5px;
   padding: 3px 7px;
 }
@@ -299,7 +299,7 @@
   display: flex;
   gap: 16px;
   font-size: 0.82rem;
-  color: #d0e2f5;
+  color: #dee4ed;
   align-self: center;
 }
 .timeline {
@@ -308,7 +308,7 @@
   gap: clamp(16px, 2.3vw, 42px);
   align-items: center;
   padding: 16px 23px;
-  border-radius: 17px;
+  border-radius: 14px;
 }
 .player {
   display: flex;
@@ -336,8 +336,8 @@
 .player .speed {
   height: 31px;
   min-height: 31px;
-  border: 1px solid #3a4c65;
-  background: #18263a;
+  border: 1px solid var(--stroke);
+  background: var(--raised);
   color: #d9e6f5;
   border-radius: 8px;
   width: 57px;
@@ -365,7 +365,7 @@
   font-size: 0.815rem;
 }
 .sun-times > span span {
-  color: #abbcd0;
+  color: var(--muted);
 }
 .sun-times > span svg {
   color: var(--light);
@@ -375,8 +375,8 @@
   color: var(--light);
 }
 .hour-labels {
-  font: 450 0.76rem/1 var(--font-mono);
-  color: #a9b9ce;
+  font: 500 0.79rem/1 var(--font-mono);
+  color: var(--muted);
 }
 .solar-track {
   position: relative;
@@ -399,9 +399,9 @@
   border-radius: 4px;
   background: linear-gradient(
     90deg,
-    #45608a 0 var(--from),
-    #f6b353 var(--from) var(--to),
-    #45608a var(--to) 100%
+    #5778b1 0 var(--from),
+    var(--gold) var(--from) var(--to),
+    #5778b1 var(--to) 100%
   );
 }
 .solar-track:before {

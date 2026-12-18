@@ -98,7 +98,7 @@ export default function FlatMap({ network, buildings, onPick, width, height }: S
       }
       return p
     }
-    ctx.fillStyle = '#223043'
+    ctx.fillStyle = '#162332'
     ctx.fillRect(0, 0, width, height)
     const labels = new Map<string, Pixel>()
     const scaleBars = Math.pow(2, clamp(camera.zoom - 16, -2.2, 3))
@@ -106,7 +106,7 @@ export default function FlatMap({ network, buildings, onPick, width, height }: S
     ctx.lineJoin = 'round'
     for (const { geometry: g, properties: p } of network.features) {
       if (g.type === 'Polygon') {
-        polygon(g.coordinates, '#234947', '#3b6961')
+        polygon(g.coordinates, '#15534b', '#3b6961')
         if (p.name && g.coordinates[0]?.length)
           labels.set(p.name, project(g.coordinates[0][0] as Coord))
       }

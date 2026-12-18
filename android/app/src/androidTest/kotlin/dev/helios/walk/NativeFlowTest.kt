@@ -58,8 +58,10 @@ class NativeFlowTest {
                 .assertHeightIsAtLeast(48.dp).assertWidthIsAtLeast(48.dp)
         }
         ui.onNodeWithText("View walking steps").assertHasClickAction().assertHeightIsAtLeast(48.dp)
-        listOf(Muted, White, Gold, Dawn, Blue, Cyan, Mint, Coral, Warning).forEach { foreground ->
-            listOf(Ink, Panel, Raised).forEach { background ->
+        assertEquals(android.graphics.Color.BLACK, Ink.toArgb())
+        listOf(Ink, Panel, Raised, Elevated).forEach { background ->
+            assertTrue(ColorUtils.calculateContrast(ControlOutline.toArgb(), background.toArgb()) >= 3.0)
+            listOf(Muted, White, Gold, Dawn, Blue, Cyan, Mint, Coral, Warning).forEach { foreground ->
                 val contrast = ColorUtils.calculateContrast(foreground.toArgb(), background.toArgb())
                 assertTrue("Foreground contrast is $contrast", contrast >= 4.5)
             }

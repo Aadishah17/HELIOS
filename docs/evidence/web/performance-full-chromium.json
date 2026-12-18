@@ -1,8 +1,8 @@
 {
-  "capturedAt": "2026-12-18T05:55:32.548Z",
+  "capturedAt": "2026-12-18T06:39:03.916Z",
   "client": "Headless Chromium 160.0.8195.19",
   "device": "Browser viewports at DPR 1 on win32 x64",
-  "method": "Navigation start to two animation frames after WebGL, route paths and Compare walks are present. Warm latency includes a Playwright click and the local HTTP response body. Cadence counts animation frames with a WebGL clear during alternating zoom controls, not physical display refresh.",
+  "method": "Navigation start to two animation frames after WebGL, route paths and Compare walks are present. Warm latency includes a Playwright click and the local HTTP response body. Cadence counts animation frames with a WebGL clear during alternating zoom controls. fps covers the entire test window, activeFps measures intervals between first and last submissions. Neither measures physical display refresh.",
   "runs": [
     {
       "viewport": [
@@ -10,18 +10,23 @@
         900
       ],
       "renderer": "ANGLE (Intel, Intel(R) Graphics (0x00007D67) Direct3D11 vs_5_0 ps_5_0, D3D11)",
-      "sceneMs": 1207,
+      "sceneMs": 1095,
       "warmMs": [
-        43,
+        42,
+        36,
         32,
-        35,
-        33
+        36
       ],
       "cadence": {
-        "elapsedMs": 4302,
-        "renderFrames": 783,
-        "fps": 182,
-        "medianGapMs": 4
+        "elapsedMs": 4304,
+        "renderFrames": 989,
+        "fps": 229.8,
+        "activeFps": 230.3,
+        "routeMoved": true,
+        "medianGapMs": 4,
+        "p95GapMs": 4,
+        "stillWidth": 1484,
+        "minWidth": 1484
       },
       "source": "local",
       "model": "1.1.1",
@@ -33,18 +38,23 @@
         844
       ],
       "renderer": "ANGLE (Intel, Intel(R) Graphics (0x00007D67) Direct3D11 vs_5_0 ps_5_0, D3D11)",
-      "sceneMs": 1037,
+      "sceneMs": 1107,
       "warmMs": [
-        28,
-        115,
+        29,
+        73,
         35,
-        34
+        28
       ],
       "cadence": {
-        "elapsedMs": 4301,
-        "renderFrames": 1012,
-        "fps": 235.3,
-        "medianGapMs": 4
+        "elapsedMs": 4302,
+        "renderFrames": 1017,
+        "fps": 236.4,
+        "activeFps": 236.6,
+        "routeMoved": true,
+        "medianGapMs": 4,
+        "p95GapMs": 4,
+        "stillWidth": 585,
+        "minWidth": 585
       },
       "source": "local",
       "model": "1.1.1",

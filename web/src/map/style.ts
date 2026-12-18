@@ -18,7 +18,7 @@ export const roads = [
   'secondary_link',
   'tertiary_link',
 ]
-export const streetColor = '#46576b'
+export const streetColor = '#465970'
 const font = ['Inter', 'Arial']
 export function parkLabels(network: Network) {
   const labels: GeoJSON.FeatureCollection<GeoJSON.Point, { name: string }> = {
@@ -68,13 +68,13 @@ export function cityStyle(network: Network, buildings: Buildings): StyleSpecific
       thermal: { type: 'geojson', data: empty },
     },
     layers: [
-      { id: 'city', type: 'background', paint: { 'background-color': '#222f40' } },
+      { id: 'city', type: 'background', paint: { 'background-color': '#162332' } },
       {
         id: 'parks',
         source: 'streets',
         type: 'fill',
         filter: ['==', ['geometry-type'], 'Polygon'],
-        paint: { 'fill-color': '#234947', 'fill-outline-color': '#39605d' },
+        paint: { 'fill-color': '#15534b', 'fill-outline-color': '#3a766c' },
       },
       {
         id: 'park-edge',
@@ -234,7 +234,7 @@ export function cityStyle(network: Network, buildings: Buildings): StyleSpecific
           'text-letter-spacing': 0.05,
           'text-max-width': 11,
         },
-        paint: { 'text-color': '#deffeb', 'text-halo-color': '#092222', 'text-halo-width': 2.15 },
+        paint: { 'text-color': '#e1fff3', 'text-halo-color': '#031d1e', 'text-halo-width': 2.15 },
       },
       {
         id: 'roads',

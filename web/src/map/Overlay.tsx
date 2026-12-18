@@ -1,17 +1,35 @@
-import type { Coord, Route } from '../contracts'
-import { useData } from '../data'
+import type { Route, State } from '../contracts'
+import { useData, useLocked } from '../data'
 import { colors, minutes, names, placeName } from '../format'
 import { useSpace } from '../state'
-import { useLocked } from '../data'
 import { clamp, visibleRoutes, type Pixel, type Project } from './geometry'
 
-function pathD(points: number[][], project: Project) {
-  return points
-    .map((v, i) => {
-      const p = project(v as Coord)
-      return (i ? 'L' : 'M') + p.x.toFixed(1) + ',' + p.y.toFixed(1)
-    })
-    .join('')
+const exposureColor: Record<State, string> = {
+  sun: '#fff2ac',
+  shade: '#192b52',
+  unknown: '#afbac9',
+  night: '#afbac9',
+}
+
+function exposurePaths(route: Route, pixels: string[]) {
+  // The wire geometry is the first segment's start followed by every segment end.
+  // Keep all bends and share the transition point between adjacent runs.
+  const paths = []
+  for (let start = 0; start < route.segments.length;) {
+    const state = route.segments[start]!.state
+    let end = start + 1
+    while (end < route.segments.length && route.segments[end]!.state === state) end++
+    paths.push(
+      <path
+        key={start}
+        d={'M' + pixels.slice(start, end + 1).join('L')}
+        stroke={exposureColor[state]}
+        strokeWidth="2.6"
+      />,
+    )
+    start = end
+  }
+  return paths
 }
 const stroke: Record<Route['preference'], string | undefined> = {
   fastest: '9 6',
@@ -19,26 +37,23 @@ const stroke: Record<Route['preference'], string | undefined> = {
   shaded: '2 6',
   balanced: '12 5 2 5',
 }
-const distance = (a: Pixel, b: Pixel) => Math.hypot(a.x - b.x, a.y - b.y)
+const squared = (a: Pixel, b: Pixel) => (a.x - b.x) ** 2 + (a.y - b.y) ** 2
+const pinStyle = (p: Pixel) => ({ left: 0, top: 0, translate: `${p.x}px ${p.y}px` })
 
-function labelPositions(routes: Route[], project: Project, w: number, h: number) {
+function labelPositions(points: Pixel[][], w: number, h: number) {
   if (w < 460 || h < 345) return []
-  const points = routes.map((route) => route.geometry.coordinates.map((c) => project(c as Coord)))
   const positions: Pixel[] = []
   const occupied: Pixel[] = []
   for (const route of points) {
     if (!route.length) continue
-    const others = points
-      .filter((line) => line !== route)
-      .flat()
-      .filter((_, i) => i % 3 === 0)
+    // visibleRoutes returns the selected walk and at most one alternative.
+    const other = points.find((line) => line !== route)
     let best = -Infinity,
       choice: Pixel | undefined
     for (let i = 1; i < route.length - 1; i += Math.max(1, Math.floor(route.length / 80))) {
       const p = route[i]!
-      const d = Math.min(distance(p, route[0]!), distance(p, route.at(-1)!))
+      const d = Math.sqrt(Math.min(squared(p, route[0]!), squared(p, route.at(-1)!)))
       if (d < 75 || p.y < 60 || p.y > h - 102 || p.x < 65 || p.x > w - 117) continue
-      const gap = others.length ? Math.min(...others.map((q) => distance(p, q))) : d
       const label = { x: clamp(p.x, 87, w - 123), y: p.y - 33 }
       if (
         occupied.some(
@@ -46,8 +61,13 @@ function labelPositions(routes: Route[], project: Project, w: number, h: number)
         )
       )
         continue
+      let gapSquared = other?.length ? 150 ** 2 : Math.min(d, 150) ** 2
+      if (other) {
+        for (let j = 0; j < other.length; j += 3)
+          gapSquared = Math.min(gapSquared, squared(p, other[j]!))
+      }
       const score =
-        Math.min(gap, 150) +
+        Math.sqrt(gapSquared) +
         Math.min(d, 180) * 0.3 -
         Math.abs(p.x - label.x) -
         (p.x < 300 && p.y < 135 ? 120 : 0)
@@ -77,33 +97,39 @@ export default function Overlay({
   const set = useSpace((s) => s.set)
   const point = useSpace((s) => s.point)
   const routes = layers.routes ? visibleRoutes(comparison) : []
-  const tags = layers.labels ? labelPositions(routes, project, width, height) : []
+  // Project once per vertex per frame. MapLibre mutates its camera behind a stable projector.
+  const projected = routes.map((route) => route.geometry.coordinates.map((coord) => project(coord)))
+  const tags = layers.labels ? labelPositions(projected, width, height) : []
   const occupied: Pixel[] = []
-  const endpoints = (['origin', 'destination'] as const).map((key, i) => {
-    const p = project(walk[key])
-    if (p.x < 15 || p.x > width - 15 || p.y < 25 || p.y > height + 4) return null
-    if (layers.routes) occupied.push({ x: p.x, y: p.y - 20 })
-    return (
-      <button
-        key={key}
-        type="button"
-        aria-label={`${i ? 'B' : 'A'}. Select new ${key} on map. Currently ${placeName(area.places, walk[key])}`}
-        title={placeName(area.places, walk[key])}
-        disabled={Boolean(frozen)}
-        className={'map-pin ' + key}
-        style={{ left: p.x, top: p.y }}
-        onClick={() => set({ picking: key, panel: 'peek' })}
-      >
-        <span>{i === 0 ? 'A' : 'B'}</span>
-      </button>
-    )
-  })
-  const pin = project(point)
+  const endpoints =
+    layers.routes &&
+    (['origin', 'destination'] as const).map((key, i) => {
+      const p = project(walk[key])
+      if (p.x < 15 || p.x > width - 15 || p.y < 25 || p.y > height + 4) return null
+      occupied.push({ x: p.x, y: p.y - 20 })
+      const name = placeName(area.places, walk[key])
+      return (
+        <button
+          key={key}
+          type="button"
+          aria-label={`${i ? 'B' : 'A'}. Select new ${key} on map. Currently ${name}`}
+          title={name}
+          disabled={Boolean(frozen)}
+          className={'map-pin ' + key}
+          style={pinStyle(p)}
+          onClick={() => set({ picking: key, panel: 'peek' })}
+        >
+          <span>{i === 0 ? 'A' : 'B'}</span>
+        </button>
+      )
+    })
+  const pin = ['thermal', 'twin', 'explore'].includes(page) ? project(point) : null
   return (
     <div className="map-overlay">
       <svg width={width} height={height} aria-hidden="true">
-        {routes.map((r) => {
-          const d = pathD(r.geometry.coordinates, project)
+        {routes.map((r, index) => {
+          const pixels = projected[index]!.map((p) => p.x.toFixed(1) + ',' + p.y.toFixed(1))
+          const d = 'M' + pixels.join('L')
           const color = colors[r.preference]
           return (
             <g
@@ -114,19 +140,9 @@ export default function Overlay({
               data-route-id={r.id}
             >
               <path d={d} stroke={color} opacity=".21" strokeWidth="15" />
-              <path d={d} stroke="#091425" strokeWidth="9" />
+              <path d={d} stroke="#080a0d" strokeWidth="9" />
               <path d={d} stroke={color} strokeWidth="5.5" strokeDasharray={stroke[r.preference]} />
-              {layers.exposure &&
-                r.segments.map((s, i) => (
-                  <path
-                    key={i}
-                    d={pathD([s.from, s.to], project)}
-                    stroke={
-                      s.state === 'sun' ? '#fff2ac' : s.state === 'shade' ? '#192b52' : '#afbac9'
-                    }
-                    strokeWidth="2.6"
-                  />
-                ))}
+              {layers.exposure && exposurePaths(r, pixels)}
             </g>
           )
         })}
@@ -141,7 +157,7 @@ export default function Overlay({
             >
               <path
                 d="M-5 13L0 20L5 13"
-                fill="#101827"
+                fill="#080a0d"
                 stroke={colors[r.preference]}
                 strokeWidth="1.4"
               />
@@ -151,7 +167,7 @@ export default function Overlay({
                 width={size}
                 height="30"
                 rx="8"
-                fill="#101827"
+                fill="#080a0d"
                 stroke={colors[r.preference]}
                 strokeWidth="1.4"
               />
@@ -168,14 +184,14 @@ export default function Overlay({
             </g>
           )
         })}
-        {['thermal', 'twin', 'explore'].includes(page) && (
+        {pin && (
           <g transform={`translate(${pin.x} ${pin.y})`}>
-            <circle r="10" fill="#101827" stroke="#f8fafc" strokeWidth="2" />
+            <circle r="10" fill="#080a0d" stroke="#f8fafc" strokeWidth="2" />
             <circle r="4" fill="#ffb547" />
           </g>
         )}
       </svg>
-      {layers.routes && endpoints}
+      {endpoints}
       {page === 'thermal' &&
         !frozen &&
         discovery.data?.data.places.slice(0, 10).map((space, i) => {
@@ -185,7 +201,7 @@ export default function Overlay({
             p.x > width - 78 ||
             p.y < 75 ||
             p.y > height - 145 ||
-            occupied.some((q) => distance(p, q) < 43) ||
+            occupied.some((q) => squared(p, q) < 43 ** 2) ||
             tags.some((q) => Math.abs(p.x - q.x) < 90 && Math.abs(p.y - q.y + 33) < 38)
           )
             return null
@@ -196,7 +212,7 @@ export default function Overlay({
               className="space-pin"
               aria-label={i + 1 + '. Inspect ' + space.name}
               title={space.name}
-              style={{ left: p.x, top: p.y }}
+              style={pinStyle(p)}
               onClick={() => set({ space, point: space.point, panel: 'normal' })}
             >
               {i + 1}

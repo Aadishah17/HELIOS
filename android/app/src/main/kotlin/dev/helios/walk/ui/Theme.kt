@@ -32,11 +32,13 @@ import dev.helios.walk.R
 import dev.helios.walk.domain.Exposure
 import dev.helios.walk.domain.Preference
 
-val Ink = Color(0xFF070B14)
-val Panel = Color(0xFF101827)
-val Raised = Color(0xFF172235)
-val Edge = Color(0xFF33425B)
-val Muted = Color(0xFFA6B6CF)
+val Ink = Color.Black
+val Panel = Color(0xFF080A0D)
+val Raised = Color(0xFF14181E)
+val Elevated = Color(0xFF1C222A)
+val Edge = Color(0xFF2D343F)
+val ControlOutline = Color(0xFF667588)
+val Muted = Color(0xFFABB6C6)
 val White = Color(0xFFF8FAFC)
 val Gold = Color(0xFFFFB547)
 val Dawn = Color(0xFFFFD580)
@@ -85,12 +87,13 @@ private val type = Typography(
 )
 
 private val colors = darkColorScheme(
-    primary = Gold, onPrimary = Ink, primaryContainer = Color(0xFF392A14), onPrimaryContainer = Dawn,
-    secondary = Blue, onSecondary = Ink, secondaryContainer = Color(0xFF243652), onSecondaryContainer = White,
+    primary = Gold, onPrimary = Ink, primaryContainer = Color(0xFF36240E), onPrimaryContainer = Dawn,
+    secondary = Blue, onSecondary = Ink, secondaryContainer = Color(0xFF192C49), onSecondaryContainer = White,
     tertiary = Mint, onTertiary = Ink, background = Ink, onBackground = White, surface = Panel,
     onSurface = White, surfaceVariant = Raised, onSurfaceVariant = Muted,
-    surfaceContainer = Panel, surfaceContainerHigh = Raised, surfaceContainerHighest = Raised,
-    outline = Muted, outlineVariant = Edge, error = Warning,
+    surfaceContainerLowest = Ink, surfaceContainerLow = Panel, surfaceContainer = Raised,
+    surfaceContainerHigh = Elevated, surfaceContainerHighest = Elevated,
+    outline = Muted, outlineVariant = ControlOutline, error = Warning,
 )
 
 @Composable
@@ -197,9 +200,9 @@ fun Choice(text: String, chosen: Boolean, onClick: () -> Unit) {
         chosen, onClick, label = { Text(text, style = type.labelMedium) },
         modifier = Modifier.heightIn(min = 48.dp),
         colors = FilterChipDefaults.filterChipColors(
-            selectedContainerColor = Color(0xFF412E15), selectedLabelColor = Dawn, labelColor = White,
+            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer, selectedLabelColor = Dawn, labelColor = White,
         ),
-        border = FilterChipDefaults.filterChipBorder(true, chosen, borderColor = Edge, selectedBorderColor = Gold),
+        border = FilterChipDefaults.filterChipBorder(true, chosen, borderColor = ControlOutline, selectedBorderColor = Gold),
         shape = RoundedCornerShape(12.dp),
     )
 }

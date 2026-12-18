@@ -20,6 +20,16 @@ Parameters:
   DatasetSha256:
     Type: String
     AllowedPattern: '[0-9a-f]{64}'
+  UseExistingRole:
+    Description: Use the pre-provisioned helios-<environment>-calculator role.
+    Type: String
+    Default: 'false'
+    AllowedValues: ['false', 'true']
+  SharedCapacity:
+    Description: Use the regional shared Lambda pool for small demo accounts only.
+    Type: String
+    Default: 'false'
+    AllowedValues: ['false', 'true']
   MaxConcurrent:
     Description: Maximum simultaneous calculations. Zero temporarily stops all invocations.
     Type: Number
@@ -32,6 +42,8 @@ Parameters:
     AllowedValues: ['false', 'true']
 
 Conditions:
+  CreateRole: !Equals [!Ref UseExistingRole, 'false']
+  SharedPool: !Equals [!Ref SharedCapacity, 'true']
   PublishDashboard: !Equals [!Ref EnableDashboard, 'true']
 
 Resources:
@@ -92,6 +104,7 @@ Resources:
 
   CalculationRole:
     Type: AWS::IAM::Role
+    Condition: CreateRole
     Properties:
       AssumeRolePolicyDocument:
         Version: '2012-10-17'
@@ -141,9 +154,12 @@ Resources:
       PackageType: Image
       Architectures: [x86_64]
       MemorySize: 2048
-      ReservedConcurrentExecutions: !Ref MaxConcurrent
+      ReservedConcurrentExecutions: !If [SharedPool, !Ref 'AWS::NoValue', !Ref MaxConcurrent]
       Timeout: 25
-      Role: !GetAtt CalculationRole.Arn
+      Role: !If
+        - CreateRole
+        - !GetAtt CalculationRole.Arn
+        - !Sub 'arn:${AWS::Partition}:iam::${AWS::AccountId}:role/helios-${Environment}-calculator'
       Environment:
         Variables:
           HELIOS_MODE: aws

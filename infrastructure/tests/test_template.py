@@ -89,7 +89,11 @@ class Contracts(unittest.TestCase):
         self.assertEqual(fn["PackageType"], "Image")
         self.assertEqual(fn["Architectures"], ["x86_64"])
         self.assertEqual(fn["MemorySize"], 2048)
-        self.assertEqual(fn["ReservedConcurrentExecutions"], {"Ref": "MaxConcurrent"})
+        self.assertEqual(API["Parameters"]["SharedCapacity"]["Default"], "false")
+        self.assertEqual(
+            fn["ReservedConcurrentExecutions"],
+            {"If": ["SharedPool", {"Ref": "AWS::NoValue"}, {"Ref": "MaxConcurrent"}]},
+        )
         self.assertEqual(API["Parameters"]["MaxConcurrent"]["Default"], 4)
         self.assertLess(fn["Timeout"] * 1000, event["TimeoutInMillis"])
         self.assertEqual(event["Path"], "/api/v1/{proxy+}")
@@ -101,9 +105,13 @@ class Contracts(unittest.TestCase):
 
     def test_minimal_role(self):
         role = props("CalculationRole")
-        self.assertEqual(
-            props("ApiFunction")["Role"], {"GetAtt": "CalculationRole.Arn"}
+        condition, created, existing = props("ApiFunction")["Role"]["If"]
+        self.assertEqual(condition, "CreateRole")
+        self.assertEqual(created, {"GetAtt": "CalculationRole.Arn"})
+        self.assertTrue(
+            existing["Sub"].endswith(":role/helios-${Environment}-calculator")
         )
+        self.assertEqual(API["Resources"]["CalculationRole"]["Condition"], condition)
         self.assertNotIn("ManagedPolicyArns", role)
         self.assertEqual(len(role["Policies"]), 1)
         statements = role["Policies"][0]["PolicyDocument"]["Statement"]

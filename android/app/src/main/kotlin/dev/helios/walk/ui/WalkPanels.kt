@@ -2,6 +2,7 @@ package dev.helios.walk.ui
 
 import android.app.DatePickerDialog
 import android.app.TimePickerDialog
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -16,6 +17,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.font.FontWeight
@@ -152,10 +155,18 @@ private fun ExposureBar(route: Route) {
             Text("${route.sunSeconds.duration()} sun", color = Dawn, fontFamily = Measure, fontSize = 13.sp)
             Text(route.durationSeconds.duration(), color = White, fontFamily = Measure, fontSize = 13.sp)
         }
-        Row(Modifier.fillMaxWidth().height(7.dp).clip(RoundedCornerShape(12.dp)).background(Edge)) {
-            val steps = remember(route) { route.steps() }
+        // Render one strip instead of measuring a separate layout node per street section.
+        // Round cumulative boundaries so short segments cannot shift the rest of the walk.
+        val steps = remember(route) { route.steps() }
+        Canvas(Modifier.fillMaxWidth().height(7.dp).clip(RoundedCornerShape(12.dp)).background(Edge)) {
+            if (route.durationSeconds <= 0) return@Canvas
+            var elapsed = 0.0
+            var start = 0f
             steps.forEach { step ->
-                if (step.duration > 0) Spacer(Modifier.weight(step.duration.toFloat()).fillMaxHeight().background(step.state.color()))
+                elapsed += step.duration
+                val end = (size.width * elapsed / route.durationSeconds).roundToInt().toFloat()
+                if (end > start) drawRect(step.state.color(), Offset(start, 0f), Size(end - start, size.height))
+                start = end
             }
         }
     }

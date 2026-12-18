@@ -5,7 +5,7 @@ import { Bookmark, Check, Copy, QrCode, RotateCcw, Trash2 } from 'lucide-react'
 import { message, scenarios, ServiceError, shareToken, webOrigin } from '../api'
 import { useData } from '../data'
 import { type LocalSave, useSpace, thermalLayers } from '../state'
-import type { Envelope, Share, Snapshot, SnapshotInput } from '../contracts'
+import type { Coord, Envelope, Share, Snapshot, SnapshotInput } from '../contracts'
 import {
   isDemo,
   localDay,
@@ -76,6 +76,7 @@ export default function ShareTools() {
   const [shared, setShared] = useState<Share>()
   const [current, setCurrent] = useState<LocalSave>()
   const [include, consent] = useState(false)
+  const [approvedCentre, setApprovedCentre] = useState<Coord>()
   const [ttl, expires] = useState(60)
   const [code, input] = useState(() =>
     location.pathname === '/share' ? location.hash.slice(1) : '',
@@ -85,19 +86,24 @@ export default function ShareTools() {
   const [copy, choose] = useState<SnapshotInput>()
   const [confirm, setConfirm] = useState<string>()
   const [w, s, e, n] = area.bounds
-  const resetLensFocus = privateLensFocus && !lens && same(point, area.inspection)
-  const scene: SnapshotInput = copy ?? {
+  const source: SnapshotInput = copy ?? {
     walk,
     point,
     winter,
-    camera: {
-      ...camera,
-      center: resetLensFocus
-        ? area.center
-        : [clamp(camera.center[0], w, e), clamp(camera.center[1], s, n)],
-    },
+    camera,
     lens,
     layer: page === 'thermal' ? thermal : page === 'saved' ? 'route' : page,
+  }
+  const centre: Coord = copy
+    ? copy.camera.center
+    : [clamp(camera.center[0], w, e), clamp(camera.center[1], s, n)]
+  const customCentre = centre[0] !== area.center[0] || centre[1] !== area.center[1]
+  const includeCentre =
+    customCentre && approvedCentre?.[0] === centre[0] && approvedCentre[1] === centre[1]
+  const needsCopy = Boolean(copy && customCentre && !includeCentre)
+  const scene: SnapshotInput = {
+    ...source,
+    camera: { ...source.camera, center: includeCentre ? centre : area.center },
   }
   const knownLensPoint = scene.lens && publicPoint(area, scene.lens.input.location)
   const needsChoice =
@@ -116,6 +122,7 @@ export default function ShareTools() {
     choose(undefined)
     input('')
     consent(false)
+    setApprovedCentre(undefined)
     expires(60)
     setConfirm(undefined)
     if (location.pathname === '/share') navigate('/route', { replace: true })
@@ -161,7 +168,8 @@ export default function ShareTools() {
     )
   }
   async function save() {
-    let record = current
+    // A link always exposes the entire immutable record, including its camera.
+    let record = needsCopy ? undefined : current
     if (!record) {
       const {
         data: { snapshot, ownerKey },
@@ -175,6 +183,7 @@ export default function ShareTools() {
         shares: [],
       }
       setCurrent(record)
+      choose(snapshot.scenario)
       await update([record, ...saved])
     }
     if (dialog === 'save') {
@@ -182,7 +191,12 @@ export default function ShareTools() {
       close()
       return
     }
-    const { data } = await scenarios.share(record.id, record.ownerKey, include, ttl)
+    const { data } = await scenarios.share(
+      record.id,
+      record.ownerKey,
+      include || includeCentre,
+      ttl,
+    )
     const link = webOrigin.replace(/\/$/, '') + '/share#' + data.token
     if (shareToken(link) !== data.token || !link.startsWith('https://'))
       throw new ServiceError('Check the configured HTTPS sharing domain.', 500)
@@ -332,11 +346,29 @@ export default function ShareTools() {
                 </>
               )}
             </dl>
-            {!copy && !same(scene.camera.center, camera.center) && (
+            {customCentre && (
+              <label className="check">
+                <input
+                  type="checkbox"
+                  checked={includeCentre}
+                  disabled={busy}
+                  onChange={(e) => setApprovedCentre(e.currentTarget.checked ? centre : undefined)}
+                />
+                Include the {copy ? 'saved' : 'current'} map centre
+              </label>
+            )}
+            {customCentre && !includeCentre && (
               <p className="note">
-                {resetLensFocus
-                  ? 'The map centre has been reset to keep your previous Lens location private.'
-                  : 'The view will be centred at the nearest edge of the mapped area.'}
+                {needsCopy
+                  ? 'HELIOS will recalculate and save a copy using the public neighbourhood centre. The original stays unchanged.'
+                  : privateLensFocus && !lens && same(point, area.inspection)
+                    ? 'The public neighbourhood centre keeps your previous Lens location private.'
+                    : 'The view will use the public neighbourhood centre.'}
+              </p>
+            )}
+            {includeCentre && !copy && !same(centre, camera.center) && (
+              <p className="note">
+                The view will be centred at the nearest edge of the mapped area.
               </p>
             )}
             <p className="note">
@@ -363,6 +395,7 @@ export default function ShareTools() {
                     <input
                       type="checkbox"
                       checked={include}
+                      disabled={busy}
                       onChange={(e) => consent(e.currentTarget.checked)}
                     />
                     Include my selected locations in this link.

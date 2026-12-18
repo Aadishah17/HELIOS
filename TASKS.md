@@ -14,10 +14,12 @@ Each checked item links to evidence or gives a command. Local tests, emulator ch
 - [x] Connected Lens, Thermal, Route and Twin. Checked [simulated Winterverse](docs/WINTERVERSE.md) heat, electricity, shelter, vehicle delay and lagged cold-wave effects.
 - [x] Checked the AWS templates and local image, storage adapters, hosting archive, cost model and teardown instructions. See [AWS evidence](docs/AWS_SETUP.md).
 - [x] Clean builds, updated evidence and distribution checks. See [release verification](docs/TESTING.md), [security boundaries](docs/SECURITY.md) and [demo script](docs/DEMO_SCRIPT.md).
+- [x] Applied the AMOLED palette on both clients and checked camera motion, map detail recovery and private map-centre consent. See [rendering results](docs/WEB.md#measured-local-performance).
 
 ## External gates
 
-- [ ] Live AWS trace requires account access and explicit deployment approval. Hosted App Links require a domain and signing certificate.
+- [x] [Live AWS verification](docs/TESTING.md#live-aws-verification) covers the hosted web client, Android emulator and Lambda traces.
+- [ ] Verify production Android App Links with the release signing certificate.
 - [ ] Real outdoor sensor and camera checks need a physical Android handset.
 - [ ] Publication, check-in, verification and submission stay with the entrant unless explicitly authorized.
 
@@ -90,3 +92,25 @@ Working commands assume Python 3.12, backend and repository root on PYTHONPATH, 
 - [x] Fixed a clipped Android service label at 150% type size. Final connected checks passed, including the live study after API recovery. Clean debug build executed all 90 tasks with the build cache disabled. Signed APK installed in a disposable API 37 emulator. Verified both [regular](docs/evidence/emulator-roundtrip.json) and [cold wave](docs/evidence/emulator-roundtrip-cold-wave.json) QR round trips after resolving a transient timeout and QR read failure. See [details](docs/TESTING.md). Shut down the test emulator.
 - [x] Reviewed [submission](docs/SUBMISSION.md), licences, numerical limitations and privacy. Reviewed the event and rules again on 18 December. Local Graphify index and Obsidian vault at graphify-out/obsidian/00 HELIOS Start.md contain 2,587 notes with 18,230 valid wiki links. Generated vault and local release artifacts stay outside Git.
 - [ ] External gates above remain pending. Review account access, cost controls, physical-device checks and signing details before any authorised deployment or publication.
+
+### AMOLED and desktop performance, 18 December 2026
+
+- [x] At 1440 × 900 the [software baseline](docs/evidence/web/performance-before-amoled.json) of 26.9 frames/s rose to [59.9 frames/s](docs/evidence/web/performance.json) over the full window, with 60.0 between the first and last submissions. Median and p95 frame gaps were both 17 ms. [Intel graphics](docs/evidence/web/performance-full-chromium.json) retained full resolution. Both checks verified zoom, pan, resolution recovery and detail controls.
+- [x] Updated the web theme, launcher icons, map lighting, overlay paths and [map-centre consent](docs/SECURITY.md). Type generation, formatting, lint, type checks, build, 54 unit tests and 15 production browser tests passed. The [visual probe](docs/evidence/web/shadow-probe.json) confirmed the tower shadow in 3D and 2D.
+- [x] Updated [Android](docs/ANDROID.md) map colours, route drawing, labels and charts. Verified 20 JVM tests, nine regular device tests, two service tests and [both](docs/evidence/emulator-roundtrip.json) [handoffs](docs/evidence/emulator-roundtrip-cold-wave.json) in the API 37 emulator. Verified the signed debug APK and shut down the emulator. Physical handset performance remains open.
+- [x] Rechecked the service with 136 tests, contract generation, the independent route reference and 14 simulated Winterverse cases. All 45 infrastructure tests passed. Rebuilt the [example hosting package](docs/evidence/aws/web-package.json) offline. No resources were deployed.
+- [x] Refreshed the local Graphify index and Obsidian vault with 2,618 notes and 18,440 working wiki links. Three unresolved raw references are documented in the local graph report. No broken exported links.
+- [x] Prepared the 165-second local demo with synthetic narration and captions. Used browser playback, web and Android emulator captures, and separate evidence for FastAPI and SAM Local. Updated the disclosure in [the write-up](docs/SUBMISSION.md). Publication and submission remain pending.
+
+### AWS deployment preparation, 18 December 2026
+
+- [x] Recovered Docker Desktop and completed [SAM BuildKit invocation](docs/evidence/aws/buildkit-local.json) with an identical route digest. Passed the [30-request image suite](docs/evidence/aws/buildkit-suite.json). Refreshed public prices.
+- [x] Confirmed the account and regional quota. Prepared separate deployment and runtime identities. Added [shared-capacity mode](docs/DEPLOYMENT.md#small-account-deployment), an externally provisioned role option and a root-identity guard. 48 local infrastructure tests passed with 84% coverage.
+- [x] Confirmed the non-root session and verified deletion of the one bootstrap access key. AWS reported CREATE_COMPLETE for the monthly budget stack and the Mumbai assets stack. The first API deployment rolled back at stage tagging. Cleared the empty failed stack, scoped the missing stage permission to Mumbai CloudFormation operations, and granted publishing against the provisioned Amplify main branch.
+- [x] Pinned Amazon Linux security updates and checked the [private image scan](docs/evidence/aws/ecr-verified.json). The [patched image suite](docs/evidence/aws/patched-suite.json) passed all 30 requests. 50 infrastructure tests passed. Verified the SAM package retry preserves the existing ECR URI.
+- [x] Renewed the approved non-root session with a second single-use bootstrap key and verified its deletion. All three stacks completed. Verified [actual browser and Android Lambda requests](docs/evidence/aws/live-verification.json), a full cloud save and revoke workflow, and the deployed digest and budget. Ran 51 infrastructure tests at 84% combined coverage. Refreshed the narrated video with the actual client IDs. No hackathon submission or external video upload.
+
+### Public release, 18 December 2026
+
+- [x] Reviewed both source revisions and tested the release ZIP. Preserved the original Git tree, message and timestamps in the public history while replacing the first commit's private email with the owner's GitHub no-reply address. The original commit remains local.
+- [x] Rechecked web, service and infrastructure dependencies with npm audit and pip-audit. No known advisories were returned. Reviewed images, tracked files, the solo [write-up](docs/SUBMISSION.md) and third-party credits.
