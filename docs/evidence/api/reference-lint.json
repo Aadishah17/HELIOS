@@ -1,0 +1,1091 @@
+{
+  "summary": {
+    "total_endpoints": 23,
+    "endpoints_with_issues": 22,
+    "total_issues": 154,
+    "errors": 0,
+    "warnings": 25,
+    "info": 129,
+    "score": 91.13
+  },
+  "issues": [
+    {
+      "severity": "warning",
+      "category": "documentation",
+      "message": "Missing recommended info field: contact",
+      "path": "/info/contact",
+      "suggestion": "Consider adding a 'contact' field to improve API documentation"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 409 for GET /api/v1/health",
+      "path": "/paths//api/v1/health/get/responses/409",
+      "suggestion": "Consider using standard codes for GET: [200, 304, 404]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 410 for GET /api/v1/health",
+      "path": "/paths//api/v1/health/get/responses/410",
+      "suggestion": "Consider using standard codes for GET: [200, 304, 404]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 413 for GET /api/v1/health",
+      "path": "/paths//api/v1/health/get/responses/413",
+      "suggestion": "Consider using standard codes for GET: [200, 304, 404]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 415 for GET /api/v1/health",
+      "path": "/paths//api/v1/health/get/responses/415",
+      "suggestion": "Consider using standard codes for GET: [200, 304, 404]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 422 for GET /api/v1/health",
+      "path": "/paths//api/v1/health/get/responses/422",
+      "suggestion": "Consider using standard codes for GET: [200, 304, 404]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 503 for GET /api/v1/health",
+      "path": "/paths//api/v1/health/get/responses/503",
+      "suggestion": "Consider using standard codes for GET: [200, 304, 404]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 504 for GET /api/v1/health",
+      "path": "/paths//api/v1/health/get/responses/504",
+      "suggestion": "Consider using standard codes for GET: [200, 304, 404]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 409 for GET /api/v1/locations",
+      "path": "/paths//api/v1/locations/get/responses/409",
+      "suggestion": "Consider using standard codes for GET: [200, 304, 404]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 410 for GET /api/v1/locations",
+      "path": "/paths//api/v1/locations/get/responses/410",
+      "suggestion": "Consider using standard codes for GET: [200, 304, 404]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 413 for GET /api/v1/locations",
+      "path": "/paths//api/v1/locations/get/responses/413",
+      "suggestion": "Consider using standard codes for GET: [200, 304, 404]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 415 for GET /api/v1/locations",
+      "path": "/paths//api/v1/locations/get/responses/415",
+      "suggestion": "Consider using standard codes for GET: [200, 304, 404]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 422 for GET /api/v1/locations",
+      "path": "/paths//api/v1/locations/get/responses/422",
+      "suggestion": "Consider using standard codes for GET: [200, 304, 404]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 503 for GET /api/v1/locations",
+      "path": "/paths//api/v1/locations/get/responses/503",
+      "suggestion": "Consider using standard codes for GET: [200, 304, 404]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 504 for GET /api/v1/locations",
+      "path": "/paths//api/v1/locations/get/responses/504",
+      "suggestion": "Consider using standard codes for GET: [200, 304, 404]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 409 for GET /api/v1/geography/buildings",
+      "path": "/paths//api/v1/geography/buildings/get/responses/409",
+      "suggestion": "Consider using standard codes for GET: [200, 304, 404]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 410 for GET /api/v1/geography/buildings",
+      "path": "/paths//api/v1/geography/buildings/get/responses/410",
+      "suggestion": "Consider using standard codes for GET: [200, 304, 404]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 413 for GET /api/v1/geography/buildings",
+      "path": "/paths//api/v1/geography/buildings/get/responses/413",
+      "suggestion": "Consider using standard codes for GET: [200, 304, 404]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 415 for GET /api/v1/geography/buildings",
+      "path": "/paths//api/v1/geography/buildings/get/responses/415",
+      "suggestion": "Consider using standard codes for GET: [200, 304, 404]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 422 for GET /api/v1/geography/buildings",
+      "path": "/paths//api/v1/geography/buildings/get/responses/422",
+      "suggestion": "Consider using standard codes for GET: [200, 304, 404]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 503 for GET /api/v1/geography/buildings",
+      "path": "/paths//api/v1/geography/buildings/get/responses/503",
+      "suggestion": "Consider using standard codes for GET: [200, 304, 404]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 504 for GET /api/v1/geography/buildings",
+      "path": "/paths//api/v1/geography/buildings/get/responses/504",
+      "suggestion": "Consider using standard codes for GET: [200, 304, 404]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 409 for GET /api/v1/geography/network",
+      "path": "/paths//api/v1/geography/network/get/responses/409",
+      "suggestion": "Consider using standard codes for GET: [200, 304, 404]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 410 for GET /api/v1/geography/network",
+      "path": "/paths//api/v1/geography/network/get/responses/410",
+      "suggestion": "Consider using standard codes for GET: [200, 304, 404]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 413 for GET /api/v1/geography/network",
+      "path": "/paths//api/v1/geography/network/get/responses/413",
+      "suggestion": "Consider using standard codes for GET: [200, 304, 404]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 415 for GET /api/v1/geography/network",
+      "path": "/paths//api/v1/geography/network/get/responses/415",
+      "suggestion": "Consider using standard codes for GET: [200, 304, 404]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 422 for GET /api/v1/geography/network",
+      "path": "/paths//api/v1/geography/network/get/responses/422",
+      "suggestion": "Consider using standard codes for GET: [200, 304, 404]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 503 for GET /api/v1/geography/network",
+      "path": "/paths//api/v1/geography/network/get/responses/503",
+      "suggestion": "Consider using standard codes for GET: [200, 304, 404]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 504 for GET /api/v1/geography/network",
+      "path": "/paths//api/v1/geography/network/get/responses/504",
+      "suggestion": "Consider using standard codes for GET: [200, 304, 404]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 410 for POST /api/v1/solar/position",
+      "path": "/paths//api/v1/solar/position/post/responses/410",
+      "suggestion": "Consider using standard codes for POST: [200, 201, 400, 409, 422]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 413 for POST /api/v1/solar/position",
+      "path": "/paths//api/v1/solar/position/post/responses/413",
+      "suggestion": "Consider using standard codes for POST: [200, 201, 400, 409, 422]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 415 for POST /api/v1/solar/position",
+      "path": "/paths//api/v1/solar/position/post/responses/415",
+      "suggestion": "Consider using standard codes for POST: [200, 201, 400, 409, 422]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 503 for POST /api/v1/solar/position",
+      "path": "/paths//api/v1/solar/position/post/responses/503",
+      "suggestion": "Consider using standard codes for POST: [200, 201, 400, 409, 422]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 504 for POST /api/v1/solar/position",
+      "path": "/paths//api/v1/solar/position/post/responses/504",
+      "suggestion": "Consider using standard codes for POST: [200, 201, 400, 409, 422]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 410 for POST /api/v1/solar/day-profile",
+      "path": "/paths//api/v1/solar/day-profile/post/responses/410",
+      "suggestion": "Consider using standard codes for POST: [200, 201, 400, 409, 422]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 413 for POST /api/v1/solar/day-profile",
+      "path": "/paths//api/v1/solar/day-profile/post/responses/413",
+      "suggestion": "Consider using standard codes for POST: [200, 201, 400, 409, 422]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 415 for POST /api/v1/solar/day-profile",
+      "path": "/paths//api/v1/solar/day-profile/post/responses/415",
+      "suggestion": "Consider using standard codes for POST: [200, 201, 400, 409, 422]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 503 for POST /api/v1/solar/day-profile",
+      "path": "/paths//api/v1/solar/day-profile/post/responses/503",
+      "suggestion": "Consider using standard codes for POST: [200, 201, 400, 409, 422]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 504 for POST /api/v1/solar/day-profile",
+      "path": "/paths//api/v1/solar/day-profile/post/responses/504",
+      "suggestion": "Consider using standard codes for POST: [200, 201, 400, 409, 422]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 410 for POST /api/v1/shadows/calculate",
+      "path": "/paths//api/v1/shadows/calculate/post/responses/410",
+      "suggestion": "Consider using standard codes for POST: [200, 201, 400, 409, 422]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 413 for POST /api/v1/shadows/calculate",
+      "path": "/paths//api/v1/shadows/calculate/post/responses/413",
+      "suggestion": "Consider using standard codes for POST: [200, 201, 400, 409, 422]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 415 for POST /api/v1/shadows/calculate",
+      "path": "/paths//api/v1/shadows/calculate/post/responses/415",
+      "suggestion": "Consider using standard codes for POST: [200, 201, 400, 409, 422]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 503 for POST /api/v1/shadows/calculate",
+      "path": "/paths//api/v1/shadows/calculate/post/responses/503",
+      "suggestion": "Consider using standard codes for POST: [200, 201, 400, 409, 422]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 504 for POST /api/v1/shadows/calculate",
+      "path": "/paths//api/v1/shadows/calculate/post/responses/504",
+      "suggestion": "Consider using standard codes for POST: [200, 201, 400, 409, 422]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 410 for POST /api/v1/shadows/compare",
+      "path": "/paths//api/v1/shadows/compare/post/responses/410",
+      "suggestion": "Consider using standard codes for POST: [200, 201, 400, 409, 422]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 413 for POST /api/v1/shadows/compare",
+      "path": "/paths//api/v1/shadows/compare/post/responses/413",
+      "suggestion": "Consider using standard codes for POST: [200, 201, 400, 409, 422]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 415 for POST /api/v1/shadows/compare",
+      "path": "/paths//api/v1/shadows/compare/post/responses/415",
+      "suggestion": "Consider using standard codes for POST: [200, 201, 400, 409, 422]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 503 for POST /api/v1/shadows/compare",
+      "path": "/paths//api/v1/shadows/compare/post/responses/503",
+      "suggestion": "Consider using standard codes for POST: [200, 201, 400, 409, 422]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 504 for POST /api/v1/shadows/compare",
+      "path": "/paths//api/v1/shadows/compare/post/responses/504",
+      "suggestion": "Consider using standard codes for POST: [200, 201, 400, 409, 422]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 410 for POST /api/v1/routes/calculate",
+      "path": "/paths//api/v1/routes/calculate/post/responses/410",
+      "suggestion": "Consider using standard codes for POST: [200, 201, 400, 409, 422]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 413 for POST /api/v1/routes/calculate",
+      "path": "/paths//api/v1/routes/calculate/post/responses/413",
+      "suggestion": "Consider using standard codes for POST: [200, 201, 400, 409, 422]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 415 for POST /api/v1/routes/calculate",
+      "path": "/paths//api/v1/routes/calculate/post/responses/415",
+      "suggestion": "Consider using standard codes for POST: [200, 201, 400, 409, 422]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 503 for POST /api/v1/routes/calculate",
+      "path": "/paths//api/v1/routes/calculate/post/responses/503",
+      "suggestion": "Consider using standard codes for POST: [200, 201, 400, 409, 422]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 504 for POST /api/v1/routes/calculate",
+      "path": "/paths//api/v1/routes/calculate/post/responses/504",
+      "suggestion": "Consider using standard codes for POST: [200, 201, 400, 409, 422]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 410 for POST /api/v1/routes/compare",
+      "path": "/paths//api/v1/routes/compare/post/responses/410",
+      "suggestion": "Consider using standard codes for POST: [200, 201, 400, 409, 422]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 413 for POST /api/v1/routes/compare",
+      "path": "/paths//api/v1/routes/compare/post/responses/413",
+      "suggestion": "Consider using standard codes for POST: [200, 201, 400, 409, 422]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 415 for POST /api/v1/routes/compare",
+      "path": "/paths//api/v1/routes/compare/post/responses/415",
+      "suggestion": "Consider using standard codes for POST: [200, 201, 400, 409, 422]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 503 for POST /api/v1/routes/compare",
+      "path": "/paths//api/v1/routes/compare/post/responses/503",
+      "suggestion": "Consider using standard codes for POST: [200, 201, 400, 409, 422]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 504 for POST /api/v1/routes/compare",
+      "path": "/paths//api/v1/routes/compare/post/responses/504",
+      "suggestion": "Consider using standard codes for POST: [200, 201, 400, 409, 422]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 410 for POST /api/v1/thermal/grid",
+      "path": "/paths//api/v1/thermal/grid/post/responses/410",
+      "suggestion": "Consider using standard codes for POST: [200, 201, 400, 409, 422]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 413 for POST /api/v1/thermal/grid",
+      "path": "/paths//api/v1/thermal/grid/post/responses/413",
+      "suggestion": "Consider using standard codes for POST: [200, 201, 400, 409, 422]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 415 for POST /api/v1/thermal/grid",
+      "path": "/paths//api/v1/thermal/grid/post/responses/415",
+      "suggestion": "Consider using standard codes for POST: [200, 201, 400, 409, 422]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 503 for POST /api/v1/thermal/grid",
+      "path": "/paths//api/v1/thermal/grid/post/responses/503",
+      "suggestion": "Consider using standard codes for POST: [200, 201, 400, 409, 422]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 504 for POST /api/v1/thermal/grid",
+      "path": "/paths//api/v1/thermal/grid/post/responses/504",
+      "suggestion": "Consider using standard codes for POST: [200, 201, 400, 409, 422]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 410 for POST /api/v1/thermal/point",
+      "path": "/paths//api/v1/thermal/point/post/responses/410",
+      "suggestion": "Consider using standard codes for POST: [200, 201, 400, 409, 422]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 413 for POST /api/v1/thermal/point",
+      "path": "/paths//api/v1/thermal/point/post/responses/413",
+      "suggestion": "Consider using standard codes for POST: [200, 201, 400, 409, 422]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 415 for POST /api/v1/thermal/point",
+      "path": "/paths//api/v1/thermal/point/post/responses/415",
+      "suggestion": "Consider using standard codes for POST: [200, 201, 400, 409, 422]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 503 for POST /api/v1/thermal/point",
+      "path": "/paths//api/v1/thermal/point/post/responses/503",
+      "suggestion": "Consider using standard codes for POST: [200, 201, 400, 409, 422]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 504 for POST /api/v1/thermal/point",
+      "path": "/paths//api/v1/thermal/point/post/responses/504",
+      "suggestion": "Consider using standard codes for POST: [200, 201, 400, 409, 422]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 410 for POST /api/v1/thermal/discover",
+      "path": "/paths//api/v1/thermal/discover/post/responses/410",
+      "suggestion": "Consider using standard codes for POST: [200, 201, 400, 409, 422]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 413 for POST /api/v1/thermal/discover",
+      "path": "/paths//api/v1/thermal/discover/post/responses/413",
+      "suggestion": "Consider using standard codes for POST: [200, 201, 400, 409, 422]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 415 for POST /api/v1/thermal/discover",
+      "path": "/paths//api/v1/thermal/discover/post/responses/415",
+      "suggestion": "Consider using standard codes for POST: [200, 201, 400, 409, 422]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 503 for POST /api/v1/thermal/discover",
+      "path": "/paths//api/v1/thermal/discover/post/responses/503",
+      "suggestion": "Consider using standard codes for POST: [200, 201, 400, 409, 422]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 504 for POST /api/v1/thermal/discover",
+      "path": "/paths//api/v1/thermal/discover/post/responses/504",
+      "suggestion": "Consider using standard codes for POST: [200, 201, 400, 409, 422]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 410 for POST /api/v1/lens/estimate",
+      "path": "/paths//api/v1/lens/estimate/post/responses/410",
+      "suggestion": "Consider using standard codes for POST: [200, 201, 400, 409, 422]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 413 for POST /api/v1/lens/estimate",
+      "path": "/paths//api/v1/lens/estimate/post/responses/413",
+      "suggestion": "Consider using standard codes for POST: [200, 201, 400, 409, 422]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 415 for POST /api/v1/lens/estimate",
+      "path": "/paths//api/v1/lens/estimate/post/responses/415",
+      "suggestion": "Consider using standard codes for POST: [200, 201, 400, 409, 422]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 503 for POST /api/v1/lens/estimate",
+      "path": "/paths//api/v1/lens/estimate/post/responses/503",
+      "suggestion": "Consider using standard codes for POST: [200, 201, 400, 409, 422]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 504 for POST /api/v1/lens/estimate",
+      "path": "/paths//api/v1/lens/estimate/post/responses/504",
+      "suggestion": "Consider using standard codes for POST: [200, 201, 400, 409, 422]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 410 for POST /api/v1/simulation/run",
+      "path": "/paths//api/v1/simulation/run/post/responses/410",
+      "suggestion": "Consider using standard codes for POST: [200, 201, 400, 409, 422]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 413 for POST /api/v1/simulation/run",
+      "path": "/paths//api/v1/simulation/run/post/responses/413",
+      "suggestion": "Consider using standard codes for POST: [200, 201, 400, 409, 422]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 415 for POST /api/v1/simulation/run",
+      "path": "/paths//api/v1/simulation/run/post/responses/415",
+      "suggestion": "Consider using standard codes for POST: [200, 201, 400, 409, 422]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 503 for POST /api/v1/simulation/run",
+      "path": "/paths//api/v1/simulation/run/post/responses/503",
+      "suggestion": "Consider using standard codes for POST: [200, 201, 400, 409, 422]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 504 for POST /api/v1/simulation/run",
+      "path": "/paths//api/v1/simulation/run/post/responses/504",
+      "suggestion": "Consider using standard codes for POST: [200, 201, 400, 409, 422]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 410 for POST /api/v1/simulation/compare",
+      "path": "/paths//api/v1/simulation/compare/post/responses/410",
+      "suggestion": "Consider using standard codes for POST: [200, 201, 400, 409, 422]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 413 for POST /api/v1/simulation/compare",
+      "path": "/paths//api/v1/simulation/compare/post/responses/413",
+      "suggestion": "Consider using standard codes for POST: [200, 201, 400, 409, 422]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 415 for POST /api/v1/simulation/compare",
+      "path": "/paths//api/v1/simulation/compare/post/responses/415",
+      "suggestion": "Consider using standard codes for POST: [200, 201, 400, 409, 422]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 503 for POST /api/v1/simulation/compare",
+      "path": "/paths//api/v1/simulation/compare/post/responses/503",
+      "suggestion": "Consider using standard codes for POST: [200, 201, 400, 409, 422]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 504 for POST /api/v1/simulation/compare",
+      "path": "/paths//api/v1/simulation/compare/post/responses/504",
+      "suggestion": "Consider using standard codes for POST: [200, 201, 400, 409, 422]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 410 for POST /api/v1/simulation/winterverse",
+      "path": "/paths//api/v1/simulation/winterverse/post/responses/410",
+      "suggestion": "Consider using standard codes for POST: [200, 201, 400, 409, 422]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 413 for POST /api/v1/simulation/winterverse",
+      "path": "/paths//api/v1/simulation/winterverse/post/responses/413",
+      "suggestion": "Consider using standard codes for POST: [200, 201, 400, 409, 422]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 415 for POST /api/v1/simulation/winterverse",
+      "path": "/paths//api/v1/simulation/winterverse/post/responses/415",
+      "suggestion": "Consider using standard codes for POST: [200, 201, 400, 409, 422]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 503 for POST /api/v1/simulation/winterverse",
+      "path": "/paths//api/v1/simulation/winterverse/post/responses/503",
+      "suggestion": "Consider using standard codes for POST: [200, 201, 400, 409, 422]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 504 for POST /api/v1/simulation/winterverse",
+      "path": "/paths//api/v1/simulation/winterverse/post/responses/504",
+      "suggestion": "Consider using standard codes for POST: [200, 201, 400, 409, 422]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 410 for POST /api/v1/scenarios",
+      "path": "/paths//api/v1/scenarios/post/responses/410",
+      "suggestion": "Consider using standard codes for POST: [200, 201, 400, 409, 422]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 413 for POST /api/v1/scenarios",
+      "path": "/paths//api/v1/scenarios/post/responses/413",
+      "suggestion": "Consider using standard codes for POST: [200, 201, 400, 409, 422]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 415 for POST /api/v1/scenarios",
+      "path": "/paths//api/v1/scenarios/post/responses/415",
+      "suggestion": "Consider using standard codes for POST: [200, 201, 400, 409, 422]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 503 for POST /api/v1/scenarios",
+      "path": "/paths//api/v1/scenarios/post/responses/503",
+      "suggestion": "Consider using standard codes for POST: [200, 201, 400, 409, 422]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 504 for POST /api/v1/scenarios",
+      "path": "/paths//api/v1/scenarios/post/responses/504",
+      "suggestion": "Consider using standard codes for POST: [200, 201, 400, 409, 422]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 409 for GET /api/v1/scenarios/{id}",
+      "path": "/paths//api/v1/scenarios/{id}/get/responses/409",
+      "suggestion": "Consider using standard codes for GET: [200, 304, 404]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 410 for GET /api/v1/scenarios/{id}",
+      "path": "/paths//api/v1/scenarios/{id}/get/responses/410",
+      "suggestion": "Consider using standard codes for GET: [200, 304, 404]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 413 for GET /api/v1/scenarios/{id}",
+      "path": "/paths//api/v1/scenarios/{id}/get/responses/413",
+      "suggestion": "Consider using standard codes for GET: [200, 304, 404]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 415 for GET /api/v1/scenarios/{id}",
+      "path": "/paths//api/v1/scenarios/{id}/get/responses/415",
+      "suggestion": "Consider using standard codes for GET: [200, 304, 404]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 422 for GET /api/v1/scenarios/{id}",
+      "path": "/paths//api/v1/scenarios/{id}/get/responses/422",
+      "suggestion": "Consider using standard codes for GET: [200, 304, 404]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 503 for GET /api/v1/scenarios/{id}",
+      "path": "/paths//api/v1/scenarios/{id}/get/responses/503",
+      "suggestion": "Consider using standard codes for GET: [200, 304, 404]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 504 for GET /api/v1/scenarios/{id}",
+      "path": "/paths//api/v1/scenarios/{id}/get/responses/504",
+      "suggestion": "Consider using standard codes for GET: [200, 304, 404]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 409 for DELETE /api/v1/scenarios/{id}",
+      "path": "/paths//api/v1/scenarios/{id}/delete/responses/409",
+      "suggestion": "Consider using standard codes for DELETE: [200, 204, 404]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 410 for DELETE /api/v1/scenarios/{id}",
+      "path": "/paths//api/v1/scenarios/{id}/delete/responses/410",
+      "suggestion": "Consider using standard codes for DELETE: [200, 204, 404]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 413 for DELETE /api/v1/scenarios/{id}",
+      "path": "/paths//api/v1/scenarios/{id}/delete/responses/413",
+      "suggestion": "Consider using standard codes for DELETE: [200, 204, 404]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 415 for DELETE /api/v1/scenarios/{id}",
+      "path": "/paths//api/v1/scenarios/{id}/delete/responses/415",
+      "suggestion": "Consider using standard codes for DELETE: [200, 204, 404]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 422 for DELETE /api/v1/scenarios/{id}",
+      "path": "/paths//api/v1/scenarios/{id}/delete/responses/422",
+      "suggestion": "Consider using standard codes for DELETE: [200, 204, 404]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 503 for DELETE /api/v1/scenarios/{id}",
+      "path": "/paths//api/v1/scenarios/{id}/delete/responses/503",
+      "suggestion": "Consider using standard codes for DELETE: [200, 204, 404]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 504 for DELETE /api/v1/scenarios/{id}",
+      "path": "/paths//api/v1/scenarios/{id}/delete/responses/504",
+      "suggestion": "Consider using standard codes for DELETE: [200, 204, 404]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 410 for POST /api/v1/scenarios/{id}/shares",
+      "path": "/paths//api/v1/scenarios/{id}/shares/post/responses/410",
+      "suggestion": "Consider using standard codes for POST: [200, 201, 400, 409, 422]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 413 for POST /api/v1/scenarios/{id}/shares",
+      "path": "/paths//api/v1/scenarios/{id}/shares/post/responses/413",
+      "suggestion": "Consider using standard codes for POST: [200, 201, 400, 409, 422]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 415 for POST /api/v1/scenarios/{id}/shares",
+      "path": "/paths//api/v1/scenarios/{id}/shares/post/responses/415",
+      "suggestion": "Consider using standard codes for POST: [200, 201, 400, 409, 422]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 503 for POST /api/v1/scenarios/{id}/shares",
+      "path": "/paths//api/v1/scenarios/{id}/shares/post/responses/503",
+      "suggestion": "Consider using standard codes for POST: [200, 201, 400, 409, 422]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 504 for POST /api/v1/scenarios/{id}/shares",
+      "path": "/paths//api/v1/scenarios/{id}/shares/post/responses/504",
+      "suggestion": "Consider using standard codes for POST: [200, 201, 400, 409, 422]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 410 for POST /api/v1/shares/resolve",
+      "path": "/paths//api/v1/shares/resolve/post/responses/410",
+      "suggestion": "Consider using standard codes for POST: [200, 201, 400, 409, 422]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 413 for POST /api/v1/shares/resolve",
+      "path": "/paths//api/v1/shares/resolve/post/responses/413",
+      "suggestion": "Consider using standard codes for POST: [200, 201, 400, 409, 422]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 415 for POST /api/v1/shares/resolve",
+      "path": "/paths//api/v1/shares/resolve/post/responses/415",
+      "suggestion": "Consider using standard codes for POST: [200, 201, 400, 409, 422]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 503 for POST /api/v1/shares/resolve",
+      "path": "/paths//api/v1/shares/resolve/post/responses/503",
+      "suggestion": "Consider using standard codes for POST: [200, 201, 400, 409, 422]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 504 for POST /api/v1/shares/resolve",
+      "path": "/paths//api/v1/shares/resolve/post/responses/504",
+      "suggestion": "Consider using standard codes for POST: [200, 201, 400, 409, 422]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 409 for DELETE /api/v1/shares/{shareId}",
+      "path": "/paths//api/v1/shares/{shareId}/delete/responses/409",
+      "suggestion": "Consider using standard codes for DELETE: [200, 204, 404]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 410 for DELETE /api/v1/shares/{shareId}",
+      "path": "/paths//api/v1/shares/{shareId}/delete/responses/410",
+      "suggestion": "Consider using standard codes for DELETE: [200, 204, 404]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 413 for DELETE /api/v1/shares/{shareId}",
+      "path": "/paths//api/v1/shares/{shareId}/delete/responses/413",
+      "suggestion": "Consider using standard codes for DELETE: [200, 204, 404]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 415 for DELETE /api/v1/shares/{shareId}",
+      "path": "/paths//api/v1/shares/{shareId}/delete/responses/415",
+      "suggestion": "Consider using standard codes for DELETE: [200, 204, 404]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 422 for DELETE /api/v1/shares/{shareId}",
+      "path": "/paths//api/v1/shares/{shareId}/delete/responses/422",
+      "suggestion": "Consider using standard codes for DELETE: [200, 204, 404]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 503 for DELETE /api/v1/shares/{shareId}",
+      "path": "/paths//api/v1/shares/{shareId}/delete/responses/503",
+      "suggestion": "Consider using standard codes for DELETE: [200, 204, 404]"
+    },
+    {
+      "severity": "info",
+      "category": "responses",
+      "message": "Uncommon status code 504 for DELETE /api/v1/shares/{shareId}",
+      "path": "/paths//api/v1/shares/{shareId}/delete/responses/504",
+      "suggestion": "Consider using standard codes for DELETE: [200, 204, 404]"
+    },
+    {
+      "severity": "warning",
+      "category": "naming",
+      "message": "Schema name 'Collection_Polygon_dict_str__str__' should use PascalCase",
+      "path": "/components/schemas/Collection_Polygon_dict_str__str__",
+      "suggestion": "Use PascalCase for schema names (e.g., 'UserProfile', 'OrderItem')"
+    },
+    {
+      "severity": "warning",
+      "category": "naming",
+      "message": "Schema name 'Feature_Polygon_BuildingProperties_' should use PascalCase",
+      "path": "/components/schemas/Feature_Polygon_BuildingProperties_",
+      "suggestion": "Use PascalCase for schema names (e.g., 'UserProfile', 'OrderItem')"
+    },
+    {
+      "severity": "warning",
+      "category": "naming",
+      "message": "Schema name 'Feature_Polygon_dict_str__str__' should use PascalCase",
+      "path": "/components/schemas/Feature_Polygon_dict_str__str__",
+      "suggestion": "Use PascalCase for schema names (e.g., 'UserProfile', 'OrderItem')"
+    },
+    {
+      "severity": "warning",
+      "category": "naming",
+      "message": "Schema name 'Feature_Union_Line__Polygon__GeoPoint__NetworkProperties_' should use PascalCase",
+      "path": "/components/schemas/Feature_Union_Line__Polygon__GeoPoint__NetworkProperties_",
+      "suggestion": "Use PascalCase for schema names (e.g., 'UserProfile', 'OrderItem')"
+    },
+    {
+      "severity": "warning",
+      "category": "naming",
+      "message": "Schema name 'Reply_Buildings_' should use PascalCase",
+      "path": "/components/schemas/Reply_Buildings_",
+      "suggestion": "Use PascalCase for schema names (e.g., 'UserProfile', 'OrderItem')"
+    },
+    {
+      "severity": "warning",
+      "category": "naming",
+      "message": "Schema name 'Reply_Comparison_' should use PascalCase",
+      "path": "/components/schemas/Reply_Comparison_",
+      "suggestion": "Use PascalCase for schema names (e.g., 'UserProfile', 'OrderItem')"
+    },
+    {
+      "severity": "warning",
+      "category": "naming",
+      "message": "Schema name 'Reply_Grid_' should use PascalCase",
+      "path": "/components/schemas/Reply_Grid_",
+      "suggestion": "Use PascalCase for schema names (e.g., 'UserProfile', 'OrderItem')"
+    },
+    {
+      "severity": "warning",
+      "category": "naming",
+      "message": "Schema name 'Reply_Health_' should use PascalCase",
+      "path": "/components/schemas/Reply_Health_",
+      "suggestion": "Use PascalCase for schema names (e.g., 'UserProfile', 'OrderItem')"
+    },
+    {
+      "severity": "warning",
+      "category": "naming",
+      "message": "Schema name 'Reply_LensResult_' should use PascalCase",
+      "path": "/components/schemas/Reply_LensResult_",
+      "suggestion": "Use PascalCase for schema names (e.g., 'UserProfile', 'OrderItem')"
+    },
+    {
+      "severity": "warning",
+      "category": "naming",
+      "message": "Schema name 'Reply_Locations_' should use PascalCase",
+      "path": "/components/schemas/Reply_Locations_",
+      "suggestion": "Use PascalCase for schema names (e.g., 'UserProfile', 'OrderItem')"
+    },
+    {
+      "severity": "warning",
+      "category": "naming",
+      "message": "Schema name 'Reply_Network_' should use PascalCase",
+      "path": "/components/schemas/Reply_Network_",
+      "suggestion": "Use PascalCase for schema names (e.g., 'UserProfile', 'OrderItem')"
+    },
+    {
+      "severity": "warning",
+      "category": "naming",
+      "message": "Schema name 'Reply_Places_' should use PascalCase",
+      "path": "/components/schemas/Reply_Places_",
+      "suggestion": "Use PascalCase for schema names (e.g., 'UserProfile', 'OrderItem')"
+    },
+    {
+      "severity": "warning",
+      "category": "naming",
+      "message": "Schema name 'Reply_PointResult_' should use PascalCase",
+      "path": "/components/schemas/Reply_PointResult_",
+      "suggestion": "Use PascalCase for schema names (e.g., 'UserProfile', 'OrderItem')"
+    },
+    {
+      "severity": "warning",
+      "category": "naming",
+      "message": "Schema name 'Reply_Profile_' should use PascalCase",
+      "path": "/components/schemas/Reply_Profile_",
+      "suggestion": "Use PascalCase for schema names (e.g., 'UserProfile', 'OrderItem')"
+    },
+    {
+      "severity": "warning",
+      "category": "naming",
+      "message": "Schema name 'Reply_Route_' should use PascalCase",
+      "path": "/components/schemas/Reply_Route_",
+      "suggestion": "Use PascalCase for schema names (e.g., 'UserProfile', 'OrderItem')"
+    },
+    {
+      "severity": "warning",
+      "category": "naming",
+      "message": "Schema name 'Reply_Saved_' should use PascalCase",
+      "path": "/components/schemas/Reply_Saved_",
+      "suggestion": "Use PascalCase for schema names (e.g., 'UserProfile', 'OrderItem')"
+    },
+    {
+      "severity": "warning",
+      "category": "naming",
+      "message": "Schema name 'Reply_ShadowChange_' should use PascalCase",
+      "path": "/components/schemas/Reply_ShadowChange_",
+      "suggestion": "Use PascalCase for schema names (e.g., 'UserProfile', 'OrderItem')"
+    },
+    {
+      "severity": "warning",
+      "category": "naming",
+      "message": "Schema name 'Reply_Shadows_' should use PascalCase",
+      "path": "/components/schemas/Reply_Shadows_",
+      "suggestion": "Use PascalCase for schema names (e.g., 'UserProfile', 'OrderItem')"
+    },
+    {
+      "severity": "warning",
+      "category": "naming",
+      "message": "Schema name 'Reply_Share_' should use PascalCase",
+      "path": "/components/schemas/Reply_Share_",
+      "suggestion": "Use PascalCase for schema names (e.g., 'UserProfile', 'OrderItem')"
+    },
+    {
+      "severity": "warning",
+      "category": "naming",
+      "message": "Schema name 'Reply_Simulation_' should use PascalCase",
+      "path": "/components/schemas/Reply_Simulation_",
+      "suggestion": "Use PascalCase for schema names (e.g., 'UserProfile', 'OrderItem')"
+    },
+    {
+      "severity": "warning",
+      "category": "naming",
+      "message": "Schema name 'Reply_Snapshot_' should use PascalCase",
+      "path": "/components/schemas/Reply_Snapshot_",
+      "suggestion": "Use PascalCase for schema names (e.g., 'UserProfile', 'OrderItem')"
+    },
+    {
+      "severity": "warning",
+      "category": "naming",
+      "message": "Schema name 'Reply_Study_' should use PascalCase",
+      "path": "/components/schemas/Reply_Study_",
+      "suggestion": "Use PascalCase for schema names (e.g., 'UserProfile', 'OrderItem')"
+    },
+    {
+      "severity": "warning",
+      "category": "naming",
+      "message": "Schema name 'Reply_Sun_' should use PascalCase",
+      "path": "/components/schemas/Reply_Sun_",
+      "suggestion": "Use PascalCase for schema names (e.g., 'UserProfile', 'OrderItem')"
+    },
+    {
+      "severity": "warning",
+      "category": "naming",
+      "message": "Schema name 'Reply_WinterReport_' should use PascalCase",
+      "path": "/components/schemas/Reply_WinterReport_",
+      "suggestion": "Use PascalCase for schema names (e.g., 'UserProfile', 'OrderItem')"
+    }
+  ]
+}

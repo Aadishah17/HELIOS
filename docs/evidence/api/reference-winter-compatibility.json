@@ -1,0 +1,44 @@
+{
+  "summary": {
+    "total_changes": 2,
+    "breaking_changes": 0,
+    "potentially_breaking_changes": 0,
+    "non_breaking_changes": 2,
+    "enhancements": 0,
+    "critical_severity": 0,
+    "high_severity": 0,
+    "medium_severity": 0,
+    "low_severity": 0,
+    "info_severity": 2
+  },
+  "hasBreakingChanges": false,
+  "changes": [
+    {
+      "changeType": "non_breaking",
+      "severity": "info",
+      "category": "versioning",
+      "path": "/info/version",
+      "message": "API version changed from '1.0.0' to '1.1.0'",
+      "oldValue": "1.0.0",
+      "newValue": "1.1.0",
+      "migrationGuide": "",
+      "impactDescription": "Version change indicates API evolution"
+    },
+    {
+      "changeType": "non_breaking",
+      "severity": "info",
+      "category": "schema",
+      "path": "/components/schemas/Route/properties",
+      "message": "New optional property 'nightSeconds' added to schema 'Route'",
+      "oldValue": null,
+      "newValue": {
+        "type": "number",
+        "title": "Nightseconds",
+        "default": 0.0,
+        "description": "Time with solar elevation at or below zero."
+      },
+      "migrationGuide": "",
+      "impactDescription": "New property provides additional data without breaking existing clients"
+    }
+  ]
+}

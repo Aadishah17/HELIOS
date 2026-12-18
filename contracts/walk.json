@@ -1,0 +1,29 @@
+{
+  "areaId": "connaught-place",
+  "datasetVersion": "cp-20261217-22da7a62cc",
+  "departure": "2026-12-17T08:00:00+05:30",
+  "zone": "Asia/Kolkata",
+  "edits": [],
+  "weather": {
+    "cloudPct": 0.0,
+    "windMps": 1.0,
+    "humidityPct": 45.0,
+    "airC": 12.0,
+    "fogPct": 0.0
+  },
+  "origin": [
+    77.2207506,
+    28.6336414
+  ],
+  "destination": [
+    77.2189787,
+    28.6307185
+  ],
+  "speedMps": 1.35,
+  "preference": "sunniest",
+  "detour": {
+    "unit": "minutes",
+    "value": 3.0
+  },
+  "spacingM": 5.0
+}

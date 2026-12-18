@@ -1,0 +1,62 @@
+{
+  "cp": {
+    "sha256": "b095a6a47de88b3a8ab83e4c8fe7361d52ceb2639613588b4c1fd6319fcf2306",
+    "osmTimestamp": "2026-12-17T10:19:18Z",
+    "buildingElements": 1608,
+    "explicitHeight": 4,
+    "levelsOnly": 192,
+    "heightOrLevelsPct": 12.19,
+    "pedestrianNodes": 4599,
+    "largestComponent": 865,
+    "independentCycles": 64,
+    "largestBiconnected": 199,
+    "footwayWays": 514,
+    "benches": 95,
+    "parkWays": 15
+  },
+  "bkc": {
+    "sha256": "aada35801690cb4047e17eb1e0b1f65c936361c3c10d9b7da8f91bb70764bbce",
+    "osmTimestamp": "2026-12-17T10:21:21Z",
+    "buildingElements": 752,
+    "explicitHeight": 0,
+    "levelsOnly": 13,
+    "heightOrLevelsPct": 1.73,
+    "pedestrianNodes": 2066,
+    "largestComponent": 217,
+    "independentCycles": 4,
+    "largestBiconnected": 34,
+    "footwayWays": 80,
+    "benches": 0,
+    "parkWays": 9
+  },
+  "nariman": {
+    "sha256": "8f1bc984babc69384f80133becacfc5c2d0b6fe2e441988e93ed74906fd80a90",
+    "osmTimestamp": "2026-12-17T10:23:19Z",
+    "buildingElements": 420,
+    "explicitHeight": 5,
+    "levelsOnly": 110,
+    "heightOrLevelsPct": 27.38,
+    "pedestrianNodes": 608,
+    "largestComponent": 109,
+    "independentCycles": 1,
+    "largestBiconnected": 9,
+    "footwayWays": 37,
+    "benches": 1,
+    "parkWays": 9
+  },
+  "blr": {
+    "sha256": "dc24ac1dd6dce5511134c2277719c6fcaaca800f5daab5b935dc887ae4840bfd",
+    "osmTimestamp": "2026-12-17T10:21:21Z",
+    "buildingElements": 4810,
+    "explicitHeight": 26,
+    "levelsOnly": 487,
+    "heightOrLevelsPct": 10.67,
+    "pedestrianNodes": 5702,
+    "largestComponent": 4817,
+    "independentCycles": 376,
+    "largestBiconnected": 3225,
+    "footwayWays": 1206,
+    "benches": 53,
+    "parkWays": 17
+  }
+}

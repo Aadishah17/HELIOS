@@ -1,0 +1,92 @@
+# HELIOS milestones
+
+Each checked item links to evidence or gives a command. Local tests, emulator checks and deployed AWS evidence are separate.
+
+## Current release — local verification
+
+- [x] Read all 551 lines of the master specification, SHA-256 900011dc6387258c27b494b711d39c1b62d245cec0c02c33803ff8da90434122. Checked [event](https://www.wemakedevs.org/aws/winter) and [rules](https://www.wemakedevs.org/aws/winter/rules) on 2026-12-17 after opening. Created new local Git repo and scoped guidance.
+- [x] Inventory Git 2.54, Python 3.12.10, uv 0.11.25, Node 26.3.1, npm 11.17, Android Studio1 JBR 25, SDK through 37, adb 37.0.1, Pixel_10_Pro_XL emulator available, AWS CLI 2.44.2. No physical device attached, SAM CLI missing on PATH, Docker 29.6.2 engine initially stopped. No local AWS account configuration found.
+- [x] Updated the external master goal in place. The 575-line revision makes all five Winterverse outcomes mandatory. SHA-256 `2d5ec712d387b070e00765a38af11bb4b5ba2ad460a5bed71623bee17eb8949c`.
+- [x] Compared four [real areas](docs/DATA_SOURCES.md). Preserved licensed data, checked access and selected the walk and tower parcel.
+- [x] Implemented [versioned API](docs/API.md), physics and path sampling. Checked [independent benchmark](contracts/acceptance-v1.json).
+- [x] Built [3D and 2D web](docs/WEB.md), [native Android](docs/ANDROID.md), time and scenario edits.
+- [x] Verified ownership, immutability, expiry, revocation, offline restoration and [reverse Lens transfer](docs/evidence/emulator-roundtrip-cold-wave.json).
+- [x] Connected Lens, Thermal, Route and Twin. Checked [simulated Winterverse](docs/WINTERVERSE.md) heat, electricity, shelter, vehicle delay and lagged cold-wave effects.
+- [x] Checked the AWS templates and local image, storage adapters, hosting archive, cost model and teardown instructions. See [AWS evidence](docs/AWS_SETUP.md).
+- [x] Clean builds, updated evidence and distribution checks. See [release verification](docs/TESTING.md), [security boundaries](docs/SECURITY.md) and [demo script](docs/DEMO_SCRIPT.md).
+
+## External gates
+
+- [ ] Live AWS trace requires account access and explicit deployment approval. Hosted App Links require a domain and signing certificate.
+- [ ] Real outdoor sensor and camera checks need a physical Android handset.
+- [ ] Publication, check-in, verification and submission stay with the entrant unless explicitly authorized.
+
+The log below preserves earlier observations and next actions as they were recorded. The checklist above and [release evidence](docs/TESTING.md) supersede earlier status reports.
+
+### First walk, 2026-12-17 10:46 UTC
+
+- [x] Compared four licensed OpenStreetMap extracts in data/survey. Chose the Connaught Place walking component with the most core nodes, not the most buffer nodes. Fixed false shade by excluding two below-grade metro buildings. Imported 1,791 buffered footprints, 440 touching the core, 97 places and 36 eligible public points. Rebuilt and byte-checked with `python -m scripts.import_area --check`.
+- [x] Central types, sun, shadows, routing, local Handler and initial contract in backend/helios. `python -m pytest backend/tests -q` passed 18 tests. The first importer test failed before the importer existed, then all access cases passed. `python -m scripts.export_contracts --check` validated OpenAPI and six live fixtures. Uvicorn health and route HTTP checks passed on port 8000.
+- [x] First local Graphify and Obsidian pass over project guidance, client configuration and wire contract. 238 nodes and 385 edges. Initial extraction flagged a dangling endpoint, a self-loop and two undirected collapses. Refresh after all source changes.
+- [ ] Verify 22 paths at 08:00 IST, then compare fixed and rerouted exposure after the 52 m tower. Provide the independent solar and route audit.
+- [ ] Next implement Lens and Thermal against the shared contract. AWS base image dependency check passed under Docker, API image invocation still pending.
+
+Working commands assume Python 3.12, backend and repository root on PYTHONPATH, e.g. `$env:PYTHONPATH="$(Resolve-Path backend);$(Get-Location)"` in PowerShell. Additional gates above still apply.
+
+
+### Shared service and first client evidence, 2026-12-17 11:11 UTC
+
+- [x] `python -m scripts.import_area --survey --check` reproduced all four survey hashes and metrics from the packaged files. The highest count of independent cycles was in Bengaluru. Connaught Place offered a higher proportion of height/level tags, more public seats and a usable pair of alternative walks.
+- [x] All 22 HTTP operations running on localhost. OpenAPI 3.1 and 11 real offline response fixtures exported and checked via `python -m scripts.export_contracts --check`. The baseline contract had 10 operations. Added Lens, Thermal, simulation, scenario and share operations in backend/helios, plus tests in backend/tests.
+- [x] Rendered independent NREL reference and its image-space controls under contracts/lens-reference.*. 27 Lens tests passed. The fifth point misses by 0.0000063 m on the ideal rendering. The 09:35:11–09:44:57 IST window contains 09:40:00. Four fitted corners by themselves cannot validate accuracy.
+- [x] 6 Thermal and Twin tests. 32×32 grid, 812 outdoor cells, 0.354 s for a single local warm-process calculation. At the demo point 540→510 minutes for the day, 30→14 for the next half hour after editing. Same-route sunlight fell 18.365 s. Rerouting limited the loss to 15.015 s.
+- [x] 9 scenario tests including SQLite and Moto DynamoDB double. Covered owner enforcement, privacy consent, no raw keys in records, Lens residual tampering, expiry before TTL deletion, stale models, revocation and deletion. First combined coverage run passed 60 Python tests with 90% line/branch coverage. Fixed 4 mypy errors and Ruff findings, strict mypy now passes on 13 service files. Repeat after further changes.
+- [x] First SAM build and local container route, 22 candidates and matching walk metrics. See [SAM evidence](docs/evidence/aws/sam-first-route.json). No deployed trace. First Chromium view at 1440×900 shows both walks in the 3D city. Kotlin map and data layers compiled.
+- [ ] Next verify real QR decoding and a reverse Lens share through the emulator. Independently audit arrival-time visibility and reference metrics, then expand release checks, automation and documentation.
+
+
+### Scope update, 2026-12-17 13:43 UTC
+
+- [x] Amended the original master goal in place and synchronized the private project copy. New 575-line goal SHA-256 2d5ec712d387b070e00765a38af11bb4b5ba2ad460a5bed71623bee17eb8949c. Previous version preserved privately. The optional Winterverse clause is superseded by all five mandatory outcomes.
+- [x] Browser QR image loopback, 147 matching steps, explicit recalculation and reset, invalidation after deletion. See [Chromium evidence](docs/evidence/browser-loopback.json). First reset assertion expected a new request on cache restore. Corrected by explicitly using Compare walks.
+- [ ] Add bounded hourly heating, electricity, shelter, fog delay and interconnected cold-wave simulation. Wire contract and defaults in contracts/WIRE.md and winter.json. Support all clients, 50-storey study, matched clear and weather controls, energy reconciliation, capacity, conservation and recovery.
+- [ ] Finish the cross-client QR test, preserve original demo metrics and add a Winterverse round trip on identical settings. Re-run SAM Linux tests when emulator resources are free. An earlier Docker Desktop restart timed out.
+- [ ] Candidate-quality audit found 598 feasible loop-free walks for the 08:00 reference. The original search checks 22, underestimating the highest sun fraction by 0.226 percentage points. Investigate bounded improvements, document tradeoffs and re-check contract snapshots before release.
+
+
+### Version 1.1.0 with mandatory Winterverse, 2026-12-17 13:55 UTC
+
+- [x] Shared 24-hour reference, weather-only and edited runs, heating, electricity allocation, shelter occupancy and waiting, vehicle delay, lagged requests, delayed arrivals and recovery in backend/helios/winterverse.py. 3,753 exterior probes and 382 outdoor park cells. Two early test assumptions failed. Default demand left spare shelter places, so overflow is now tested at 120 places. Entrance-only samples missed changes inside parks, so the area study now uses 12 m grids and 5-minute intervals.
+- [x] Upgraded routing to exhaust small bounded searches and reuse identical sample-time rays. Versioned contract 1.1.0 adds explicit night time. Night, shade, direct sun and unknown are disjoint. Added low-angle, mixed sun/night walks, Bellman-Ford and budget checks. 598 paths in the reference case. After edits, the original walk loses about 25.16 s of direct sun. The newly chosen walk is longer and has more absolute sun, at a lower fraction. Stable IDs belong to topology and dataset.
+- [x] 23 operations and 13 offline fixtures via `python -m scripts.export_contracts --check`. Strict mypy on 14 production modules and Ruff pass. 97 tests passed with 92% branch-aware coverage including 21 new Winterverse checks. One third-party Mangum event-loop warning remains to investigate.
+- [x] [Browser to native](docs/evidence/emulator-roundtrip.json) and [cold wave](docs/evidence/emulator-roundtrip-cold-wave.json) with `node scripts/handoff.cjs --preview --record` and `--cold-wave`. Android SDK 37 on emulator-5566. Updated Espresso resolved removed input API and fixed native bitmap decoding. QR PNG transferred to the test application's private cache. Decoded with native scanner, opened read-only scenario, verified 188-step walk, exercised encrypted offline retrieval and reopened, reconstructed 09:40 via Lens, decoded a new native QR back on Chromium, reset and deleted both test scenarios. No raw QR artifact retained. Optical camera validation and actual network loss are separate gates.
+- [ ] Next finish native Winterverse interaction verification, independent numerical reference, full client performance, security review, CI, clean rebuild and release documentation. SAM local container tests follow the emulator slot.
+
+
+### Independent checks and model 1.1.1, 2026-12-17 16:52 UTC
+
+- [x] [Independent 08:00 audit](contracts/acceptance-v1.json) — 598 eligible walks, 104,254 sample visits, 9,604 distinct rays. Separate geodesics, queue, NREL SPA and ray-wall intersection calculations agreed on all returned segments with no tower, with 52 m and with 160 m. All 598 paths avoid mapped building interiors. The entries have steps. These are mapped walks, with no step-free or current access guarantee.
+- [x] Regression reproduced when changing the detour from 3.2 to 3.5 min dropped a better allowed option. Kept a shortest-first bounded prefix, added cap-independent diverse alternatives, and label incomplete searches. Two initially failing regressions now pass, including no claim of delayed arrivals when requests and trips are zero. 24 route, related thermal and regression tests passed.
+- [x] A 30 m square could cover 5 public park receivers. Confirmed the test failed first. Protected parks and benches, validated the study area before cached shadow queries, and normalized every new save to a full Winterverse report. 38 focused thermal, persistence and Winterverse tests passed. Updated simulation and UI checks are ongoing.
+- [ ] Next verify request boundaries, cache timestamps, Lambda and S3 adapters. Refresh fixtures and all client builds. Recheck the emulator handoff and SAM with the final code. Preserve earlier evidence separately.
+
+
+### Local service and browser ↔ Android verification, 2026-12-17 18:17 UTC
+
+- [x] Model 1.1.1 and schema 1.1.0. The 13 checked fixture responses, route IDs and independent [reference](contracts/acceptance-v1.json) are synchronized. Fixed an overhead tropical shadow bearing and covered a 12:01:40 NREL case. Cached results keep the computation timestamp, with separate request IDs across concurrent lookups.
+- [x] Reject duplicate fields, nonfinite JSON, non-object bodies and wildcard, invalid or insecure production origins. Enforce 4 MiB before compression and return a Bearer challenge on 401. Added Moto S3, checksum and synthetic Lambda event checks. No real account accessed. Solved the Mangum warning with an invocation-scoped event loop. 133 tests passed, including 32 HTTP and cloud-adapter checks, at 95.16% combined coverage. 7 physics tests passed after adding a [synthetic street](contracts/street-reference.json).
+- [x] New [52 m QR round trip](docs/evidence/emulator-roundtrip.json) and [cold-wave round trip](docs/evidence/emulator-roundtrip-cold-wave.json) on 1.1.1. First simultaneous browser runs lost the local service, so restarted it and serialized those checks. ADB transfer initially failed. Added whole-file verification with bounded retry. Both scenarios passed after recovery, including reverse Lens at 09:40, full reset, token invalidation and disposal of temporary owner records.
+- [x] 80 [route comparisons and 401 parcel tests](docs/evidence/site-selection.json). Checking a ±20% change in inferred heights changes the sunnier-walk gain to 171.398–246.399 seconds. Documented the sensitivity and Gate 3 steps.
+- [x] Bandit found no service issues. npm audit returned zero. pip-audit identified four advisories in unused orjson 3.13.0. Removed it from direct dependencies, both locked environments and the Dockerfile check. Rerun reported no known vulnerabilities. Review the supplemental API design findings separately.
+- [x] Added environment samples, two-process launcher and four CI jobs. actionlint 1.7.12 passed locally. Actual GitHub-hosted jobs have not run.
+- [ ] Finish a clean build with the updated locks, client evidence, SAM 1.1.1, documentation, diagrams, privacy review and release package. Physical and deployed checks remain open.
+
+### Local release verification, 18 December 2026
+
+- [x] Recovered the AWS guest evidence after interruption. Reproduced a Windows native crash at Shapely intersects in Sky.evaluate. Stopped sharing mutable prepared geometry and moved the ray predicate to the request-local operand. Removed duplicate scene validation. Confirmed identical route results, 48 overlapping ray batches and [72 concurrent requests](docs/evidence/concurrency.json) plus 10 serial warm hits. No model or API contract changed.
+- [x] Built a clean copy from the index. The first partial export lacked supplemental API evidence. Included docs and reran the reference check. Hash-locked Python environment passed 136 tests at 95.16% combined coverage. Added 1,200 seeded pairs with and without fog. All 14 sensitivity cases passed. Ruff, mypy, Bandit, npm audit, pip-audit and actionlint passed.
+- [x] Rebuilt OCI release after the geometry fix. The [matching SAM Local report](docs/evidence/aws/sam-local-runtime.txt) returned HTTP 200 in 1,303.20 ms. Linux and Windows image/handler checks passed all 30 calls and 15 Winterverse totals. 45 AWS tooling tests, 84% coverage. Hosting package includes third-party notices. No live deployment.
+- [x] npm ci, type generation, lint, type check, formatting and 42 Vitest tests passed. Initial combined runs hit HTTP 429. A fast clean run also hit the shared limit. Isolated CI services and paced test cases in web/e2e/budget.ts. All 15 browser flows then passed on the clean build, including nine axe checks. [Web measurements](docs/WEB.md) separate graphics hardware from software rendering.
+- [x] Fixed a clipped Android service label at 150% type size. Final connected checks passed, including the live study after API recovery. Clean debug build executed all 90 tasks with the build cache disabled. Signed APK installed in a disposable API 37 emulator. Verified both [regular](docs/evidence/emulator-roundtrip.json) and [cold wave](docs/evidence/emulator-roundtrip-cold-wave.json) QR round trips after resolving a transient timeout and QR read failure. See [details](docs/TESTING.md). Shut down the test emulator.
+- [x] Reviewed [submission](docs/SUBMISSION.md), licences, numerical limitations and privacy. Reviewed the event and rules again on 18 December. Local Graphify index and Obsidian vault at graphify-out/obsidian/00 HELIOS Start.md contain 2,587 notes with 18,230 valid wiki links. Generated vault and local release artifacts stay outside Git.
+- [ ] External gates above remain pending. Review account access, cost controls, physical-device checks and signing details before any authorised deployment or publication.

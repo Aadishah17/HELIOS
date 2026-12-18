@@ -1,0 +1,4 @@
+START RequestId: fea08ad8-9bb7-4113-a41a-d53c08d24b0a Version: $LATEST
+[INFO]	2026-12-17T10:49:29.778Z	fea08ad8-9bb7-4113-a41a-d53c08d24b0a	{"calculationId": "fea08ad8-9bb7-4113-a41a-d53c08d24b0a", "source": "local", "route": "/api/v1/routes/compare", "status": 200, "durationMs": 279.39, "cacheHit": false}
+END RequestId: fea08ad8-9bb7-4113-a41a-d53c08d24b0a
+REPORT RequestId: fea08ad8-9bb7-4113-a41a-d53c08d24b0a	Init Duration: 0.07 ms	Duration: 1188.83 ms	Billed Duration: 1189 ms	Memory Size: 2048 MB	Max Memory Used: 2048 MB

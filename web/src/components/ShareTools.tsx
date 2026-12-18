@@ -1,0 +1,501 @@
+import { useEffect, useRef, useState } from 'react'
+import { useLocation, useNavigate } from 'react-router'
+import { QRCodeSVG } from 'qrcode.react'
+import { Bookmark, Check, Copy, QrCode, RotateCcw, Trash2 } from 'lucide-react'
+import { message, scenarios, ServiceError, shareToken, webOrigin } from '../api'
+import { useData } from '../data'
+import { type LocalSave, useSpace, thermalLayers } from '../state'
+import type { Envelope, Share, Snapshot, SnapshotInput } from '../contracts'
+import {
+  isDemo,
+  localDay,
+  placeName,
+  pointString,
+  publicPoint,
+  same,
+  selected,
+  wallTime,
+} from '../format'
+import { Loading, Modal, Warning } from '../ui'
+import { remember } from '../vault'
+import { clamp } from '../map/geometry'
+import { validateSnapshot } from '../winter/validation'
+import { useOnline } from '../data'
+
+function CopyField({ label, value }: { label: string; value: string }) {
+  const [copied, setCopied] = useState(false)
+  const ref = useRef<HTMLInputElement>(null)
+  const [manual, setManual] = useState(false)
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(value)
+      setCopied(true)
+    } catch {
+      ref.current?.focus()
+      ref.current?.select()
+      setManual(true)
+    }
+  }
+  return (
+    <div className="copy">
+      <label>
+        {label}
+        <input
+          readOnly
+          type="text"
+          ref={ref}
+          value={value}
+          onFocus={(e) => e.currentTarget.select()}
+        />
+      </label>
+      <button className="secondary" aria-label={'Copy ' + label} onClick={() => void copy()}>
+        {copied ? <Check size={17} /> : <Copy size={17} />}
+        {copied ? 'Copied' : 'Copy'}
+      </button>
+      {manual && <p className="note">Use the copy command on the selected text.</p>}
+    </div>
+  )
+}
+
+export default function ShareTools() {
+  const dialog = useSpace((s) => s.dialog)
+  const saved = useSpace((s) => s.saved)
+  const area = useSpace((s) => s.area)
+  const point = useSpace((s) => s.point)
+  const online = useOnline()
+  const camera = useSpace((s) => s.camera)
+  const thermal = useSpace((s) => s.thermal)
+  const winter = useSpace((s) => s.winter)
+  const lens = useSpace((s) => s.lens)
+  const privateLensFocus = useSpace((s) => s.privateLensFocus)
+  const open = useSpace((s) => s.open)
+  const set = useSpace((s) => s.set)
+  const { page, walk, comparison } = useData()
+  const location = useLocation()
+  const navigate = useNavigate()
+  const [shared, setShared] = useState<Share>()
+  const [current, setCurrent] = useState<LocalSave>()
+  const [include, consent] = useState(false)
+  const [ttl, expires] = useState(60)
+  const [code, input] = useState(() =>
+    location.pathname === '/share' ? location.hash.slice(1) : '',
+  )
+  const [error, fail] = useState<string>()
+  const [busy, progress] = useState(false)
+  const [copy, choose] = useState<SnapshotInput>()
+  const [confirm, setConfirm] = useState<string>()
+  const [w, s, e, n] = area.bounds
+  const resetLensFocus = privateLensFocus && !lens && same(point, area.inspection)
+  const scene: SnapshotInput = copy ?? {
+    walk,
+    point,
+    winter,
+    camera: {
+      ...camera,
+      center: resetLensFocus
+        ? area.center
+        : [clamp(camera.center[0], w, e), clamp(camera.center[1], s, n)],
+    },
+    lens,
+    layer: page === 'thermal' ? thermal : page === 'saved' ? 'route' : page,
+  }
+  const knownLensPoint = scene.lens && publicPoint(area, scene.lens.input.location)
+  const needsChoice =
+    !isDemo(area, scene.walk) ||
+    !same(area.inspection, scene.point) ||
+    Boolean(scene.lens && !knownLensPoint)
+  const [tokenReceived] = useState(Boolean(code))
+  useEffect(() => {
+    if (location.pathname === '/share' && location.hash) navigate('/share', { replace: true })
+  }, [location.pathname, location.hash, navigate])
+  function close() {
+    set({ dialog: null })
+    fail(undefined)
+    setShared(undefined)
+    setCurrent(undefined)
+    choose(undefined)
+    input('')
+    consent(false)
+    expires(60)
+    setConfirm(undefined)
+    if (location.pathname === '/share') navigate('/route', { replace: true })
+  }
+  async function run(operation: () => Promise<void>) {
+    if (!online) {
+      fail('Reconnect to manage saved walks and links.')
+      return
+    }
+    fail(undefined)
+    progress(true)
+    try {
+      await operation()
+    } catch (e) {
+      fail(message(e))
+    } finally {
+      progress(false)
+    }
+  }
+  async function update(list: LocalSave[]) {
+    set({ saved: list })
+    try {
+      await remember(list)
+    } catch {
+      set({
+        notice: {
+          text: 'Encrypted tab storage is unavailable. Keep this page open to manage the link.',
+          error: true,
+        },
+      })
+    }
+  }
+  function restore(result: Envelope<Snapshot>) {
+    open(result)
+    const layer = result.data.scenario.layer
+    navigate(
+      thermalLayers.some((t) => t === layer)
+        ? '/thermal'
+        : layer === 'lens' && result.data.scenario.lens
+          ? '/twin'
+          : '/' + layer,
+      { replace: true },
+    )
+  }
+  async function save() {
+    let record = current
+    if (!record) {
+      const {
+        data: { snapshot, ownerKey },
+      } = await scenarios.save(scene)
+      record = {
+        id: snapshot.id,
+        ownerKey,
+        createdAt: snapshot.createdAt,
+        departure: snapshot.scenario.walk.departure,
+        routeId: selected(snapshot.comparison)?.id ?? '',
+        shares: [],
+      }
+      setCurrent(record)
+      await update([record, ...saved])
+    }
+    if (dialog === 'save') {
+      set({ notice: { text: 'Saved to this tab. Open Saved to restore the walk.' } })
+      close()
+      return
+    }
+    const { data } = await scenarios.share(record.id, record.ownerKey, include, ttl)
+    const link = webOrigin.replace(/\/$/, '') + '/share#' + data.token
+    if (shareToken(link) !== data.token || !link.startsWith('https://'))
+      throw new ServiceError('Check the configured HTTPS sharing domain.', 500)
+    const updated = {
+      ...record,
+      shares: [...record.shares, { shareId: data.shareId, expiresAt: data.expiresAt }],
+    }
+    setCurrent(updated)
+    await update([updated, ...saved.filter((r) => r.id !== record.id)])
+    setShared({ ...data, url: link })
+  }
+  async function revoke(record: LocalSave, shareId: string) {
+    await scenarios.revoke(shareId, record.ownerKey)
+    const updated = { ...record, shares: record.shares.filter((v) => v.shareId !== shareId) }
+    await update(saved.map((r) => (r.id === record.id ? updated : r)))
+    set({ notice: { text: 'Share revoked.' } })
+    if (shared) close()
+  }
+  const status = busy ? (
+    <Loading>Contacting HELIOS…</Loading>
+  ) : error ? (
+    <Warning error={error} />
+  ) : !online ? (
+    <Warning error="Reconnect to manage saved walks and links." />
+  ) : null
+  if (dialog === 'receive')
+    return (
+      <Modal title="Open shared snapshot" close={close}>
+        <p className="note">View a read-only walk. Recalculate explicitly to start editing.</p>
+        <form
+          className="form"
+          onSubmit={(e) => {
+            e.preventDefault()
+            void run(async () => restore(await scenarios.resolve(code)))
+          }}
+        >
+          {!tokenReceived || error ? (
+            <label className="field">
+              Share code or link
+              <input
+                type="password"
+                autoComplete="off"
+                maxLength={512}
+                value={code}
+                placeholder="Paste a code or HTTPS link"
+                onChange={(e) => input(e.currentTarget.value)}
+              />
+            </label>
+          ) : (
+            <p>HELIOS received a link. Open it to view the walk.</p>
+          )}
+          {status}
+          <button className="primary" disabled={busy || !code.trim()}>
+            Open shared snapshot
+          </button>
+        </form>
+      </Modal>
+    )
+  if (dialog === 'save' || dialog === 'share')
+    return (
+      <Modal
+        title={
+          shared
+            ? 'Scan on Android'
+            : dialog === 'share'
+              ? 'Share this scenario'
+              : 'Save this scenario'
+        }
+        close={close}
+      >
+        {shared && current ? (
+          <>
+            <div className="qr">
+              <QRCodeSVG
+                size={220}
+                value={shared.url}
+                marginSize={4}
+                level="M"
+                title="Read-only scenario QR code"
+              />
+              <p>
+                Expires {localDay(shared.expiresAt)} at {wallTime(shared.expiresAt)} IST.
+              </p>
+            </div>
+            <CopyField label="Share link" value={shared.url} />
+            <CopyField label="Manual code" value={shared.token} />
+            {webOrigin.includes('helios.example') && (
+              <p className="note">
+                Local demo domain. Scan inside HELIOS or paste the code into Saved on a client using
+                the same API. The browser link requires hosting.
+              </p>
+            )}
+            {status}
+            <button
+              className="secondary wide-action"
+              disabled={busy}
+              onClick={() => void run(() => revoke(current, shared.shareId))}
+            >
+              Revoke link
+            </button>
+          </>
+        ) : (
+          <>
+            <p className="note">
+              {dialog === 'share'
+                ? 'Anyone with the link can view this read-only snapshot until it expires.'
+                : 'Keep this tab open to access the encrypted owner key, including after reload.'}{' '}
+              No photograph or GPS trace is included.
+            </p>
+            <dl className="metrics">
+              <dt>From</dt>
+              <dd>{placeName(area.places, scene.walk.origin)}</dd>
+              <dt>To</dt>
+              <dd>{placeName(area.places, scene.walk.destination)}</dd>
+              <dt>Departure</dt>
+              <dd>
+                {localDay(scene.walk.departure)} {wallTime(scene.walk.departure)} IST
+              </dd>
+              <dt>Selected point</dt>
+              <dd>{pointString(scene.point)}</dd>
+              <dt>Map centre</dt>
+              <dd>{pointString(scene.camera.center)}</dd>
+              <dt>Pitch / bearing</dt>
+              <dd>
+                {scene.camera.pitch.toFixed(1)}° / {scene.camera.bearing.toFixed(1)}°
+              </dd>
+              <dt>Virtual buildings</dt>
+              <dd>{scene.walk.edits.length}</dd>
+              {scene.winter && (
+                <>
+                  <dt>Winterverse simulation</dt>
+                  <dd>
+                    {scene.winter.baselineC} → {scene.walk.weather.airC} °C
+                  </dd>
+                  <dt>Simulated fog</dt>
+                  <dd>{scene.walk.weather.fogPct}%</dd>
+                </>
+              )}
+              {scene.lens && (
+                <>
+                  <dt>Lens location</dt>
+                  <dd>{pointString(scene.lens.input.location)}</dd>
+                  <dt>Reference height</dt>
+                  <dd>{scene.lens.input.heightM} m</dd>
+                  <dt>Shadow bearing</dt>
+                  <dd>{scene.lens.candidate.shadowBearingDeg.toFixed(1)}°</dd>
+                </>
+              )}
+            </dl>
+            {!copy && !same(scene.camera.center, camera.center) && (
+              <p className="note">
+                {resetLensFocus
+                  ? 'The map centre has been reset to keep your previous Lens location private.'
+                  : 'The view will be centred at the nearest edge of the mapped area.'}
+              </p>
+            )}
+            <p className="note">
+              Includes route settings, simulated weather, map version, edits, and computed walk.
+              {scene.winter
+                ? ' Includes the simulated hourly Winterverse report and capacity assumptions.'
+                : ''}
+              {scene.lens
+                ? ' Lens measurements, calibration and selected candidate are included.'
+                : ''}
+            </p>
+            {dialog === 'share' && (
+              <>
+                <label className="field">
+                  Link duration
+                  <select value={ttl} onChange={(e) => expires(Number(e.currentTarget.value))}>
+                    <option value={10}>10 minutes</option>
+                    <option value={60}>1 hour</option>
+                    <option value={1440}>24 hours</option>
+                  </select>
+                </label>
+                {needsChoice && (
+                  <label className="check">
+                    <input
+                      type="checkbox"
+                      checked={include}
+                      onChange={(e) => consent(e.currentTarget.checked)}
+                    />
+                    Include my selected locations in this link.
+                  </label>
+                )}
+                <p className="note">
+                  Owner access stays in this browser tab. Revoke links in Saved before closing the
+                  tab.
+                </p>
+              </>
+            )}
+            {status}
+            <button
+              className="primary"
+              disabled={
+                busy || (!comparison && !copy) || (dialog === 'share' && needsChoice && !include)
+              }
+              onClick={() => void run(save)}
+            >
+              {dialog === 'share' ? (
+                <>
+                  <QrCode size={17} />
+                  Create read-only link
+                </>
+              ) : (
+                <>
+                  <Bookmark size={17} />
+                  Save snapshot
+                </>
+              )}
+            </button>
+          </>
+        )}
+      </Modal>
+    )
+  if (page !== 'saved') return null
+  return (
+    <>
+      <h1>Saved scenarios</h1>
+      <p className="intro">
+        Owner access lasts for this tab. Resolve a shared link to open someone else’s walk.
+      </p>
+      <button className="primary" onClick={() => set({ dialog: 'receive' })}>
+        <QrCode size={17} />
+        Open shared snapshot
+      </button>
+      <button
+        className="secondary wide-action"
+        disabled={!comparison}
+        onClick={() => set({ dialog: 'save' })}
+      >
+        <Bookmark size={17} />
+        Save current walk
+      </button>
+      {status}
+      {saved.length === 0 && (
+        <p className="note">
+          No snapshots in this tab yet. Save a walk to return to the same results.
+        </p>
+      )}
+      {saved.map((record) => (
+        <article className="panel-section" key={record.id}>
+          <h3>
+            {localDay(record.departure)} at {wallTime(record.departure)} IST
+          </h3>
+          <p className="note">{record.routeId}</p>
+          <div className="actions">
+            <button
+              className="chip"
+              disabled={busy}
+              onClick={() =>
+                void run(async () => restore(await scenarios.open(record.id, record.ownerKey)))
+              }
+            >
+              <RotateCcw size={15} />
+              Open
+            </button>
+            <button
+              className="chip"
+              disabled={busy}
+              onClick={() =>
+                void run(async () => {
+                  const result = await scenarios.open(record.id, record.ownerKey)
+                  validateSnapshot(result, area)
+                  setCurrent(record)
+                  choose(result.data.scenario)
+                  set({ dialog: 'share' })
+                })
+              }
+            >
+              Share
+            </button>
+            <button
+              className="chip"
+              disabled={busy}
+              onClick={() => {
+                if (confirm !== record.id) {
+                  setConfirm(record.id)
+                  return
+                }
+                void run(async () => {
+                  await scenarios.remove(record.id, record.ownerKey)
+                  await update(saved.filter((r) => r.id !== record.id))
+                  setConfirm(undefined)
+                })
+              }}
+            >
+              <Trash2 size={15} />
+              {confirm === record.id ? 'Confirm delete' : 'Delete'}
+            </button>
+          </div>
+          {confirm === record.id && (
+            <p className="note">
+              Deleting this snapshot also revokes all its links.{' '}
+              <button className="link" onClick={() => setConfirm(undefined)}>
+                Cancel
+              </button>
+            </p>
+          )}
+          {record.shares.map((s) => (
+            <p className="note" key={s.shareId}>
+              Expires {wallTime(s.expiresAt)} IST{' '}
+              <button
+                className="link"
+                disabled={busy}
+                onClick={() => void run(() => revoke(record, s.shareId))}
+              >
+                Revoke link
+              </button>
+            </p>
+          ))}
+        </article>
+      ))}
+    </>
+  )
+}

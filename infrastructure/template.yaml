@@ -1,0 +1,247 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: HELIOS route, twin, lens and thermal calculations for a single study area.
+
+Parameters:
+  Environment:
+    Type: String
+    Default: demo
+    AllowedPattern: '[a-z][a-z0-9-]{1,13}'
+  WebOrigin:
+    Description: Exact HTTPS origin of this environment's web app. No slash, path or wildcard.
+    Type: String
+    AllowedPattern: 'https://[a-z0-9][a-z0-9.-]{1,250}[a-z0-9]'
+  DatasetBucket:
+    Type: String
+    AllowedPattern: '[a-z0-9][a-z0-9-]{1,61}[a-z0-9]'
+  DatasetVersion:
+    Type: String
+    AllowedPattern: '[a-zA-Z0-9][a-zA-Z0-9._-]{0,95}'
+  DatasetSha256:
+    Type: String
+    AllowedPattern: '[0-9a-f]{64}'
+  MaxConcurrent:
+    Description: Maximum simultaneous calculations. Zero temporarily stops all invocations.
+    Type: Number
+    Default: 4
+    MinValue: 0
+    MaxValue: 10
+  EnableDashboard:
+    Type: String
+    Default: 'false'
+    AllowedValues: ['false', 'true']
+
+Conditions:
+  PublishDashboard: !Equals [!Ref EnableDashboard, 'true']
+
+Resources:
+  GatewayLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/apigateway/helios-${Environment}'
+      RetentionInDays: 7
+  CalculationLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/lambda/helios-${Environment}-api'
+      RetentionInDays: 7
+
+  HttpApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      StageName: '$default'
+      DefinitionBody:
+        openapi: '3.0.1'
+        info:
+          title: !Sub 'helios-${Environment}'
+          version: '1.0'
+        paths: {}
+      CorsConfiguration:
+        AllowOrigins: [!Ref WebOrigin]
+        AllowHeaders: [Authorization, Content-Type]
+        AllowMethods: [GET, POST, DELETE, OPTIONS]
+        ExposeHeaders: [X-Calculation-ID, Retry-After]
+        MaxAge: 600
+      AccessLogSettings:
+        DestinationArn: !GetAtt GatewayLogs.Arn
+        Format: '{"requestId":"$context.requestId","integrationId":"$context.integration.requestId","status":"$context.status","durationMs":"$context.responseLatency","bytes":"$context.responseLength"}'
+      DefaultRouteSettings:
+        ThrottlingBurstLimit: 12
+        ThrottlingRateLimit: 5
+
+  Snapshots:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: pk
+          AttributeType: S
+      KeySchema:
+        - AttributeName: pk
+          KeyType: HASH
+      OnDemandThroughput:
+        MaxReadRequestUnits: 512
+        MaxWriteRequestUnits: 1024
+      TimeToLiveSpecification:
+        AttributeName: expiresAt
+        Enabled: true
+      # DynamoDB uses AWS-owned encryption keys by default. No PITR for disposable shares.
+      Tags:
+        - Key: Project
+          Value: HELIOS
+
+  CalculationRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: BoundedCalculations
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Sid: PinnedDatasetOnly
+                Effect: Allow
+                Action: s3:GetObject
+                Resource: !Sub 'arn:${AWS::Partition}:s3:::${DatasetBucket}/datasets/${DatasetVersion}/area.json.gz'
+                Condition:
+                  StringEquals:
+                    's3:ResourceAccount': !Ref AWS::AccountId
+              - Sid: CapabilitiesAndSnapshots
+                Effect: Allow
+                Action:
+                  - dynamodb:GetItem
+                  - dynamodb:PutItem
+                  - dynamodb:ConditionCheckItem
+                  - dynamodb:DeleteItem
+                Resource: !GetAtt Snapshots.Arn
+                Condition:
+                  'ForAllValues:StringLike':
+                    'dynamodb:LeadingKeys': ['SCENARIO#*', 'SHARE#*']
+                  'Null':
+                    'dynamodb:LeadingKeys': 'false'
+              - Sid: SanitisedLogs
+                Effect: Allow
+                Action: [logs:CreateLogStream, logs:PutLogEvents]
+                Resource: !GetAtt CalculationLogs.Arn
+
+  ApiFunction:
+    Type: AWS::Serverless::Function
+    Metadata:
+      DockerContext: build/context
+      Dockerfile: Dockerfile
+      DockerTag: py312-amd64
+    Properties:
+      FunctionName: !Sub 'helios-${Environment}-api'
+      PackageType: Image
+      Architectures: [x86_64]
+      MemorySize: 2048
+      ReservedConcurrentExecutions: !Ref MaxConcurrent
+      Timeout: 25
+      Role: !GetAtt CalculationRole.Arn
+      Environment:
+        Variables:
+          HELIOS_MODE: aws
+          HELIOS_ORIGINS: !Ref WebOrigin
+          HELIOS_WEB_URL: !Ref WebOrigin
+          HELIOS_BUCKET: !Ref DatasetBucket
+          HELIOS_DATA_KEY: !Sub 'datasets/${DatasetVersion}/area.json.gz'
+          HELIOS_DATA_SHA256: !Ref DatasetSha256
+          HELIOS_TABLE: !Ref Snapshots
+          HELIOS_DB_PATH: /tmp/helios.sqlite
+          HELIOS_DATA_PATH: /var/task/data/processed/area.json.gz
+      Events:
+        Api:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Path: /api/v1/{proxy+}
+            Method: ANY
+            TimeoutInMillis: 29000
+            PayloadFormatVersion: '2.0'
+
+  ErrorAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmDescription: Check integration status and match the Lambda request ID in the seven-day logs.
+      Namespace: AWS/ApiGateway
+      MetricName: 5xx
+      Dimensions:
+        - Name: ApiId
+          Value: !Ref HttpApi
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 2
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+
+  ThrottleAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmDescription: Compare active requests with the concurrency limit before raising it.
+      Namespace: AWS/Lambda
+      MetricName: Throttles
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref ApiFunction
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 5
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+
+  Overview:
+    Type: AWS::CloudWatch::Dashboard
+    Condition: PublishDashboard
+    Properties:
+      DashboardName: !Sub 'helios-${AWS::Region}-${Environment}'
+      DashboardBody: !Sub |
+        {
+          "start": "-PT3H", "periodOverride": "inherit",
+          "widgets": [
+            {"type":"metric","x":0,"y":0,"width":12,"height":6,
+             "properties":{"region":"${AWS::Region}","title":"Gateway requests and failures per 5 min","period":300,
+              "stat":"Sum","metrics":[["AWS/ApiGateway","Count","ApiId","${HttpApi}"],[".","4xx",".","."],[".","5xx",".","."]],
+              "yAxis":{"left":{"min":0,"label":"Requests"}}}},
+            {"type":"metric","x":12,"y":0,"width":12,"height":6,
+             "properties":{"region":"${AWS::Region}","title":"Gateway and compute latency p95","period":300,
+              "stat":"p95","metrics":[["AWS/ApiGateway","Latency","ApiId","${HttpApi}"],["AWS/Lambda","Duration","FunctionName","${ApiFunction}"]],
+              "yAxis":{"left":{"min":0,"label":"Milliseconds"}}}},
+            {"type":"metric","x":0,"y":6,"width":12,"height":6,
+             "properties":{"region":"${AWS::Region}","title":"Peak concurrent calculations","period":300,
+              "stat":"Maximum","metrics":[["AWS/Lambda","ConcurrentExecutions","FunctionName","${ApiFunction}"]],
+              "annotations":{"horizontal":[{"label":"Reserved cap","value":${MaxConcurrent}}]},
+              "yAxis":{"left":{"min":0,"label":"Invocations"}}}},
+            {"type":"metric","x":12,"y":6,"width":12,"height":6,
+             "properties":{"region":"${AWS::Region}","title":"Throttles per 5 min","period":300,"stat":"Sum",
+              "metrics":[["AWS/Lambda","Throttles","FunctionName","${ApiFunction}"],["AWS/DynamoDB","ReadThrottleEvents","TableName","${Snapshots}"],[".","WriteThrottleEvents",".","."]],
+              "yAxis":{"left":{"min":0,"label":"Events"}}}}
+          ]
+        }
+
+Outputs:
+  ApiOrigin:
+    Value: !Sub 'https://${HttpApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}'
+  ApiBaseUrl:
+    Value: !Sub 'https://${HttpApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}/api/v1'
+  LambdaName:
+    Value: !Ref ApiFunction
+  CalculationLogGroup:
+    Value: !Ref CalculationLogs
+  AccessLogGroup:
+    Value: !Ref GatewayLogs
+  TableName:
+    Value: !Ref Snapshots
+  DatasetKey:
+    Value: !Sub 'datasets/${DatasetVersion}/area.json.gz'
+  GatewayErrorAlarm:
+    Value: !Ref ErrorAlarm
+  ComputeThrottleAlarm:
+    Value: !Ref ThrottleAlarm

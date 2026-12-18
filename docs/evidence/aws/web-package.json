@@ -1,0 +1,13 @@
+{
+  "execution": "Local Amplify Hosting package",
+  "published": false,
+  "files": 26,
+  "javascriptModules": 1,
+  "bytes": 954525,
+  "sha256": "d473d6ce52fb5df18439c08bf27f4cf7db5103a0571b4ff1cd426fa764bea1cc",
+  "apiAndWebOriginsPresent": true,
+  "pwaIcons": 3,
+  "serviceWorkerSha256": "fa7b2512aa41f27f61c89a6630087b5457b602084aa49bc9ed44caeaea7ccea8",
+  "noticesSha256": "7c8a8c435f65f0e36810b075259d4db4c9ac5239c0040c57345c86ae10935e97",
+  "appLinksFileIncluded": false
+}

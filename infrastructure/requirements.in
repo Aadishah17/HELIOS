@@ -1,0 +1,9 @@
+# Keep deployment tooling separate from the Lambda dependency lock.
+aws-sam-cli==1.175.0
+cfn-lint==1.58.0
+boto3==1.44.5
+botocore==1.44.23
+coverage==7.18.0
+cryptography==50.0.2
+PyYAML==6.0.5
+requests==2.34.2

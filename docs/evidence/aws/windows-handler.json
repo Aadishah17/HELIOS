@@ -1,0 +1,205 @@
+{
+  "source": "local",
+  "architecture": "AMD64",
+  "python": "3.12.10",
+  "model": "1.1.1",
+  "dataset": "cp-20261217-22da7a62cc",
+  "winterverseMs": 788.87,
+  "constrainedHours": 13,
+  "winterModel": "winterverse-1.0.0",
+  "winterTotals": {
+    "heatDemandKwh": 21078.95071129199,
+    "deliveredHeatKwh": 17044.83008696187,
+    "unmetHeatKwh": 4034.1206243301176,
+    "solarGainKwh": 228.28262204134631,
+    "electricityKwh": 17386.650039528122,
+    "baseElectricityKwh": 9639.0,
+    "heatingElectricityKwh": 7747.650039528122,
+    "peakKw": 900.0,
+    "shortfallKwh": 1833.691192877326,
+    "requests": 340.8869826763014,
+    "peakOccupancy": 169.33610800108082,
+    "peakWaiting": 0.0,
+    "maxDelayMinutes": 14.97478991596639,
+    "vehicleDelayHours": 1855.6339649893932,
+    "constrainedHours": 13
+  },
+  "winterRoute": "walk-634af7b4375b63e3",
+  "requests": 30,
+  "timings": [
+    {
+      "operation": "POST /routes/compare",
+      "status": 422,
+      "durationMs": 25.54
+    },
+    {
+      "operation": "POST /routes/compare",
+      "status": 413,
+      "durationMs": 0.86
+    },
+    {
+      "operation": "POST /routes/compare",
+      "status": 200,
+      "durationMs": 380.58,
+      "cacheHit": false
+    },
+    {
+      "operation": "POST /routes/compare",
+      "status": 200,
+      "durationMs": 2.0,
+      "cacheHit": true
+    },
+    {
+      "operation": "POST /routes/calculate",
+      "status": 200,
+      "durationMs": 1.62,
+      "cacheHit": true
+    },
+    {
+      "operation": "GET /health",
+      "status": 200,
+      "durationMs": 1.21,
+      "cacheHit": false
+    },
+    {
+      "operation": "GET /locations",
+      "status": 200,
+      "durationMs": 1.21,
+      "cacheHit": false
+    },
+    {
+      "operation": "GET /geography/buildings",
+      "status": 200,
+      "durationMs": 4.67,
+      "cacheHit": false
+    },
+    {
+      "operation": "GET /geography/network",
+      "status": 200,
+      "durationMs": 6.98,
+      "cacheHit": false
+    },
+    {
+      "operation": "POST /solar/position",
+      "status": 200,
+      "durationMs": 2.02,
+      "cacheHit": false
+    },
+    {
+      "operation": "POST /solar/day-profile",
+      "status": 200,
+      "durationMs": 2.29,
+      "cacheHit": false
+    },
+    {
+      "operation": "POST /shadows/calculate",
+      "status": 200,
+      "durationMs": 521.23,
+      "cacheHit": false
+    },
+    {
+      "operation": "POST /shadows/compare",
+      "status": 200,
+      "durationMs": 516.54,
+      "cacheHit": false
+    },
+    {
+      "operation": "POST /thermal/point",
+      "status": 200,
+      "durationMs": 6.49,
+      "cacheHit": false
+    },
+    {
+      "operation": "POST /thermal/grid",
+      "status": 200,
+      "durationMs": 36.64,
+      "cacheHit": false
+    },
+    {
+      "operation": "POST /thermal/discover",
+      "status": 200,
+      "durationMs": 61.44,
+      "cacheHit": false
+    },
+    {
+      "operation": "POST /simulation/run",
+      "status": 200,
+      "durationMs": 154.38,
+      "cacheHit": false
+    },
+    {
+      "operation": "POST /simulation/compare",
+      "status": 200,
+      "durationMs": 64.59,
+      "cacheHit": false
+    },
+    {
+      "operation": "POST /lens/estimate",
+      "status": 200,
+      "durationMs": 3.56,
+      "cacheHit": false
+    },
+    {
+      "operation": "POST /simulation/winterverse",
+      "status": 200,
+      "durationMs": 677.74,
+      "cacheHit": false
+    },
+    {
+      "operation": "POST /simulation/winterverse",
+      "status": 200,
+      "durationMs": 788.87,
+      "cacheHit": false
+    },
+    {
+      "operation": "POST /scenarios",
+      "status": 201,
+      "durationMs": 29.31,
+      "cacheHit": false
+    },
+    {
+      "operation": "GET /scenarios/{id}",
+      "status": 401,
+      "durationMs": 1.41
+    },
+    {
+      "operation": "GET /scenarios/{id}",
+      "status": 200,
+      "durationMs": 4.76,
+      "cacheHit": false
+    },
+    {
+      "operation": "POST /scenarios/{id}/shares",
+      "status": 201,
+      "durationMs": 9.85,
+      "cacheHit": false
+    },
+    {
+      "operation": "POST /shares/resolve",
+      "status": 200,
+      "durationMs": 4.57,
+      "cacheHit": false
+    },
+    {
+      "operation": "DELETE /shares/{id}",
+      "status": 204,
+      "durationMs": 8.29
+    },
+    {
+      "operation": "POST /shares/resolve",
+      "status": 404,
+      "durationMs": 2.2
+    },
+    {
+      "operation": "DELETE /scenarios/{id}",
+      "status": 204,
+      "durationMs": 7.6
+    },
+    {
+      "operation": "GET /scenarios/{id}",
+      "status": 404,
+      "durationMs": 2.33
+    }
+  ],
+  "execution": "Windows native handler rehearsal, local Python, no container"
+}

@@ -1,0 +1,14 @@
+{
+  "baselineC": 15,
+  "setpointC": 20,
+  "durationHours": 12,
+  "basePowerKw": 420,
+  "gridLimitKw": 900,
+  "heatLossKwPerK": 68,
+  "cop": 2.2,
+  "shelterCapacity": 180,
+  "initialOccupancy": 76,
+  "normalRequestsPerHour": 7,
+  "clearTripMinutes": 22,
+  "tripsPerHour": 600
+}

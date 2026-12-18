@@ -1,0 +1,17 @@
+{
+  "source": "local",
+  "checkedAt": "2026-12-18T06:02:33.251565+00:00",
+  "platform": "Windows",
+  "python": "3.12.10",
+  "model": "1.1.1",
+  "dataset": "cp-20261217-22da7a62cc",
+  "method": "Loopback POST to parsed JSON. Repeated matched workloads and 10 serial hits.",
+  "workers": 6,
+  "parallelRequests": 72,
+  "parallelCacheMisses": 39,
+  "parallelMaxMs": 4972.0,
+  "identicalPairs": 36,
+  "distinctTraceIds": 82,
+  "warmRouteMedianMs": 15.42,
+  "warmRouteMaxMs": 28.67
+}

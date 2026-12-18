@@ -1,0 +1,51 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Account-wide HELIOS demo spend alarm. Deploy in us-east-1 before creating regional resources.
+Parameters:
+  Email:
+    Type: String
+    NoEcho: true
+    AllowedPattern: '[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}'
+  LimitUSD:
+    Type: Number
+    MinValue: 1
+    MaxValue: 1000
+    Default: 10
+Resources:
+  Spending:
+    Type: AWS::Budgets::Budget
+    Properties:
+      Budget:
+        BudgetName: !Ref AWS::StackName
+        BudgetType: COST
+        BudgetLimit:
+          Amount: !Ref LimitUSD
+          Unit: USD
+        TimeUnit: MONTHLY
+        CostTypes:
+          IncludeCredit: false
+          IncludeRefund: false
+      NotificationsWithSubscribers:
+        - Notification:
+            NotificationType: ACTUAL
+            ComparisonOperator: GREATER_THAN
+            ThresholdType: PERCENTAGE
+            Threshold: 50
+          Subscribers:
+            - Address: !Ref Email
+              SubscriptionType: EMAIL
+        - Notification:
+            NotificationType: ACTUAL
+            ComparisonOperator: GREATER_THAN
+            ThresholdType: PERCENTAGE
+            Threshold: 80
+          Subscribers:
+            - Address: !Ref Email
+              SubscriptionType: EMAIL
+        - Notification:
+            NotificationType: ACTUAL
+            ComparisonOperator: GREATER_THAN
+            ThresholdType: PERCENTAGE
+            Threshold: 100
+          Subscribers:
+            - Address: !Ref Email
+              SubscriptionType: EMAIL

@@ -1,0 +1,178 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: HELIOS private data, Lambda image registry and manual Amplify Hosting.
+
+Parameters:
+  Environment:
+    Type: String
+    Default: demo
+    AllowedPattern: '[a-z][a-z0-9-]{1,13}'
+  ApiOrigin:
+    Description: Bound after API creation so the web CSP permits exactly one destination.
+    Type: String
+    Default: ''
+    AllowedPattern: '(^$|https://[a-z0-9]+\.execute-api\.[a-z0-9-]+\.amazonaws\.com)'
+
+Resources:
+  Assets:
+    Type: AWS::S3::Bucket
+    Properties:
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: BucketOwnerEnforced
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      VersioningConfiguration:
+        Status: Enabled
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      LifecycleConfiguration:
+        Rules:
+          - Id: ClearIncomplete
+            Status: Enabled
+            AbortIncompleteMultipartUpload:
+              DaysAfterInitiation: 1
+            NoncurrentVersionExpiration:
+              NoncurrentDays: 30
+          - Id: DeleteOldTemplates
+            Prefix: packaging/
+            Status: Enabled
+            ExpirationInDays: 30
+          - Id: RemoveExpiredMarkers
+            Status: Enabled
+            ExpiredObjectDeleteMarker: true
+
+  AssetsTls:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref Assets
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: RefusePlainHttp
+            Effect: Deny
+            Principal: '*'
+            Action: 's3:*'
+            Resource:
+              - !GetAtt Assets.Arn
+              - !Sub '${Assets.Arn}/*'
+            Condition:
+              Bool:
+                'aws:SecureTransport': 'false'
+
+  RuntimeImages:
+    Type: AWS::ECR::Repository
+    Properties:
+      EncryptionConfiguration:
+        EncryptionType: AES256
+      EmptyOnDelete: true
+      ImageScanningConfiguration:
+        ScanOnPush: true
+      ImageTagMutability: IMMUTABLE
+      LifecyclePolicy:
+        LifecyclePolicyText: |
+          {"rules":[{"rulePriority":1,"description":"Prune untagged layers after seven days","selection":{"tagStatus":"untagged","countType":"sinceImagePushed","countUnit":"days","countNumber":7},"action":{"type":"expire"}}]}
+      RepositoryPolicyText:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: PermitOnlyThisLambdaService
+            Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: [ecr:BatchGetImage, ecr:GetDownloadUrlForLayer]
+            Condition:
+              ArnEquals:
+                'aws:SourceArn': !Sub 'arn:${AWS::Partition}:lambda:${AWS::Region}:${AWS::AccountId}:function:helios-${Environment}-api'
+
+  Hosting:
+    Type: AWS::Amplify::App
+    Properties:
+      Name: !Sub 'helios-${Environment}'
+      Platform: WEB
+      # Only these are SPA routes. Missing assets and /.well-known must remain real 404s.
+      CustomRules:
+        - {Source: /explore, Target: /index.html, Status: '200'}
+        - {Source: /route, Target: /index.html, Status: '200'}
+        - {Source: /twin, Target: /index.html, Status: '200'}
+        - {Source: /lens, Target: /index.html, Status: '200'}
+        - {Source: /thermal, Target: /index.html, Status: '200'}
+        - {Source: /saved, Target: /index.html, Status: '200'}
+        - {Source: /share, Target: /index.html, Status: '200'}
+      CustomHeaders: !Sub |
+        customHeaders:
+          - pattern: '**/*'
+            headers:
+              - key: Content-Security-Policy
+                value: "default-src 'self'; connect-src 'self' ${ApiOrigin} blob:; img-src 'self' blob: data:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'"
+              - key: Referrer-Policy
+                value: 'no-referrer'
+              - key: X-Content-Type-Options
+                value: 'nosniff'
+              - key: Permissions-Policy
+                value: 'camera=(), microphone=(), geolocation=(self)'
+              - key: Strict-Transport-Security
+                value: 'max-age=31536000'
+          - pattern: '/.well-known/assetlinks.json'
+            headers:
+              - key: Content-Type
+                value: 'application/json'
+              - key: Cache-Control
+                value: 'public, max-age=300'
+          - pattern: '/assets/*.mjs'
+            headers:
+              - key: Content-Type
+                value: 'text/javascript'
+          - pattern: '/sw.js'
+            headers:
+              - key: Content-Type
+                value: 'application/javascript'
+              - key: Cache-Control
+                value: 'no-cache'
+          - pattern: '/manifest.webmanifest'
+            headers:
+              - key: Content-Type
+                value: 'application/manifest+json'
+      BuildSpec: |
+        version: 1
+        frontend:
+          phases:
+            preBuild:
+              commands:
+                - cd web
+                - npm ci
+            build:
+              commands:
+                - npm run build
+          artifacts:
+            baseDirectory: web/dist
+            files:
+              - '**/*'
+
+  MainBranch:
+    Type: AWS::Amplify::Branch
+    Properties:
+      AppId: !GetAtt Hosting.AppId
+      BranchName: main
+      EnableAutoBuild: false
+      Stage: PRODUCTION
+      EnvironmentVariables:
+        - Name: VITE_API_BASE_URL
+          Value: !Sub '${ApiOrigin}/api/v1'
+        - Name: VITE_WEB_URL
+          Value: !Sub 'https://main.${Hosting.DefaultDomain}'
+
+Outputs:
+  DatasetBucket:
+    Value: !Ref Assets
+  ImageRepository:
+    Value: !GetAtt RuntimeImages.RepositoryUri
+  WebOrigin:
+    Value: !Sub 'https://main.${Hosting.DefaultDomain}'
+  HostingAppId:
+    Value: !GetAtt Hosting.AppId
+  HostingBranch:
+    Value: main

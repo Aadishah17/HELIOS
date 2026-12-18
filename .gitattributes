@@ -1,0 +1,12 @@
+* text=auto eol=lf
+*.bat text eol=crlf
+*.jar binary
+*.png binary
+*.jpg binary
+*.webp binary
+*.woff2 binary
+*.gz binary
+*.zip binary
+*.apk binary
+# Preserve the exact wording and spaces in the upstream font notices.
+android/app/src/main/assets/licenses/*.txt whitespace=-blank-at-eol

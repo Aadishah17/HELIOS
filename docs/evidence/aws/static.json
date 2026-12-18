@@ -1,0 +1,118 @@
+{
+  "scope": "Local, offline policy checks on unresolved template ARNs. No live IAM or S3 verification.",
+  "templates": {
+    "template.yaml": "7375e4e011d3374bd3a7b596e33adefc9aba0eb135727ad5fd5d3fe44909358b",
+    "bootstrap.yaml": "044582089a782cccd5187f5eff31da1d619a554dbc60ff3a40b66a7cf97d6263",
+    "budget.yaml": "05bcdc287952b9946db205e01b32e3a2f689fbfa27b2d5a08073ef6896343e00",
+    "requirements.txt": "1219574e96d99be9126ab7800e9d78a25383e7a7926d7aa408ec3c02ff4d5b37"
+  },
+  "cloud_posture_check": [
+    {
+      "source": "lambda-iam.json",
+      "check_mode": "privilege-escalation",
+      "provider": "aws",
+      "severity_modifier": "internet-facing",
+      "timestamp_utc": "2026-12-17T18:11:07Z",
+      "summary": {
+        "total_statements": 3,
+        "total_findings": 0,
+        "critical": 0,
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "check_mode": "privilege-escalation",
+        "provider": "aws",
+        "severity_modifier": "internet-facing"
+      },
+      "findings": []
+    },
+    {
+      "source": "lambda-iam.json",
+      "check_mode": "data-exfil",
+      "provider": "aws",
+      "severity_modifier": "internet-facing",
+      "timestamp_utc": "2026-12-17T18:11:07Z",
+      "summary": {
+        "total_statements": 3,
+        "total_findings": 2,
+        "critical": 0,
+        "high": 2,
+        "medium": 0,
+        "low": 0,
+        "check_mode": "data-exfil",
+        "provider": "aws",
+        "severity_modifier": "internet-facing"
+      },
+      "findings": [
+        {
+          "finding_id": "LAMBDA-IAM.J-S01-EXFIL-001",
+          "category": "data-exfil",
+          "severity": "high",
+          "title": "Data Exfiltration Risk Actions",
+          "description": "Statement grants 1 potential exfiltration action(s) to principal 'N/A': s3:getobject.",
+          "affected_actions": [
+            "s3:getobject"
+          ],
+          "affected_resource": "arn:${AWS::Partition}:s3:::${DatasetBucket}/datasets/${DatasetVersion}/area.json.gz",
+          "recommendation": "Scope data-read actions to specific resource ARNs. Add VPC endpoint conditions and restrict cross-account access. Enable GuardDuty and CloudTrail for all regions.",
+          "mitre_technique": "T1530"
+        },
+        {
+          "finding_id": "LAMBDA-IAM.J-S02-EXFIL-001",
+          "category": "data-exfil",
+          "severity": "high",
+          "title": "Data Exfiltration Risk Actions",
+          "description": "Statement grants 1 potential exfiltration action(s) to principal 'N/A': dynamodb:getitem.",
+          "affected_actions": [
+            "dynamodb:getitem"
+          ],
+          "affected_resource": "Snapshots.Arn",
+          "recommendation": "Scope data-read actions to specific resource ARNs. Add VPC endpoint conditions and restrict cross-account access. Enable GuardDuty and CloudTrail for all regions.",
+          "mitre_technique": "T1530"
+        }
+      ]
+    },
+    {
+      "source": "lambda-iam.json",
+      "check_mode": "public-exposure",
+      "provider": "aws",
+      "severity_modifier": "internet-facing",
+      "timestamp_utc": "2026-12-17T18:11:07Z",
+      "summary": {
+        "total_statements": 3,
+        "total_findings": 0,
+        "critical": 0,
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "check_mode": "public-exposure",
+        "provider": "aws",
+        "severity_modifier": "internet-facing"
+      },
+      "findings": []
+    },
+    {
+      "source": "dataset-s3.json",
+      "check_mode": "s3",
+      "provider": "aws",
+      "severity_modifier": "internet-facing",
+      "timestamp_utc": "2026-12-17T18:11:07Z",
+      "summary": {
+        "total_findings": 0,
+        "critical": 0,
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "check_mode": "s3",
+        "provider": "aws",
+        "severity_modifier": "internet-facing"
+      },
+      "findings": []
+    }
+  ],
+  "pipAudit": {
+    "packages": 86,
+    "vulnerabilities": 0,
+    "skipped": 0
+  }
+}

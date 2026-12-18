@@ -1,0 +1,1913 @@
+{
+  "attribution": "© OpenStreetMap contributors, ODbL 1.0",
+  "modelVersion": "1.1.1",
+  "routeIdVersion": "1.0.0",
+  "dataAudit": {
+    "datasetVersion": "cp-20261217-22da7a62cc",
+    "osmTimestamp": "2026-12-17T10:24:21Z",
+    "rawSha256": "4bdc1da0925fb82d736a1e077b7632ce6b4d353136204c3bcbb0a203d5e5a0ac",
+    "processedSha256": "f994faedabdedaec6b44f57151310d3209944b2a6b55864cdd7d7a60438d1dc8",
+    "querySha256LF": {
+      "raw/connaught-place.overpassql": "3f7fd9f5efdee7b5e9b40f893233a7ae4dedcd6e22a4536f97eb591adb62e256",
+      "survey/bandra-kurla.overpassql": "1b0ba647f42f7b8af98ce5d4437704b4904a256f058ff6ca53c0b3561c6f08ed",
+      "survey/bengaluru-mg-road.overpassql": "26f2a2e169acbf5efabffd7393b654a1f1d827e646e00cbf6d9133c0b89ad831",
+      "survey/connaught-place.overpassql": "7b088842248017dcf2790550defce2692814d86c5a1620bf8aeea44f6649ef2a",
+      "survey/nariman-point.overpassql": "23bcae01a6c563fd5115fac785ed404257ca706d5426d0d1e7577030f6f371b1"
+    },
+    "coreBuildings": 440,
+    "heightSourcesCore": {
+      "levels": 109,
+      "fallback": 297,
+      "category": 33,
+      "recorded": 1
+    },
+    "estimatedPct": 99.77,
+    "pedestrianEdges": 3304,
+    "pedestrianNodes": 3269,
+    "components": 153,
+    "connectedNodes": 534,
+    "connectedNodesCore": 390,
+    "corePlaces": 97,
+    "publicSeatsOrParkPoints": 36,
+    "networkFeatures": 2657,
+    "allCoreNodes": 1731,
+    "selectedComponentEdges": 569,
+    "selectedComponentCycles": 36,
+    "largestBiconnectedInSelection": 159,
+    "edgeSurfaces": {
+      "asphalt": 281,
+      "concrete": 55,
+      "paved": 1,
+      "paving_stones": 285,
+      "sett": 12,
+      "unspecified": 2670
+    },
+    "possibleBuildingInteriorEdges": 82,
+    "selectedComponentInteriorEdges": 15,
+    "publicPointsByKind": {
+      "bench": 34,
+      "park": 2
+    },
+    "parkPolygons": 18,
+    "crossingPoints": 93,
+    "selectedComponentCrossings": 24
+  },
+  "demo": {
+    "areaId": "connaught-place",
+    "datasetVersion": "cp-20261217-22da7a62cc",
+    "departure": "2026-12-17T08:00:00+05:30",
+    "zone": "Asia/Kolkata",
+    "edits": [],
+    "weather": {
+      "cloudPct": 0.0,
+      "windMps": 1.0,
+      "humidityPct": 45.0,
+      "airC": 12.0,
+      "fogPct": 0.0
+    },
+    "origin": [
+      77.2207506,
+      28.6336414
+    ],
+    "destination": [
+      77.2189787,
+      28.6307185
+    ],
+    "speedMps": 1.35,
+    "preference": "sunniest",
+    "detour": {
+      "unit": "minutes",
+      "value": 3.0
+    },
+    "spacingM": 5.0
+  },
+  "selectedOrigin": "n928597607",
+  "selectedDestination": "w485053607",
+  "pairCount": 16,
+  "comparisonCount": 80,
+  "walks": [
+    {
+      "origin": "Rajiv Chowk",
+      "originPlace": "n5578451970",
+      "originNode": 13836659693,
+      "destination": "Palika Park",
+      "destinationPlace": "w485053607",
+      "destinationNode": 14262056675,
+      "candidateCount": 340,
+      "exhaustive": true,
+      "pathsEnteringBuildings": 0,
+      "shortestM": 290.967,
+      "fastestSeconds": 215.531,
+      "departures": [
+        {
+          "departure": "2026-12-17T08:00:00+05:30",
+          "fastestId": "walk-3f88a180d0afc557",
+          "sunniestId": "walk-6331e17266bf82da",
+          "fastestSunSeconds": 209.92,
+          "sunniestSunSeconds": 228.892,
+          "extraWalkSeconds": 15.587,
+          "extraSunSeconds": 18.972,
+          "sunPercentagePointGain": 1.64,
+          "fastestCrossesBuilding": false,
+          "sunniestCrossesBuilding": false,
+          "demoTowerFixedLossSeconds": 27.844
+        },
+        {
+          "departure": "2026-12-17T08:10:00+05:30",
+          "fastestId": "walk-3f88a180d0afc557",
+          "sunniestId": "walk-6331e17266bf82da",
+          "fastestSunSeconds": 213.306,
+          "sunniestSunSeconds": 228.892,
+          "extraWalkSeconds": 15.587,
+          "extraSunSeconds": 15.587,
+          "sunPercentagePointGain": 0.07,
+          "fastestCrossesBuilding": false,
+          "sunniestCrossesBuilding": false,
+          "demoTowerFixedLossSeconds": 25.952
+        },
+        {
+          "departure": "2026-12-17T08:20:00+05:30",
+          "fastestId": "walk-3f88a180d0afc557",
+          "sunniestId": "walk-6331e17266bf82da",
+          "fastestSunSeconds": 213.306,
+          "sunniestSunSeconds": 228.892,
+          "extraWalkSeconds": 15.587,
+          "extraSunSeconds": 15.587,
+          "sunPercentagePointGain": 0.07,
+          "fastestCrossesBuilding": false,
+          "sunniestCrossesBuilding": false,
+          "demoTowerFixedLossSeconds": 10.428
+        },
+        {
+          "departure": "2026-12-17T08:30:00+05:30",
+          "fastestId": "walk-3f88a180d0afc557",
+          "sunniestId": "walk-6331e17266bf82da",
+          "fastestSunSeconds": 213.306,
+          "sunniestSunSeconds": 228.892,
+          "extraWalkSeconds": 15.587,
+          "extraSunSeconds": 15.587,
+          "sunPercentagePointGain": 0.07,
+          "fastestCrossesBuilding": false,
+          "sunniestCrossesBuilding": false,
+          "demoTowerFixedLossSeconds": 10.428
+        },
+        {
+          "departure": "2026-12-17T08:40:00+05:30",
+          "fastestId": "walk-3f88a180d0afc557",
+          "sunniestId": "walk-6331e17266bf82da",
+          "fastestSunSeconds": 213.306,
+          "sunniestSunSeconds": 228.892,
+          "extraWalkSeconds": 15.587,
+          "extraSunSeconds": 15.587,
+          "sunPercentagePointGain": 0.07,
+          "fastestCrossesBuilding": false,
+          "sunniestCrossesBuilding": false,
+          "demoTowerFixedLossSeconds": 0.0
+        }
+      ]
+    },
+    {
+      "origin": "Rajiv Chowk",
+      "originPlace": "n5578451970",
+      "originNode": 13836659693,
+      "destination": "Rajiv Chowk Central Park",
+      "destinationPlace": "w164675825",
+      "destinationNode": 2327524069,
+      "candidateCount": 6,
+      "exhaustive": true,
+      "pathsEnteringBuildings": 0,
+      "shortestM": 473.336,
+      "fastestSeconds": 350.619,
+      "departures": [
+        {
+          "departure": "2026-12-17T08:00:00+05:30",
+          "fastestId": "walk-38ad0dc920a404aa",
+          "sunniestId": "walk-7017df375d897733",
+          "fastestSunSeconds": 182.486,
+          "sunniestSunSeconds": 352.52,
+          "extraWalkSeconds": 12.143,
+          "extraSunSeconds": 170.034,
+          "sunPercentagePointGain": 45.13,
+          "fastestCrossesBuilding": false,
+          "sunniestCrossesBuilding": false,
+          "demoTowerFixedLossSeconds": 0.0
+        },
+        {
+          "departure": "2026-12-17T08:10:00+05:30",
+          "fastestId": "walk-38ad0dc920a404aa",
+          "sunniestId": "walk-7017df375d897733",
+          "fastestSunSeconds": 258.997,
+          "sunniestSunSeconds": 352.52,
+          "extraWalkSeconds": 12.143,
+          "extraSunSeconds": 93.523,
+          "sunPercentagePointGain": 23.308,
+          "fastestCrossesBuilding": false,
+          "sunniestCrossesBuilding": false,
+          "demoTowerFixedLossSeconds": 0.0
+        },
+        {
+          "departure": "2026-12-17T08:20:00+05:30",
+          "fastestId": "walk-38ad0dc920a404aa",
+          "sunniestId": "walk-7017df375d897733",
+          "fastestSunSeconds": 289.027,
+          "sunniestSunSeconds": 352.52,
+          "extraWalkSeconds": 12.143,
+          "extraSunSeconds": 63.492,
+          "sunPercentagePointGain": 14.743,
+          "fastestCrossesBuilding": false,
+          "sunniestCrossesBuilding": false,
+          "demoTowerFixedLossSeconds": 0.0
+        },
+        {
+          "departure": "2026-12-17T08:30:00+05:30",
+          "fastestId": "walk-38ad0dc920a404aa",
+          "sunniestId": "walk-7017df375d897733",
+          "fastestSunSeconds": 308.002,
+          "sunniestSunSeconds": 355.934,
+          "extraWalkSeconds": 12.143,
+          "extraSunSeconds": 47.932,
+          "sunPercentagePointGain": 10.272,
+          "fastestCrossesBuilding": false,
+          "sunniestCrossesBuilding": false,
+          "demoTowerFixedLossSeconds": 0.0
+        },
+        {
+          "departure": "2026-12-17T08:40:00+05:30",
+          "fastestId": "walk-38ad0dc920a404aa",
+          "sunniestId": "walk-7017df375d897733",
+          "fastestSunSeconds": 324.108,
+          "sunniestSunSeconds": 355.934,
+          "extraWalkSeconds": 12.143,
+          "extraSunSeconds": 31.826,
+          "sunPercentagePointGain": 5.679,
+          "fastestCrossesBuilding": false,
+          "sunniestCrossesBuilding": false,
+          "demoTowerFixedLossSeconds": 0.0
+        }
+      ]
+    },
+    {
+      "origin": "Rajiv Chowk Metro Gate No 1",
+      "originPlace": "n928610585",
+      "originNode": 11462925630,
+      "destination": "Palika Park",
+      "destinationPlace": "w485053607",
+      "destinationNode": 14262056675,
+      "candidateCount": 340,
+      "exhaustive": true,
+      "pathsEnteringBuildings": 0,
+      "shortestM": 392.327,
+      "fastestSeconds": 290.613,
+      "departures": [
+        {
+          "departure": "2026-12-17T08:00:00+05:30",
+          "fastestId": "walk-cc77980f880b66a9",
+          "sunniestId": "walk-5e8f99c08a207c0b",
+          "fastestSunSeconds": 285.002,
+          "sunniestSunSeconds": 303.974,
+          "extraWalkSeconds": 15.587,
+          "extraSunSeconds": 18.972,
+          "sunPercentagePointGain": 1.204,
+          "fastestCrossesBuilding": false,
+          "sunniestCrossesBuilding": false,
+          "demoTowerFixedLossSeconds": 25.16
+        },
+        {
+          "departure": "2026-12-17T08:10:00+05:30",
+          "fastestId": "walk-cc77980f880b66a9",
+          "sunniestId": "walk-5e8f99c08a207c0b",
+          "fastestSunSeconds": 288.387,
+          "sunniestSunSeconds": 303.974,
+          "extraWalkSeconds": 15.587,
+          "extraSunSeconds": 15.587,
+          "sunPercentagePointGain": 0.039,
+          "fastestCrossesBuilding": false,
+          "sunniestCrossesBuilding": false,
+          "demoTowerFixedLossSeconds": 20.24
+        },
+        {
+          "departure": "2026-12-17T08:20:00+05:30",
+          "fastestId": "walk-cc77980f880b66a9",
+          "sunniestId": "walk-5e8f99c08a207c0b",
+          "fastestSunSeconds": 288.387,
+          "sunniestSunSeconds": 303.974,
+          "extraWalkSeconds": 15.587,
+          "extraSunSeconds": 15.587,
+          "sunPercentagePointGain": 0.039,
+          "fastestCrossesBuilding": false,
+          "sunniestCrossesBuilding": false,
+          "demoTowerFixedLossSeconds": 10.428
+        },
+        {
+          "departure": "2026-12-17T08:30:00+05:30",
+          "fastestId": "walk-cc77980f880b66a9",
+          "sunniestId": "walk-5e8f99c08a207c0b",
+          "fastestSunSeconds": 288.387,
+          "sunniestSunSeconds": 303.974,
+          "extraWalkSeconds": 15.587,
+          "extraSunSeconds": 15.587,
+          "sunPercentagePointGain": 0.039,
+          "fastestCrossesBuilding": false,
+          "sunniestCrossesBuilding": false,
+          "demoTowerFixedLossSeconds": 10.428
+        },
+        {
+          "departure": "2026-12-17T08:40:00+05:30",
+          "fastestId": "walk-cc77980f880b66a9",
+          "sunniestId": "walk-5e8f99c08a207c0b",
+          "fastestSunSeconds": 288.387,
+          "sunniestSunSeconds": 303.974,
+          "extraWalkSeconds": 15.587,
+          "extraSunSeconds": 15.587,
+          "sunPercentagePointGain": 0.039,
+          "fastestCrossesBuilding": false,
+          "sunniestCrossesBuilding": false,
+          "demoTowerFixedLossSeconds": 0.0
+        }
+      ]
+    },
+    {
+      "origin": "Rajiv Chowk Metro Gate No 1",
+      "originPlace": "n928610585",
+      "originNode": 11462925630,
+      "destination": "Rajiv Chowk Central Park",
+      "destinationPlace": "w164675825",
+      "destinationNode": 2327524069,
+      "candidateCount": 1,
+      "exhaustive": true,
+      "pathsEnteringBuildings": 0,
+      "shortestM": 206.393,
+      "fastestSeconds": 152.884,
+      "departures": [
+        {
+          "departure": "2026-12-17T08:00:00+05:30",
+          "fastestId": "walk-d02171012c3808f0",
+          "sunniestId": "walk-d02171012c3808f0",
+          "fastestSunSeconds": 134.491,
+          "sunniestSunSeconds": 134.491,
+          "extraWalkSeconds": 0.0,
+          "extraSunSeconds": 0.0,
+          "sunPercentagePointGain": 0.0,
+          "fastestCrossesBuilding": false,
+          "sunniestCrossesBuilding": false,
+          "demoTowerFixedLossSeconds": 0.0
+        },
+        {
+          "departure": "2026-12-17T08:10:00+05:30",
+          "fastestId": "walk-d02171012c3808f0",
+          "sunniestId": "walk-d02171012c3808f0",
+          "fastestSunSeconds": 142.641,
+          "sunniestSunSeconds": 142.641,
+          "extraWalkSeconds": 0.0,
+          "extraSunSeconds": 0.0,
+          "sunPercentagePointGain": 0.0,
+          "fastestCrossesBuilding": false,
+          "sunniestCrossesBuilding": false,
+          "demoTowerFixedLossSeconds": 0.0
+        },
+        {
+          "departure": "2026-12-17T08:20:00+05:30",
+          "fastestId": "walk-d02171012c3808f0",
+          "sunniestId": "walk-d02171012c3808f0",
+          "fastestSunSeconds": 142.641,
+          "sunniestSunSeconds": 142.641,
+          "extraWalkSeconds": 0.0,
+          "extraSunSeconds": 0.0,
+          "sunPercentagePointGain": 0.0,
+          "fastestCrossesBuilding": false,
+          "sunniestCrossesBuilding": false,
+          "demoTowerFixedLossSeconds": 0.0
+        },
+        {
+          "departure": "2026-12-17T08:30:00+05:30",
+          "fastestId": "walk-d02171012c3808f0",
+          "sunniestId": "walk-d02171012c3808f0",
+          "fastestSunSeconds": 146.055,
+          "sunniestSunSeconds": 146.055,
+          "extraWalkSeconds": 0.0,
+          "extraSunSeconds": 0.0,
+          "sunPercentagePointGain": 0.0,
+          "fastestCrossesBuilding": false,
+          "sunniestCrossesBuilding": false,
+          "demoTowerFixedLossSeconds": 0.0
+        },
+        {
+          "departure": "2026-12-17T08:40:00+05:30",
+          "fastestId": "walk-d02171012c3808f0",
+          "sunniestId": "walk-d02171012c3808f0",
+          "fastestSunSeconds": 146.055,
+          "sunniestSunSeconds": 146.055,
+          "extraWalkSeconds": 0.0,
+          "extraSunSeconds": 0.0,
+          "sunPercentagePointGain": 0.0,
+          "fastestCrossesBuilding": false,
+          "sunniestCrossesBuilding": false,
+          "demoTowerFixedLossSeconds": 0.0
+        }
+      ]
+    },
+    {
+      "origin": "Rajiv Chowk Metro Gate No 2",
+      "originPlace": "n928592947",
+      "originNode": 11462925632,
+      "destination": "Palika Park",
+      "destinationPlace": "w485053607",
+      "destinationNode": 14262056675,
+      "candidateCount": 376,
+      "exhaustive": true,
+      "pathsEnteringBuildings": 0,
+      "shortestM": 456.755,
+      "fastestSeconds": 338.337,
+      "departures": [
+        {
+          "departure": "2026-12-17T08:00:00+05:30",
+          "fastestId": "walk-617564f5a655b112",
+          "sunniestId": "walk-3f345fb764a8d9f4",
+          "fastestSunSeconds": 325.868,
+          "sunniestSunSeconds": 341.455,
+          "extraWalkSeconds": 15.587,
+          "extraSunSeconds": 15.587,
+          "sunPercentagePointGain": 0.162,
+          "fastestCrossesBuilding": false,
+          "sunniestCrossesBuilding": false,
+          "demoTowerFixedLossSeconds": 25.16
+        },
+        {
+          "departure": "2026-12-17T08:10:00+05:30",
+          "fastestId": "walk-617564f5a655b112",
+          "sunniestId": "walk-3f345fb764a8d9f4",
+          "fastestSunSeconds": 325.868,
+          "sunniestSunSeconds": 341.455,
+          "extraWalkSeconds": 15.587,
+          "extraSunSeconds": 15.587,
+          "sunPercentagePointGain": 0.162,
+          "fastestCrossesBuilding": false,
+          "sunniestCrossesBuilding": false,
+          "demoTowerFixedLossSeconds": 13.228
+        },
+        {
+          "departure": "2026-12-17T08:20:00+05:30",
+          "fastestId": "walk-617564f5a655b112",
+          "sunniestId": "walk-3f345fb764a8d9f4",
+          "fastestSunSeconds": 325.868,
+          "sunniestSunSeconds": 341.455,
+          "extraWalkSeconds": 15.587,
+          "extraSunSeconds": 15.587,
+          "sunPercentagePointGain": 0.162,
+          "fastestCrossesBuilding": false,
+          "sunniestCrossesBuilding": false,
+          "demoTowerFixedLossSeconds": 10.428
+        },
+        {
+          "departure": "2026-12-17T08:30:00+05:30",
+          "fastestId": "walk-617564f5a655b112",
+          "sunniestId": "walk-3f345fb764a8d9f4",
+          "fastestSunSeconds": 329.283,
+          "sunniestSunSeconds": 344.869,
+          "extraWalkSeconds": 15.587,
+          "extraSunSeconds": 15.587,
+          "sunPercentagePointGain": 0.118,
+          "fastestCrossesBuilding": false,
+          "sunniestCrossesBuilding": false,
+          "demoTowerFixedLossSeconds": 10.428
+        },
+        {
+          "departure": "2026-12-17T08:40:00+05:30",
+          "fastestId": "walk-617564f5a655b112",
+          "sunniestId": "walk-3f345fb764a8d9f4",
+          "fastestSunSeconds": 329.283,
+          "sunniestSunSeconds": 344.869,
+          "extraWalkSeconds": 15.587,
+          "extraSunSeconds": 15.587,
+          "sunPercentagePointGain": 0.118,
+          "fastestCrossesBuilding": false,
+          "sunniestCrossesBuilding": false,
+          "demoTowerFixedLossSeconds": 0.0
+        }
+      ]
+    },
+    {
+      "origin": "Rajiv Chowk Metro Gate No 2",
+      "originPlace": "n928592947",
+      "originNode": 11462925632,
+      "destination": "Rajiv Chowk Central Park",
+      "destinationPlace": "w164675825",
+      "destinationNode": 2327524069,
+      "candidateCount": 1,
+      "exhaustive": true,
+      "pathsEnteringBuildings": 0,
+      "shortestM": 136.401,
+      "fastestSeconds": 101.038,
+      "departures": [
+        {
+          "departure": "2026-12-17T08:00:00+05:30",
+          "fastestId": "walk-4ed01199044173c5",
+          "sunniestId": "walk-4ed01199044173c5",
+          "fastestSunSeconds": 90.932,
+          "sunniestSunSeconds": 90.932,
+          "extraWalkSeconds": 0.0,
+          "extraSunSeconds": 0.0,
+          "sunPercentagePointGain": 0.0,
+          "fastestCrossesBuilding": false,
+          "sunniestCrossesBuilding": false,
+          "demoTowerFixedLossSeconds": 0.0
+        },
+        {
+          "departure": "2026-12-17T08:10:00+05:30",
+          "fastestId": "walk-4ed01199044173c5",
+          "sunniestId": "walk-4ed01199044173c5",
+          "fastestSunSeconds": 101.038,
+          "sunniestSunSeconds": 101.038,
+          "extraWalkSeconds": 0.0,
+          "extraSunSeconds": 0.0,
+          "sunPercentagePointGain": 0.0,
+          "fastestCrossesBuilding": false,
+          "sunniestCrossesBuilding": false,
+          "demoTowerFixedLossSeconds": 0.0
+        },
+        {
+          "departure": "2026-12-17T08:20:00+05:30",
+          "fastestId": "walk-4ed01199044173c5",
+          "sunniestId": "walk-4ed01199044173c5",
+          "fastestSunSeconds": 101.038,
+          "sunniestSunSeconds": 101.038,
+          "extraWalkSeconds": 0.0,
+          "extraSunSeconds": 0.0,
+          "sunPercentagePointGain": 0.0,
+          "fastestCrossesBuilding": false,
+          "sunniestCrossesBuilding": false,
+          "demoTowerFixedLossSeconds": 0.0
+        },
+        {
+          "departure": "2026-12-17T08:30:00+05:30",
+          "fastestId": "walk-4ed01199044173c5",
+          "sunniestId": "walk-4ed01199044173c5",
+          "fastestSunSeconds": 101.038,
+          "sunniestSunSeconds": 101.038,
+          "extraWalkSeconds": 0.0,
+          "extraSunSeconds": 0.0,
+          "sunPercentagePointGain": 0.0,
+          "fastestCrossesBuilding": false,
+          "sunniestCrossesBuilding": false,
+          "demoTowerFixedLossSeconds": 0.0
+        },
+        {
+          "departure": "2026-12-17T08:40:00+05:30",
+          "fastestId": "walk-4ed01199044173c5",
+          "sunniestId": "walk-4ed01199044173c5",
+          "fastestSunSeconds": 101.038,
+          "sunniestSunSeconds": 101.038,
+          "extraWalkSeconds": 0.0,
+          "extraSunSeconds": 0.0,
+          "sunPercentagePointGain": 0.0,
+          "fastestCrossesBuilding": false,
+          "sunniestCrossesBuilding": false,
+          "demoTowerFixedLossSeconds": 0.0
+        }
+      ]
+    },
+    {
+      "origin": "Rajiv Chowk Metro Gate No 3",
+      "originPlace": "n928597607",
+      "originNode": 928597607,
+      "destination": "Palika Park",
+      "destinationPlace": "w485053607",
+      "destinationNode": 14262056675,
+      "candidateCount": 598,
+      "exhaustive": true,
+      "pathsEnteringBuildings": 0,
+      "shortestM": 492.273,
+      "fastestSeconds": 364.647,
+      "departures": [
+        {
+          "departure": "2026-12-17T08:00:00+05:30",
+          "fastestId": "walk-705b7200d857e6fe",
+          "sunniestId": "walk-4204a85daea0de61",
+          "fastestSunSeconds": 178.635,
+          "sunniestSunSeconds": 413.371,
+          "extraWalkSeconds": 86.83,
+          "extraSunSeconds": 234.737,
+          "sunPercentagePointGain": 42.571,
+          "fastestCrossesBuilding": false,
+          "sunniestCrossesBuilding": false,
+          "demoTowerFixedLossSeconds": 25.16
+        },
+        {
+          "departure": "2026-12-17T08:10:00+05:30",
+          "fastestId": "walk-705b7200d857e6fe",
+          "sunniestId": "walk-4204a85daea0de61",
+          "fastestSunSeconds": 253.641,
+          "sunniestSunSeconds": 428.4,
+          "extraWalkSeconds": 86.83,
+          "extraSunSeconds": 174.759,
+          "sunPercentagePointGain": 25.331,
+          "fastestCrossesBuilding": false,
+          "sunniestCrossesBuilding": false,
+          "demoTowerFixedLossSeconds": 10.428
+        },
+        {
+          "departure": "2026-12-17T08:20:00+05:30",
+          "fastestId": "walk-705b7200d857e6fe",
+          "sunniestId": "walk-4204a85daea0de61",
+          "fastestSunSeconds": 287.537,
+          "sunniestSunSeconds": 435.472,
+          "extraWalkSeconds": 86.83,
+          "extraSunSeconds": 147.935,
+          "sunPercentagePointGain": 17.601,
+          "fastestCrossesBuilding": false,
+          "sunniestCrossesBuilding": false,
+          "demoTowerFixedLossSeconds": 13.904
+        },
+        {
+          "departure": "2026-12-17T08:30:00+05:30",
+          "fastestId": "walk-705b7200d857e6fe",
+          "sunniestId": "walk-4204a85daea0de61",
+          "fastestSunSeconds": 319.804,
+          "sunniestSunSeconds": 442.423,
+          "extraWalkSeconds": 86.83,
+          "extraSunSeconds": 122.619,
+          "sunPercentagePointGain": 10.292,
+          "fastestCrossesBuilding": false,
+          "sunniestCrossesBuilding": false,
+          "demoTowerFixedLossSeconds": 10.428
+        },
+        {
+          "departure": "2026-12-17T08:40:00+05:30",
+          "fastestId": "walk-705b7200d857e6fe",
+          "sunniestId": "walk-4204a85daea0de61",
+          "fastestSunSeconds": 326.249,
+          "sunniestSunSeconds": 442.423,
+          "extraWalkSeconds": 86.83,
+          "extraSunSeconds": 116.173,
+          "sunPercentagePointGain": 8.525,
+          "fastestCrossesBuilding": false,
+          "sunniestCrossesBuilding": false,
+          "demoTowerFixedLossSeconds": 0.0
+        }
+      ]
+    },
+    {
+      "origin": "Rajiv Chowk Metro Gate No 3",
+      "originPlace": "n928597607",
+      "originNode": 928597607,
+      "destination": "Rajiv Chowk Central Park",
+      "destinationPlace": "w164675825",
+      "destinationNode": 2327524069,
+      "candidateCount": 1,
+      "exhaustive": true,
+      "pathsEnteringBuildings": 0,
+      "shortestM": 23.965,
+      "fastestSeconds": 17.752,
+      "departures": [
+        {
+          "departure": "2026-12-17T08:00:00+05:30",
+          "fastestId": "walk-00f9099910651638",
+          "sunniestId": "walk-00f9099910651638",
+          "fastestSunSeconds": 0.0,
+          "sunniestSunSeconds": 0.0,
+          "extraWalkSeconds": 0.0,
+          "extraSunSeconds": 0.0,
+          "sunPercentagePointGain": 0.0,
+          "fastestCrossesBuilding": false,
+          "sunniestCrossesBuilding": false,
+          "demoTowerFixedLossSeconds": 0.0
+        },
+        {
+          "departure": "2026-12-17T08:10:00+05:30",
+          "fastestId": "walk-00f9099910651638",
+          "sunniestId": "walk-00f9099910651638",
+          "fastestSunSeconds": 7.143,
+          "sunniestSunSeconds": 7.143,
+          "extraWalkSeconds": 0.0,
+          "extraSunSeconds": 0.0,
+          "sunPercentagePointGain": 0.0,
+          "fastestCrossesBuilding": false,
+          "sunniestCrossesBuilding": false,
+          "demoTowerFixedLossSeconds": 0.0
+        },
+        {
+          "departure": "2026-12-17T08:20:00+05:30",
+          "fastestId": "walk-00f9099910651638",
+          "sunniestId": "walk-00f9099910651638",
+          "fastestSunSeconds": 14.215,
+          "sunniestSunSeconds": 14.215,
+          "extraWalkSeconds": 0.0,
+          "extraSunSeconds": 0.0,
+          "sunPercentagePointGain": 0.0,
+          "fastestCrossesBuilding": false,
+          "sunniestCrossesBuilding": false,
+          "demoTowerFixedLossSeconds": 0.0
+        },
+        {
+          "departure": "2026-12-17T08:30:00+05:30",
+          "fastestId": "walk-00f9099910651638",
+          "sunniestId": "walk-00f9099910651638",
+          "fastestSunSeconds": 17.752,
+          "sunniestSunSeconds": 17.752,
+          "extraWalkSeconds": 0.0,
+          "extraSunSeconds": 0.0,
+          "sunPercentagePointGain": 0.0,
+          "fastestCrossesBuilding": false,
+          "sunniestCrossesBuilding": false,
+          "demoTowerFixedLossSeconds": 0.0
+        },
+        {
+          "departure": "2026-12-17T08:40:00+05:30",
+          "fastestId": "walk-00f9099910651638",
+          "sunniestId": "walk-00f9099910651638",
+          "fastestSunSeconds": 17.752,
+          "sunniestSunSeconds": 17.752,
+          "extraWalkSeconds": 0.0,
+          "extraSunSeconds": 0.0,
+          "sunPercentagePointGain": 0.0,
+          "fastestCrossesBuilding": false,
+          "sunniestCrossesBuilding": false,
+          "demoTowerFixedLossSeconds": 0.0
+        }
+      ]
+    },
+    {
+      "origin": "Rajiv Chowk Metro Gate No 5",
+      "originPlace": "n928597613",
+      "originNode": 12977871235,
+      "destination": "Palika Park",
+      "destinationPlace": "w485053607",
+      "destinationNode": 14262056675,
+      "candidateCount": 459,
+      "exhaustive": true,
+      "pathsEnteringBuildings": 0,
+      "shortestM": 243.154,
+      "fastestSeconds": 180.114,
+      "departures": [
+        {
+          "departure": "2026-12-17T08:00:00+05:30",
+          "fastestId": "walk-06206931c80b81f4",
+          "sunniestId": "walk-9c19daebec7bc4e6",
+          "fastestSunSeconds": 70.981,
+          "sunniestSunSeconds": 246.376,
+          "extraWalkSeconds": 134.628,
+          "extraSunSeconds": 175.394,
+          "sunPercentagePointGain": 38.87,
+          "fastestCrossesBuilding": false,
+          "sunniestCrossesBuilding": false,
+          "demoTowerFixedLossSeconds": 18.874
+        },
+        {
+          "departure": "2026-12-17T08:10:00+05:30",
+          "fastestId": "walk-06206931c80b81f4",
+          "sunniestId": "walk-e0e0fe3069c631d2",
+          "fastestSunSeconds": 80.887,
+          "sunniestSunSeconds": 307.401,
+          "extraWalkSeconds": 179.983,
+          "extraSunSeconds": 226.514,
+          "sunPercentagePointGain": 40.457,
+          "fastestCrossesBuilding": false,
+          "sunniestCrossesBuilding": false,
+          "demoTowerFixedLossSeconds": 46.126
+        },
+        {
+          "departure": "2026-12-17T08:20:00+05:30",
+          "fastestId": "walk-06206931c80b81f4",
+          "sunniestId": "walk-48b5417eb56115c1",
+          "fastestSunSeconds": 84.148,
+          "sunniestSunSeconds": 202.777,
+          "extraWalkSeconds": 39.3,
+          "extraSunSeconds": 118.63,
+          "sunPercentagePointGain": 45.699,
+          "fastestCrossesBuilding": false,
+          "sunniestCrossesBuilding": false,
+          "demoTowerFixedLossSeconds": 10.428
+        },
+        {
+          "departure": "2026-12-17T08:30:00+05:30",
+          "fastestId": "walk-06206931c80b81f4",
+          "sunniestId": "walk-48b5417eb56115c1",
+          "fastestSunSeconds": 88.22,
+          "sunniestSunSeconds": 209.983,
+          "extraWalkSeconds": 39.3,
+          "extraSunSeconds": 121.763,
+          "sunPercentagePointGain": 46.722,
+          "fastestCrossesBuilding": false,
+          "sunniestCrossesBuilding": false,
+          "demoTowerFixedLossSeconds": 10.428
+        },
+        {
+          "departure": "2026-12-17T08:40:00+05:30",
+          "fastestId": "walk-06206931c80b81f4",
+          "sunniestId": "walk-48b5417eb56115c1",
+          "fastestSunSeconds": 90.319,
+          "sunniestSunSeconds": 213.585,
+          "extraWalkSeconds": 39.3,
+          "extraSunSeconds": 123.266,
+          "sunPercentagePointGain": 47.198,
+          "fastestCrossesBuilding": false,
+          "sunniestCrossesBuilding": false,
+          "demoTowerFixedLossSeconds": 0.0
+        }
+      ]
+    },
+    {
+      "origin": "Rajiv Chowk Metro Gate No 5",
+      "originPlace": "n928597613",
+      "originNode": 12977871235,
+      "destination": "Rajiv Chowk Central Park",
+      "destinationPlace": "w164675825",
+      "destinationNode": 2327524069,
+      "candidateCount": 1,
+      "exhaustive": true,
+      "pathsEnteringBuildings": 0,
+      "shortestM": 250.789,
+      "fastestSeconds": 185.77,
+      "departures": [
+        {
+          "departure": "2026-12-17T08:00:00+05:30",
+          "fastestId": "walk-5e982ff1ed85b4d5",
+          "sunniestId": "walk-5e982ff1ed85b4d5",
+          "fastestSunSeconds": 22.486,
+          "sunniestSunSeconds": 22.486,
+          "extraWalkSeconds": 0.0,
+          "extraSunSeconds": 0.0,
+          "sunPercentagePointGain": 0.0,
+          "fastestCrossesBuilding": false,
+          "sunniestCrossesBuilding": false,
+          "demoTowerFixedLossSeconds": 0.0
+        },
+        {
+          "departure": "2026-12-17T08:10:00+05:30",
+          "fastestId": "walk-5e982ff1ed85b4d5",
+          "sunniestId": "walk-5e982ff1ed85b4d5",
+          "fastestSunSeconds": 61.479,
+          "sunniestSunSeconds": 61.479,
+          "extraWalkSeconds": 0.0,
+          "extraSunSeconds": 0.0,
+          "sunPercentagePointGain": 0.0,
+          "fastestCrossesBuilding": false,
+          "sunniestCrossesBuilding": false,
+          "demoTowerFixedLossSeconds": 0.0
+        },
+        {
+          "departure": "2026-12-17T08:20:00+05:30",
+          "fastestId": "walk-5e982ff1ed85b4d5",
+          "sunniestId": "walk-5e982ff1ed85b4d5",
+          "fastestSunSeconds": 106.642,
+          "sunniestSunSeconds": 106.642,
+          "extraWalkSeconds": 0.0,
+          "extraSunSeconds": 0.0,
+          "sunPercentagePointGain": 0.0,
+          "fastestCrossesBuilding": false,
+          "sunniestCrossesBuilding": false,
+          "demoTowerFixedLossSeconds": 0.0
+        },
+        {
+          "departure": "2026-12-17T08:30:00+05:30",
+          "fastestId": "walk-5e982ff1ed85b4d5",
+          "sunniestId": "walk-5e982ff1ed85b4d5",
+          "fastestSunSeconds": 135.947,
+          "sunniestSunSeconds": 135.947,
+          "extraWalkSeconds": 0.0,
+          "extraSunSeconds": 0.0,
+          "sunPercentagePointGain": 0.0,
+          "fastestCrossesBuilding": false,
+          "sunniestCrossesBuilding": false,
+          "demoTowerFixedLossSeconds": 0.0
+        },
+        {
+          "departure": "2026-12-17T08:40:00+05:30",
+          "fastestId": "walk-5e982ff1ed85b4d5",
+          "sunniestId": "walk-5e982ff1ed85b4d5",
+          "fastestSunSeconds": 145.995,
+          "sunniestSunSeconds": 145.995,
+          "extraWalkSeconds": 0.0,
+          "extraSunSeconds": 0.0,
+          "sunPercentagePointGain": 0.0,
+          "fastestCrossesBuilding": false,
+          "sunniestCrossesBuilding": false,
+          "demoTowerFixedLossSeconds": 0.0
+        }
+      ]
+    },
+    {
+      "origin": "Rajiv Chowk Metro Gate No 6",
+      "originPlace": "n928597615",
+      "originNode": 928597615,
+      "destination": "Palika Park",
+      "destinationPlace": "w485053607",
+      "destinationNode": 14262056675,
+      "candidateCount": 336,
+      "exhaustive": true,
+      "pathsEnteringBuildings": 0,
+      "shortestM": 130.915,
+      "fastestSeconds": 96.974,
+      "departures": [
+        {
+          "departure": "2026-12-17T08:00:00+05:30",
+          "fastestId": "walk-ae540ea117bbc206",
+          "sunniestId": "walk-6f7e7fd5d5ac181b",
+          "fastestSunSeconds": 91.363,
+          "sunniestSunSeconds": 110.335,
+          "extraWalkSeconds": 15.587,
+          "extraSunSeconds": 18.972,
+          "sunPercentagePointGain": 3.809,
+          "fastestCrossesBuilding": false,
+          "sunniestCrossesBuilding": false,
+          "demoTowerFixedLossSeconds": 27.844
+        },
+        {
+          "departure": "2026-12-17T08:10:00+05:30",
+          "fastestId": "walk-ae540ea117bbc206",
+          "sunniestId": "walk-6f7e7fd5d5ac181b",
+          "fastestSunSeconds": 94.748,
+          "sunniestSunSeconds": 110.335,
+          "extraWalkSeconds": 15.587,
+          "extraSunSeconds": 15.587,
+          "sunPercentagePointGain": 0.318,
+          "fastestCrossesBuilding": false,
+          "sunniestCrossesBuilding": false,
+          "demoTowerFixedLossSeconds": 28.636
+        },
+        {
+          "departure": "2026-12-17T08:20:00+05:30",
+          "fastestId": "walk-ae540ea117bbc206",
+          "sunniestId": "walk-6f7e7fd5d5ac181b",
+          "fastestSunSeconds": 94.748,
+          "sunniestSunSeconds": 110.335,
+          "extraWalkSeconds": 15.587,
+          "extraSunSeconds": 15.587,
+          "sunPercentagePointGain": 0.318,
+          "fastestCrossesBuilding": false,
+          "sunniestCrossesBuilding": false,
+          "demoTowerFixedLossSeconds": 10.428
+        },
+        {
+          "departure": "2026-12-17T08:30:00+05:30",
+          "fastestId": "walk-ae540ea117bbc206",
+          "sunniestId": "walk-6f7e7fd5d5ac181b",
+          "fastestSunSeconds": 94.748,
+          "sunniestSunSeconds": 110.335,
+          "extraWalkSeconds": 15.587,
+          "extraSunSeconds": 15.587,
+          "sunPercentagePointGain": 0.318,
+          "fastestCrossesBuilding": false,
+          "sunniestCrossesBuilding": false,
+          "demoTowerFixedLossSeconds": 10.428
+        },
+        {
+          "departure": "2026-12-17T08:40:00+05:30",
+          "fastestId": "walk-ae540ea117bbc206",
+          "sunniestId": "walk-6f7e7fd5d5ac181b",
+          "fastestSunSeconds": 94.748,
+          "sunniestSunSeconds": 110.335,
+          "extraWalkSeconds": 15.587,
+          "extraSunSeconds": 15.587,
+          "sunPercentagePointGain": 0.318,
+          "fastestCrossesBuilding": false,
+          "sunniestCrossesBuilding": false,
+          "demoTowerFixedLossSeconds": 0.0
+        }
+      ]
+    },
+    {
+      "origin": "Rajiv Chowk Metro Gate No 6",
+      "originPlace": "n928597615",
+      "originNode": 928597615,
+      "destination": "Rajiv Chowk Central Park",
+      "destinationPlace": "w164675825",
+      "destinationNode": 2327524069,
+      "candidateCount": 6,
+      "exhaustive": true,
+      "pathsEnteringBuildings": 0,
+      "shortestM": 354.947,
+      "fastestSeconds": 262.924,
+      "departures": [
+        {
+          "departure": "2026-12-17T08:00:00+05:30",
+          "fastestId": "walk-209803fed211dc48",
+          "sunniestId": "walk-9f80af217feb4619",
+          "fastestSunSeconds": 87.906,
+          "sunniestSunSeconds": 323.925,
+          "extraWalkSeconds": 71.243,
+          "extraSunSeconds": 236.019,
+          "sunPercentagePointGain": 63.501,
+          "fastestCrossesBuilding": false,
+          "sunniestCrossesBuilding": false,
+          "demoTowerFixedLossSeconds": 0.0
+        },
+        {
+          "departure": "2026-12-17T08:10:00+05:30",
+          "fastestId": "walk-209803fed211dc48",
+          "sunniestId": "walk-9f80af217feb4619",
+          "fastestSunSeconds": 158.867,
+          "sunniestSunSeconds": 323.925,
+          "extraWalkSeconds": 71.243,
+          "extraSunSeconds": 165.058,
+          "sunPercentagePointGain": 36.512,
+          "fastestCrossesBuilding": false,
+          "sunniestCrossesBuilding": false,
+          "demoTowerFixedLossSeconds": 0.0
+        },
+        {
+          "departure": "2026-12-17T08:20:00+05:30",
+          "fastestId": "walk-209803fed211dc48",
+          "sunniestId": "walk-9f80af217feb4619",
+          "fastestSunSeconds": 201.332,
+          "sunniestSunSeconds": 323.925,
+          "extraWalkSeconds": 71.243,
+          "extraSunSeconds": 122.593,
+          "sunPercentagePointGain": 20.361,
+          "fastestCrossesBuilding": false,
+          "sunniestCrossesBuilding": false,
+          "demoTowerFixedLossSeconds": 0.0
+        },
+        {
+          "departure": "2026-12-17T08:30:00+05:30",
+          "fastestId": "walk-209803fed211dc48",
+          "sunniestId": "walk-9f80af217feb4619",
+          "fastestSunSeconds": 220.307,
+          "sunniestSunSeconds": 327.339,
+          "extraWalkSeconds": 71.243,
+          "extraSunSeconds": 107.032,
+          "sunPercentagePointGain": 14.165,
+          "fastestCrossesBuilding": false,
+          "sunniestCrossesBuilding": false,
+          "demoTowerFixedLossSeconds": 0.0
+        },
+        {
+          "departure": "2026-12-17T08:40:00+05:30",
+          "fastestId": "walk-209803fed211dc48",
+          "sunniestId": "walk-9f80af217feb4619",
+          "fastestSunSeconds": 229.975,
+          "sunniestSunSeconds": 327.339,
+          "extraWalkSeconds": 71.243,
+          "extraSunSeconds": 97.364,
+          "sunPercentagePointGain": 10.488,
+          "fastestCrossesBuilding": false,
+          "sunniestCrossesBuilding": false,
+          "demoTowerFixedLossSeconds": 0.0
+        }
+      ]
+    },
+    {
+      "origin": "Rajiv Chowk Metro Gate No 7",
+      "originPlace": "n928610588",
+      "originNode": 11462925591,
+      "destination": "Palika Park",
+      "destinationPlace": "w485053607",
+      "destinationNode": 14262056675,
+      "candidateCount": 340,
+      "exhaustive": true,
+      "pathsEnteringBuildings": 0,
+      "shortestM": 248.302,
+      "fastestSeconds": 183.928,
+      "departures": [
+        {
+          "departure": "2026-12-17T08:00:00+05:30",
+          "fastestId": "walk-19f2e80ddcf91bc6",
+          "sunniestId": "walk-b856c8d3620f30a1",
+          "fastestSunSeconds": 178.317,
+          "sunniestSunSeconds": 197.289,
+          "extraWalkSeconds": 15.587,
+          "extraSunSeconds": 18.972,
+          "sunPercentagePointGain": 1.935,
+          "fastestCrossesBuilding": false,
+          "sunniestCrossesBuilding": false,
+          "demoTowerFixedLossSeconds": 27.844
+        },
+        {
+          "departure": "2026-12-17T08:10:00+05:30",
+          "fastestId": "walk-19f2e80ddcf91bc6",
+          "sunniestId": "walk-b856c8d3620f30a1",
+          "fastestSunSeconds": 181.702,
+          "sunniestSunSeconds": 197.289,
+          "extraWalkSeconds": 15.587,
+          "extraSunSeconds": 15.587,
+          "sunPercentagePointGain": 0.095,
+          "fastestCrossesBuilding": false,
+          "sunniestCrossesBuilding": false,
+          "demoTowerFixedLossSeconds": 28.636
+        },
+        {
+          "departure": "2026-12-17T08:20:00+05:30",
+          "fastestId": "walk-19f2e80ddcf91bc6",
+          "sunniestId": "walk-b856c8d3620f30a1",
+          "fastestSunSeconds": 181.702,
+          "sunniestSunSeconds": 197.289,
+          "extraWalkSeconds": 15.587,
+          "extraSunSeconds": 15.587,
+          "sunPercentagePointGain": 0.095,
+          "fastestCrossesBuilding": false,
+          "sunniestCrossesBuilding": false,
+          "demoTowerFixedLossSeconds": 10.428
+        },
+        {
+          "departure": "2026-12-17T08:30:00+05:30",
+          "fastestId": "walk-19f2e80ddcf91bc6",
+          "sunniestId": "walk-b856c8d3620f30a1",
+          "fastestSunSeconds": 181.702,
+          "sunniestSunSeconds": 197.289,
+          "extraWalkSeconds": 15.587,
+          "extraSunSeconds": 15.587,
+          "sunPercentagePointGain": 0.095,
+          "fastestCrossesBuilding": false,
+          "sunniestCrossesBuilding": false,
+          "demoTowerFixedLossSeconds": 10.428
+        },
+        {
+          "departure": "2026-12-17T08:40:00+05:30",
+          "fastestId": "walk-19f2e80ddcf91bc6",
+          "sunniestId": "walk-b856c8d3620f30a1",
+          "fastestSunSeconds": 181.702,
+          "sunniestSunSeconds": 197.289,
+          "extraWalkSeconds": 15.587,
+          "extraSunSeconds": 15.587,
+          "sunPercentagePointGain": 0.095,
+          "fastestCrossesBuilding": false,
+          "sunniestCrossesBuilding": false,
+          "demoTowerFixedLossSeconds": 0.0
+        }
+      ]
+    },
+    {
+      "origin": "Rajiv Chowk Metro Gate No 7",
+      "originPlace": "n928610588",
+      "originNode": 11462925591,
+      "destination": "Rajiv Chowk Central Park",
+      "destinationPlace": "w164675825",
+      "destinationNode": 2327524069,
+      "candidateCount": 6,
+      "exhaustive": true,
+      "pathsEnteringBuildings": 0,
+      "shortestM": 352.986,
+      "fastestSeconds": 261.471,
+      "departures": [
+        {
+          "departure": "2026-12-17T08:00:00+05:30",
+          "fastestId": "walk-a1abd13bb246f819",
+          "sunniestId": "walk-a1abd13bb246f819",
+          "fastestSunSeconds": 248.395,
+          "sunniestSunSeconds": 248.395,
+          "extraWalkSeconds": 0.0,
+          "extraSunSeconds": 0.0,
+          "sunPercentagePointGain": 0.0,
+          "fastestCrossesBuilding": false,
+          "sunniestCrossesBuilding": false,
+          "demoTowerFixedLossSeconds": 0.0
+        },
+        {
+          "departure": "2026-12-17T08:10:00+05:30",
+          "fastestId": "walk-a1abd13bb246f819",
+          "sunniestId": "walk-a1abd13bb246f819",
+          "fastestSunSeconds": 251.228,
+          "sunniestSunSeconds": 251.228,
+          "extraWalkSeconds": 0.0,
+          "extraSunSeconds": 0.0,
+          "sunPercentagePointGain": 0.0,
+          "fastestCrossesBuilding": false,
+          "sunniestCrossesBuilding": false,
+          "demoTowerFixedLossSeconds": 0.0
+        },
+        {
+          "departure": "2026-12-17T08:20:00+05:30",
+          "fastestId": "walk-a1abd13bb246f819",
+          "sunniestId": "walk-a1abd13bb246f819",
+          "fastestSunSeconds": 251.228,
+          "sunniestSunSeconds": 251.228,
+          "extraWalkSeconds": 0.0,
+          "extraSunSeconds": 0.0,
+          "sunPercentagePointGain": 0.0,
+          "fastestCrossesBuilding": false,
+          "sunniestCrossesBuilding": false,
+          "demoTowerFixedLossSeconds": 0.0
+        },
+        {
+          "departure": "2026-12-17T08:30:00+05:30",
+          "fastestId": "walk-a1abd13bb246f819",
+          "sunniestId": "walk-a1abd13bb246f819",
+          "fastestSunSeconds": 254.643,
+          "sunniestSunSeconds": 254.643,
+          "extraWalkSeconds": 0.0,
+          "extraSunSeconds": 0.0,
+          "sunPercentagePointGain": 0.0,
+          "fastestCrossesBuilding": false,
+          "sunniestCrossesBuilding": false,
+          "demoTowerFixedLossSeconds": 0.0
+        },
+        {
+          "departure": "2026-12-17T08:40:00+05:30",
+          "fastestId": "walk-a1abd13bb246f819",
+          "sunniestId": "walk-a1abd13bb246f819",
+          "fastestSunSeconds": 254.643,
+          "sunniestSunSeconds": 254.643,
+          "extraWalkSeconds": 0.0,
+          "extraSunSeconds": 0.0,
+          "sunPercentagePointGain": 0.0,
+          "fastestCrossesBuilding": false,
+          "sunniestCrossesBuilding": false,
+          "demoTowerFixedLossSeconds": 0.0
+        }
+      ]
+    },
+    {
+      "origin": "Rajiv Chowk Metro Gate No 8",
+      "originPlace": "n928610590",
+      "originNode": 11462925623,
+      "destination": "Palika Park",
+      "destinationPlace": "w485053607",
+      "destinationNode": 14262056675,
+      "candidateCount": 340,
+      "exhaustive": true,
+      "pathsEnteringBuildings": 0,
+      "shortestM": 316.666,
+      "fastestSeconds": 234.567,
+      "departures": [
+        {
+          "departure": "2026-12-17T08:00:00+05:30",
+          "fastestId": "walk-62a56a1872918d03",
+          "sunniestId": "walk-3fd1f8f168888c01",
+          "fastestSunSeconds": 228.957,
+          "sunniestSunSeconds": 247.928,
+          "extraWalkSeconds": 15.587,
+          "extraSunSeconds": 18.972,
+          "sunPercentagePointGain": 1.502,
+          "fastestCrossesBuilding": false,
+          "sunniestCrossesBuilding": false,
+          "demoTowerFixedLossSeconds": 27.844
+        },
+        {
+          "departure": "2026-12-17T08:10:00+05:30",
+          "fastestId": "walk-62a56a1872918d03",
+          "sunniestId": "walk-3fd1f8f168888c01",
+          "fastestSunSeconds": 232.342,
+          "sunniestSunSeconds": 247.928,
+          "extraWalkSeconds": 15.587,
+          "extraSunSeconds": 15.587,
+          "sunPercentagePointGain": 0.059,
+          "fastestCrossesBuilding": false,
+          "sunniestCrossesBuilding": false,
+          "demoTowerFixedLossSeconds": 25.952
+        },
+        {
+          "departure": "2026-12-17T08:20:00+05:30",
+          "fastestId": "walk-62a56a1872918d03",
+          "sunniestId": "walk-3fd1f8f168888c01",
+          "fastestSunSeconds": 232.342,
+          "sunniestSunSeconds": 247.928,
+          "extraWalkSeconds": 15.587,
+          "extraSunSeconds": 15.587,
+          "sunPercentagePointGain": 0.059,
+          "fastestCrossesBuilding": false,
+          "sunniestCrossesBuilding": false,
+          "demoTowerFixedLossSeconds": 10.428
+        },
+        {
+          "departure": "2026-12-17T08:30:00+05:30",
+          "fastestId": "walk-62a56a1872918d03",
+          "sunniestId": "walk-3fd1f8f168888c01",
+          "fastestSunSeconds": 232.342,
+          "sunniestSunSeconds": 247.928,
+          "extraWalkSeconds": 15.587,
+          "extraSunSeconds": 15.587,
+          "sunPercentagePointGain": 0.059,
+          "fastestCrossesBuilding": false,
+          "sunniestCrossesBuilding": false,
+          "demoTowerFixedLossSeconds": 10.428
+        },
+        {
+          "departure": "2026-12-17T08:40:00+05:30",
+          "fastestId": "walk-62a56a1872918d03",
+          "sunniestId": "walk-3fd1f8f168888c01",
+          "fastestSunSeconds": 232.342,
+          "sunniestSunSeconds": 247.928,
+          "extraWalkSeconds": 15.587,
+          "extraSunSeconds": 15.587,
+          "sunPercentagePointGain": 0.059,
+          "fastestCrossesBuilding": false,
+          "sunniestCrossesBuilding": false,
+          "demoTowerFixedLossSeconds": 0.0
+        }
+      ]
+    },
+    {
+      "origin": "Rajiv Chowk Metro Gate No 8",
+      "originPlace": "n928610590",
+      "originNode": 11462925623,
+      "destination": "Rajiv Chowk Central Park",
+      "destinationPlace": "w164675825",
+      "destinationNode": 2327524069,
+      "candidateCount": 2,
+      "exhaustive": true,
+      "pathsEnteringBuildings": 0,
+      "shortestM": 286.074,
+      "fastestSeconds": 211.907,
+      "departures": [
+        {
+          "departure": "2026-12-17T08:00:00+05:30",
+          "fastestId": "walk-6c3e4dbbfe7c799d",
+          "sunniestId": "walk-6c3e4dbbfe7c799d",
+          "fastestSunSeconds": 195.469,
+          "sunniestSunSeconds": 195.469,
+          "extraWalkSeconds": 0.0,
+          "extraSunSeconds": 0.0,
+          "sunPercentagePointGain": 0.0,
+          "fastestCrossesBuilding": false,
+          "sunniestCrossesBuilding": false,
+          "demoTowerFixedLossSeconds": 0.0
+        },
+        {
+          "departure": "2026-12-17T08:10:00+05:30",
+          "fastestId": "walk-6c3e4dbbfe7c799d",
+          "sunniestId": "walk-6c3e4dbbfe7c799d",
+          "fastestSunSeconds": 201.664,
+          "sunniestSunSeconds": 201.664,
+          "extraWalkSeconds": 0.0,
+          "extraSunSeconds": 0.0,
+          "sunPercentagePointGain": 0.0,
+          "fastestCrossesBuilding": false,
+          "sunniestCrossesBuilding": false,
+          "demoTowerFixedLossSeconds": 0.0
+        },
+        {
+          "departure": "2026-12-17T08:20:00+05:30",
+          "fastestId": "walk-6c3e4dbbfe7c799d",
+          "sunniestId": "walk-6c3e4dbbfe7c799d",
+          "fastestSunSeconds": 201.664,
+          "sunniestSunSeconds": 201.664,
+          "extraWalkSeconds": 0.0,
+          "extraSunSeconds": 0.0,
+          "sunPercentagePointGain": 0.0,
+          "fastestCrossesBuilding": false,
+          "sunniestCrossesBuilding": false,
+          "demoTowerFixedLossSeconds": 0.0
+        },
+        {
+          "departure": "2026-12-17T08:30:00+05:30",
+          "fastestId": "walk-6c3e4dbbfe7c799d",
+          "sunniestId": "walk-6c3e4dbbfe7c799d",
+          "fastestSunSeconds": 205.078,
+          "sunniestSunSeconds": 205.078,
+          "extraWalkSeconds": 0.0,
+          "extraSunSeconds": 0.0,
+          "sunPercentagePointGain": 0.0,
+          "fastestCrossesBuilding": false,
+          "sunniestCrossesBuilding": false,
+          "demoTowerFixedLossSeconds": 0.0
+        },
+        {
+          "departure": "2026-12-17T08:40:00+05:30",
+          "fastestId": "walk-6c3e4dbbfe7c799d",
+          "sunniestId": "walk-6c3e4dbbfe7c799d",
+          "fastestSunSeconds": 205.078,
+          "sunniestSunSeconds": 205.078,
+          "extraWalkSeconds": 0.0,
+          "extraSunSeconds": 0.0,
+          "sunPercentagePointGain": 0.0,
+          "fastestCrossesBuilding": false,
+          "sunniestCrossesBuilding": false,
+          "demoTowerFixedLossSeconds": 0.0
+        }
+      ]
+    }
+  ],
+  "heightSensitivity": [
+    {
+      "estimatedHeightFactor": 0.8,
+      "fastestSunSeconds": 257.002,
+      "baselinePathSunSeconds": 428.4,
+      "sunniestId": "walk-4204a85daea0de61",
+      "extraSunSeconds": 171.398,
+      "extraWalkSeconds": 86.83
+    },
+    {
+      "estimatedHeightFactor": 1.0,
+      "fastestSunSeconds": 178.635,
+      "baselinePathSunSeconds": 413.371,
+      "sunniestId": "walk-4204a85daea0de61",
+      "extraSunSeconds": 234.737,
+      "extraWalkSeconds": 86.83
+    },
+    {
+      "estimatedHeightFactor": 1.2,
+      "fastestSunSeconds": 140.852,
+      "baselinePathSunSeconds": 385.152,
+      "sunniestId": "walk-726877a42c524264",
+      "extraSunSeconds": 246.399,
+      "extraWalkSeconds": 83.01
+    }
+  ],
+  "parcels": {
+    "fixedRouteId": "walk-4204a85daea0de61",
+    "fixedDurationSeconds": 451.477,
+    "fixedSunSecondsBefore": 413.371,
+    "inspection": [
+      77.2188978,
+      28.6308691
+    ],
+    "inspectionBefore": "sun",
+    "demoParcel": {
+      "id": "tower",
+      "center": [
+        77.2203499,
+        28.630039
+      ],
+      "widthM": 14.0,
+      "lengthM": 11.0,
+      "heightM": 52.0,
+      "rotationDeg": 18.0
+    },
+    "grids": [
+      {
+        "halfWidthM": 20,
+        "stepM": 4
+      },
+      {
+        "halfWidthM": 160,
+        "stepM": 20
+      }
+    ],
+    "centersTested": 401,
+    "firstRejection": {
+      "BUILDING_CONFLICT": 85,
+      "PATH_CONFLICT": 258,
+      "PUBLIC_SPACE_CONFLICT": 36
+    },
+    "valid": [
+      {
+        "eastM": -72,
+        "northM": -466,
+        "selected": false,
+        "nearestStreetOrPathM": 9.019,
+        "nearestBuildingM": 6.36,
+        "results": [
+          {
+            "heightM": 52.0,
+            "fixedSunSeconds": 413.371,
+            "fixedLossSeconds": 0.0,
+            "inspection": "sun"
+          },
+          {
+            "heightM": 160.0,
+            "fixedSunSeconds": 413.371,
+            "fixedLossSeconds": 0.0,
+            "inspection": "sun"
+          }
+        ]
+      },
+      {
+        "eastM": -72,
+        "northM": -406,
+        "selected": false,
+        "nearestStreetOrPathM": 9.237,
+        "nearestBuildingM": 13.805,
+        "results": [
+          {
+            "heightM": 52.0,
+            "fixedSunSeconds": 413.371,
+            "fixedLossSeconds": 0.0,
+            "inspection": "sun"
+          },
+          {
+            "heightM": 160.0,
+            "fixedSunSeconds": 413.371,
+            "fixedLossSeconds": 0.0,
+            "inspection": "sun"
+          }
+        ]
+      },
+      {
+        "eastM": -72,
+        "northM": -346,
+        "selected": false,
+        "nearestStreetOrPathM": 26.305,
+        "nearestBuildingM": 3.981,
+        "results": [
+          {
+            "heightM": 52.0,
+            "fixedSunSeconds": 413.371,
+            "fixedLossSeconds": 0.0,
+            "inspection": "sun"
+          },
+          {
+            "heightM": 160.0,
+            "fixedSunSeconds": 413.371,
+            "fixedLossSeconds": 0.0,
+            "inspection": "sun"
+          }
+        ]
+      },
+      {
+        "eastM": -72,
+        "northM": -326,
+        "selected": false,
+        "nearestStreetOrPathM": 7.139,
+        "nearestBuildingM": 22.915,
+        "results": [
+          {
+            "heightM": 52.0,
+            "fixedSunSeconds": 413.371,
+            "fixedLossSeconds": 0.0,
+            "inspection": "sun"
+          },
+          {
+            "heightM": 160.0,
+            "fixedSunSeconds": 413.371,
+            "fixedLossSeconds": 0.0,
+            "inspection": "sun"
+          }
+        ]
+      },
+      {
+        "eastM": -52,
+        "northM": -406,
+        "selected": false,
+        "nearestStreetOrPathM": 9.012,
+        "nearestBuildingM": 17.702,
+        "results": [
+          {
+            "heightM": 52.0,
+            "fixedSunSeconds": 413.371,
+            "fixedLossSeconds": 0.0,
+            "inspection": "sun"
+          },
+          {
+            "heightM": 160.0,
+            "fixedSunSeconds": 413.371,
+            "fixedLossSeconds": 0.0,
+            "inspection": "sun"
+          }
+        ]
+      },
+      {
+        "eastM": -52,
+        "northM": -346,
+        "selected": false,
+        "nearestStreetOrPathM": 18.392,
+        "nearestBuildingM": 10.406,
+        "results": [
+          {
+            "heightM": 52.0,
+            "fixedSunSeconds": 413.371,
+            "fixedLossSeconds": 0.0,
+            "inspection": "sun"
+          },
+          {
+            "heightM": 160.0,
+            "fixedSunSeconds": 413.371,
+            "fixedLossSeconds": 0.0,
+            "inspection": "sun"
+          }
+        ]
+      },
+      {
+        "eastM": -32,
+        "northM": -406,
+        "selected": false,
+        "nearestStreetOrPathM": 8.944,
+        "nearestBuildingM": 3.054,
+        "results": [
+          {
+            "heightM": 52.0,
+            "fixedSunSeconds": 413.371,
+            "fixedLossSeconds": 0.0,
+            "inspection": "sun"
+          },
+          {
+            "heightM": 160.0,
+            "fixedSunSeconds": 413.371,
+            "fixedLossSeconds": 0.0,
+            "inspection": "sun"
+          }
+        ]
+      },
+      {
+        "eastM": -32,
+        "northM": -386,
+        "selected": false,
+        "nearestStreetOrPathM": 14.121,
+        "nearestBuildingM": 3.309,
+        "results": [
+          {
+            "heightM": 52.0,
+            "fixedSunSeconds": 413.371,
+            "fixedLossSeconds": 0.0,
+            "inspection": "sun"
+          },
+          {
+            "heightM": 160.0,
+            "fixedSunSeconds": 413.371,
+            "fixedLossSeconds": 0.0,
+            "inspection": "sun"
+          }
+        ]
+      },
+      {
+        "eastM": -32,
+        "northM": -346,
+        "selected": false,
+        "nearestStreetOrPathM": 7.295,
+        "nearestBuildingM": 7.465,
+        "results": [
+          {
+            "heightM": 52.0,
+            "fixedSunSeconds": 413.371,
+            "fixedLossSeconds": 0.0,
+            "inspection": "sun"
+          },
+          {
+            "heightM": 160.0,
+            "fixedSunSeconds": 413.371,
+            "fixedLossSeconds": 0.0,
+            "inspection": "sun"
+          }
+        ]
+      },
+      {
+        "eastM": 68,
+        "northM": -466,
+        "selected": false,
+        "nearestStreetOrPathM": 29.507,
+        "nearestBuildingM": 5.137,
+        "results": [
+          {
+            "heightM": 52.0,
+            "fixedSunSeconds": 413.371,
+            "fixedLossSeconds": 0.0,
+            "inspection": "sun"
+          },
+          {
+            "heightM": 160.0,
+            "fixedSunSeconds": 413.371,
+            "fixedLossSeconds": 0.0,
+            "inspection": "sun"
+          }
+        ]
+      },
+      {
+        "eastM": 72,
+        "northM": -310,
+        "selected": false,
+        "nearestStreetOrPathM": 1.513,
+        "nearestBuildingM": 5.857,
+        "results": [
+          {
+            "heightM": 52.0,
+            "fixedSunSeconds": 404.052,
+            "fixedLossSeconds": 9.32,
+            "inspection": "sun"
+          },
+          {
+            "heightM": 160.0,
+            "fixedSunSeconds": 404.052,
+            "fixedLossSeconds": 9.32,
+            "inspection": "sun"
+          }
+        ]
+      },
+      {
+        "eastM": 84,
+        "northM": -306,
+        "selected": false,
+        "nearestStreetOrPathM": 1.893,
+        "nearestBuildingM": 3.873,
+        "results": [
+          {
+            "heightM": 52.0,
+            "fixedSunSeconds": 385.528,
+            "fixedLossSeconds": 27.844,
+            "inspection": "shade"
+          },
+          {
+            "heightM": 160.0,
+            "fixedSunSeconds": 385.528,
+            "fixedLossSeconds": 27.844,
+            "inspection": "shade"
+          }
+        ]
+      },
+      {
+        "eastM": 88,
+        "northM": -466,
+        "selected": false,
+        "nearestStreetOrPathM": 9.529,
+        "nearestBuildingM": 5.898,
+        "results": [
+          {
+            "heightM": 52.0,
+            "fixedSunSeconds": 413.371,
+            "fixedLossSeconds": 0.0,
+            "inspection": "sun"
+          },
+          {
+            "heightM": 160.0,
+            "fixedSunSeconds": 413.371,
+            "fixedLossSeconds": 0.0,
+            "inspection": "sun"
+          }
+        ]
+      },
+      {
+        "eastM": 88,
+        "northM": -306,
+        "selected": true,
+        "nearestStreetOrPathM": 2.324,
+        "nearestBuildingM": 4.662,
+        "results": [
+          {
+            "heightM": 52.0,
+            "fixedSunSeconds": 388.212,
+            "fixedLossSeconds": 25.16,
+            "inspection": "shade"
+          },
+          {
+            "heightM": 160.0,
+            "fixedSunSeconds": 388.212,
+            "fixedLossSeconds": 25.16,
+            "inspection": "shade"
+          }
+        ]
+      },
+      {
+        "eastM": 92,
+        "northM": -306,
+        "selected": false,
+        "nearestStreetOrPathM": 1.544,
+        "nearestBuildingM": 5.453,
+        "results": [
+          {
+            "heightM": 52.0,
+            "fixedSunSeconds": 384.736,
+            "fixedLossSeconds": 28.636,
+            "inspection": "shade"
+          },
+          {
+            "heightM": 160.0,
+            "fixedSunSeconds": 384.736,
+            "fixedLossSeconds": 28.636,
+            "inspection": "shade"
+          }
+        ]
+      },
+      {
+        "eastM": 108,
+        "northM": -302,
+        "selected": false,
+        "nearestStreetOrPathM": 2.162,
+        "nearestBuildingM": 5.506,
+        "results": [
+          {
+            "heightM": 52.0,
+            "fixedSunSeconds": 399.468,
+            "fixedLossSeconds": 13.904,
+            "inspection": "sun"
+          },
+          {
+            "heightM": 160.0,
+            "fixedSunSeconds": 399.468,
+            "fixedLossSeconds": 13.904,
+            "inspection": "sun"
+          }
+        ]
+      },
+      {
+        "eastM": 128,
+        "northM": -446,
+        "selected": false,
+        "nearestStreetOrPathM": 3.563,
+        "nearestBuildingM": 13.074,
+        "results": [
+          {
+            "heightM": 52.0,
+            "fixedSunSeconds": 413.371,
+            "fixedLossSeconds": 0.0,
+            "inspection": "sun"
+          },
+          {
+            "heightM": 160.0,
+            "fixedSunSeconds": 413.371,
+            "fixedLossSeconds": 0.0,
+            "inspection": "sun"
+          }
+        ]
+      },
+      {
+        "eastM": 228,
+        "northM": -466,
+        "selected": false,
+        "nearestStreetOrPathM": 2.13,
+        "nearestBuildingM": 2.278,
+        "results": [
+          {
+            "heightM": 52.0,
+            "fixedSunSeconds": 413.371,
+            "fixedLossSeconds": 0.0,
+            "inspection": "sun"
+          },
+          {
+            "heightM": 160.0,
+            "fixedSunSeconds": 413.371,
+            "fixedLossSeconds": 0.0,
+            "inspection": "sun"
+          }
+        ]
+      },
+      {
+        "eastM": 228,
+        "northM": -446,
+        "selected": false,
+        "nearestStreetOrPathM": 7.085,
+        "nearestBuildingM": 8.462,
+        "results": [
+          {
+            "heightM": 52.0,
+            "fixedSunSeconds": 413.371,
+            "fixedLossSeconds": 0.0,
+            "inspection": "sun"
+          },
+          {
+            "heightM": 160.0,
+            "fixedSunSeconds": 413.371,
+            "fixedLossSeconds": 0.0,
+            "inspection": "sun"
+          }
+        ]
+      },
+      {
+        "eastM": 228,
+        "northM": -346,
+        "selected": false,
+        "nearestStreetOrPathM": 3.64,
+        "nearestBuildingM": 9.396,
+        "results": [
+          {
+            "heightM": 52.0,
+            "fixedSunSeconds": 413.371,
+            "fixedLossSeconds": 0.0,
+            "inspection": "sun"
+          },
+          {
+            "heightM": 160.0,
+            "fixedSunSeconds": 398.162,
+            "fixedLossSeconds": 15.209,
+            "inspection": "sun"
+          }
+        ]
+      },
+      {
+        "eastM": 228,
+        "northM": -146,
+        "selected": false,
+        "nearestStreetOrPathM": 3.403,
+        "nearestBuildingM": 6.331,
+        "results": [
+          {
+            "heightM": 52.0,
+            "fixedSunSeconds": 413.371,
+            "fixedLossSeconds": 0.0,
+            "inspection": "sun"
+          },
+          {
+            "heightM": 160.0,
+            "fixedSunSeconds": 402.683,
+            "fixedLossSeconds": 10.689,
+            "inspection": "sun"
+          }
+        ]
+      },
+      {
+        "eastM": 248,
+        "northM": -346,
+        "selected": false,
+        "nearestStreetOrPathM": 5.86,
+        "nearestBuildingM": 10.62,
+        "results": [
+          {
+            "heightM": 52.0,
+            "fixedSunSeconds": 413.371,
+            "fixedLossSeconds": 0.0,
+            "inspection": "sun"
+          },
+          {
+            "heightM": 160.0,
+            "fixedSunSeconds": 401.271,
+            "fixedLossSeconds": 12.1,
+            "inspection": "sun"
+          }
+        ]
+      }
+    ],
+    "reroutedAtSelectedParcel": [
+      {
+        "heightM": 52.0,
+        "id": "walk-634af7b4375b63e3",
+        "durationSeconds": 540.626,
+        "sunSeconds": 476.82,
+        "sunPct": 88.198
+      },
+      {
+        "heightM": 160.0,
+        "id": "walk-634af7b4375b63e3",
+        "durationSeconds": 540.626,
+        "sunSeconds": 476.82,
+        "sunPct": 88.198
+      }
+    ]
+  }
+}

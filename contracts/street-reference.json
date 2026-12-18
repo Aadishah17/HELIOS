@@ -1,0 +1,19 @@
+{
+  "name": "Synthetic winter street",
+  "provenance": "Original test geometry. No geographic observations.",
+  "frame": "Metres east and north. Ground z = 0. Azimuth clockwise from north.",
+  "bounds": [-50, -50, 50, 50],
+  "buildingBoxes": [
+    {"bounds": [-8, -16, 4, -6], "heightM": 10},
+    {"bounds": [14, -13, 24, -6], "heightM": 18},
+    {"bounds": [-5, 8, 15, 16], "heightM": 9}
+  ],
+  "path": [[-24, 0], [-2, 0], [9, 0], [18, 0], [30, 0]],
+  "cases": [
+    {"azimuthDeg": 180, "elevationDeg": 45, "states": ["sun", "shade", "sun", "shade", "sun"]},
+    {"azimuthDeg": 180, "elevationDeg": 65, "states": ["sun", "sun", "sun", "shade", "sun"]},
+    {"azimuthDeg": 0, "elevationDeg": 45, "states": ["sun", "shade", "shade", "sun", "sun"]},
+    {"azimuthDeg": 90, "elevationDeg": 5, "states": ["unknown", "unknown", "unknown", "unknown", "unknown"]},
+    {"azimuthDeg": 270, "elevationDeg": -5, "states": ["night", "night", "night", "night", "night"]}
+  ]
+}

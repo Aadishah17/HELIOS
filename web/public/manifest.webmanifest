@@ -1,0 +1,22 @@
+{
+  "id": "/",
+  "name": "HELIOS — Sunlight walks",
+  "short_name": "HELIOS",
+  "description": "Compare the sun on a walk and simulate a changing skyline.",
+  "lang": "en",
+  "start_url": "/route",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#070b14",
+  "theme_color": "#101827",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Compare walks", "url": "/route" },
+    { "name": "Explore Twin", "url": "/twin" },
+    { "name": "Find sunshine", "url": "/thermal" }
+  ]
+}

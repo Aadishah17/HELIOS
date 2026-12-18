@@ -1,0 +1,333 @@
+.study-tabs {
+  margin: 15px 0 20px;
+}
+.tower-preset {
+  margin: 10px 0;
+}
+.study-caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.study-caption > span,
+.source-note {
+  font-size: 0.86rem;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.source-note {
+  margin: 7px 0 20px;
+}
+.simulation-label {
+  font: 0.78rem/1.4 var(--font-mono);
+  font-weight: 620;
+  letter-spacing: 0.045em;
+  text-transform: uppercase;
+  color: var(--light);
+}
+.weather-presets {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+.weather-presets button {
+  min-height: 38px;
+  white-space: normal;
+}
+.weather-pair,
+.series-values {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 12px 0 3px;
+  flex-wrap: wrap;
+}
+.weather-pair > div,
+.series-values > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.weather-pair span,
+.series-values span,
+.hour-result span {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.weather-pair strong,
+.series-values strong,
+.hour-result strong {
+  font: 550 0.98rem/1.3 var(--font-mono);
+}
+.weather-pair strong,
+.hour-result strong {
+  color: var(--light);
+}
+.winter-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  gap: 11px 14px;
+}
+.winter-fields label {
+  margin: 0;
+}
+.winter-summary {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 9px;
+  align-items: center;
+  margin: 13px 0 18px;
+  font-size: 0.89rem;
+}
+.winter-summary dt {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  color: #cbdbed;
+}
+.winter-summary svg {
+  color: var(--light);
+}
+.winter-summary dd {
+  font: 500 0.86rem var(--font-mono);
+  text-align: right;
+}
+.winter-study details.panel-section {
+  margin-top: 7px;
+}
+.winter-study details.panel-section > summary {
+  font-size: 0.95rem;
+}
+.study-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.32fr) minmax(295px, 1fr);
+  gap: 24px;
+  margin-top: 14px;
+}
+.winter-study > .winter-chart,
+.urban-effects,
+.winter-table {
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+.series-key {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin: 11px 0;
+  font-size: 0.83rem;
+  color: #cbd7ea;
+}
+.series-key span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.series-key i {
+  width: 16px;
+  height: 0;
+  border-top: 3px solid;
+}
+.series-key .baseline {
+  border-top-style: dotted;
+}
+.series-key .weatherOnly {
+  border-top-style: dashed;
+}
+.graph {
+  position: relative;
+  cursor: crosshair;
+  margin: 27px 0 0;
+}
+.graph svg {
+  width: 100%;
+  height: 95px;
+  overflow: visible;
+}
+.study-body .graph svg {
+  height: 145px;
+}
+.graph-ceiling,
+.graph-floor {
+  position: absolute;
+  left: 2px;
+  font: 460 0.76rem var(--font-mono);
+  color: #c9d6ea;
+}
+.graph-ceiling {
+  bottom: calc(100% + 4px);
+}
+.graph-floor {
+  bottom: 2px;
+  pointer-events: none;
+  background: #101827de;
+  border-radius: 4px;
+  padding: 1px 4px;
+}
+.graph-times {
+  display: flex;
+  justify-content: space-between;
+  gap: 5px;
+  margin: 8px 0 14px;
+  color: var(--muted);
+  font: 435 0.76rem var(--font-mono);
+}
+.winter-chart label,
+.hour-result {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.88rem;
+}
+.hour-result {
+  background: #172235;
+  border-radius: 8px;
+  padding: 9px;
+  flex-wrap: wrap;
+}
+.winter-chart .note {
+  margin-top: 14px;
+}
+.effects {
+  border-left: 1px solid #33445c;
+  padding-left: 21px;
+}
+.effects ol {
+  margin-top: 16px;
+  display: grid;
+  gap: 12px;
+}
+.effects li {
+  display: flex;
+  gap: 13px;
+  align-items: flex-start;
+  position: relative;
+}
+.effects li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 25px;
+  bottom: -9px;
+  left: 8px;
+  width: 1px;
+  background: #425571;
+}
+.effects li svg {
+  color: var(--gold);
+  width: 17px;
+  height: 21px;
+}
+.effects strong {
+  font-weight: 620;
+  font-size: 0.94rem;
+}
+.effects p {
+  font-size: 0.88rem;
+  color: #bacade;
+  line-height: 1.45;
+  margin-top: 4px;
+}
+.effects .note {
+  margin-top: 13px;
+  color: var(--muted);
+}
+.winter-table .table-scroll {
+  overflow: auto;
+  max-height: 370px;
+  overscroll-behavior: contain;
+  margin-top: 15px;
+  padding-bottom: 4px;
+}
+.winter-table table {
+  width: 100%;
+  min-width: 610px;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+.winter-table caption {
+  text-align: left;
+  font-weight: 630;
+  margin-bottom: 9px;
+}
+.winter-table th,
+.winter-table td {
+  text-align: right;
+  padding: 8px;
+  border-bottom: 1px solid #27364d;
+}
+.winter-table th {
+  font-weight: 550;
+}
+.winter-table th:first-child {
+  text-align: left;
+  position: sticky;
+  left: 0;
+  background: var(--panel);
+  z-index: 1;
+}
+.winter-table thead th {
+  position: sticky;
+  top: 0;
+  background: #18263b;
+  color: #ccd9eb;
+  z-index: 2;
+}
+.winter-table thead th:first-child {
+  z-index: 3;
+  background: #18263b;
+}
+.winter-table td {
+  font: 480 0.86rem var(--font-mono);
+}
+.winter-table small {
+  display: inline;
+  margin-left: 7px;
+}
+.winter-table td:nth-child(4) {
+  color: var(--light);
+}
+.winter-table tr:hover td {
+  background: #172235;
+}
+.urban-effects > .action-row {
+  max-width: 370px;
+  margin-bottom: 14px;
+}
+.assumptions {
+  font-size: 0.91rem;
+  color: #c4d1e4;
+  padding-left: 18px;
+  list-style: disc;
+}
+.assumptions li {
+  margin: 5px 0;
+}
+@media (max-width: 760px) {
+  .study-body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 15px;
+  }
+  .effects {
+    border-left: 0;
+    padding-left: 0;
+  }
+  .winter-table .chip {
+    padding-inline: 7px;
+  }
+  .table-scroll th:first-child {
+    max-width: 132px;
+  }
+}
+@media (max-width: 380px) {
+  .winter-fields {
+    grid-template-columns: 100%;
+  }
+}

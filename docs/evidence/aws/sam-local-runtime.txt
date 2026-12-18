@@ -1,0 +1,4 @@
+START RequestId: bbe0efd3-06d7-4fbb-912a-1cc2bd1ddf98 Version: $LATEST
+[INFO]	2026-12-18T06:02:35.065Z	bbe0efd3-06d7-4fbb-912a-1cc2bd1ddf98	{"calculationId": "bbe0efd3-06d7-4fbb-912a-1cc2bd1ddf98", "source": "local", "route": "/api/v1/routes/compare", "status": 200, "durationMs": 366.35, "cacheHit": false}
+END RequestId: bbe0efd3-06d7-4fbb-912a-1cc2bd1ddf98
+REPORT RequestId: bbe0efd3-06d7-4fbb-912a-1cc2bd1ddf98	Init Duration: 0.04 ms	Duration: 1303.20 ms	Billed Duration: 1304 ms	Memory Size: 2048 MB	Max Memory Used: 2048 MB

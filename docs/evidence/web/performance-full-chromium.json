@@ -1,0 +1,54 @@
+{
+  "capturedAt": "2026-12-18T05:55:32.548Z",
+  "client": "Headless Chromium 160.0.8195.19",
+  "device": "Browser viewports at DPR 1 on win32 x64",
+  "method": "Navigation start to two animation frames after WebGL, route paths and Compare walks are present. Warm latency includes a Playwright click and the local HTTP response body. Cadence counts animation frames with a WebGL clear during alternating zoom controls, not physical display refresh.",
+  "runs": [
+    {
+      "viewport": [
+        1440,
+        900
+      ],
+      "renderer": "ANGLE (Intel, Intel(R) Graphics (0x00007D67) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "sceneMs": 1207,
+      "warmMs": [
+        43,
+        32,
+        35,
+        33
+      ],
+      "cadence": {
+        "elapsedMs": 4302,
+        "renderFrames": 783,
+        "fps": 182,
+        "medianGapMs": 4
+      },
+      "source": "local",
+      "model": "1.1.1",
+      "dataset": "cp-20261217-22da7a62cc"
+    },
+    {
+      "viewport": [
+        390,
+        844
+      ],
+      "renderer": "ANGLE (Intel, Intel(R) Graphics (0x00007D67) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "sceneMs": 1037,
+      "warmMs": [
+        28,
+        115,
+        35,
+        34
+      ],
+      "cadence": {
+        "elapsedMs": 4301,
+        "renderFrames": 1012,
+        "fps": 235.3,
+        "medianGapMs": 4
+      },
+      "source": "local",
+      "model": "1.1.1",
+      "dataset": "cp-20261217-22da7a62cc"
+    }
+  ]
+}

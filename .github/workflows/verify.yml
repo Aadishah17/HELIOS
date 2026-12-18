@@ -1,0 +1,184 @@
+name: HELIOS verification
+
+on:
+  pull_request:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verify-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  AWS_EC2_METADATA_DISABLED: "true"
+  SAM_CLI_TELEMETRY: "0"
+  OPENBLAS_NUM_THREADS: "1"
+  PYTHONUTF8: "1"
+  HELIOS_MODE: local
+
+jobs:
+  python:
+    name: Service, contract and independent numerical checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install the full locked service toolchain
+        run: |
+          python -m pip install uv==0.11.25
+          uv venv .venv --python 3.12
+          uv pip sync --require-hashes backend/requirements-dev.txt
+          uv pip check
+          echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
+          echo "PYTHONPATH=$PWD/backend:$PWD" >> "$GITHUB_ENV"
+      - name: Check source, schema and dependencies
+        run: |
+          ruff check --config backend/pyproject.toml backend/helios backend/tests scripts infrastructure
+          ruff format --check infrastructure
+          ruff format --check --config backend/pyproject.toml backend/helios backend/tests scripts
+          mypy --config-file backend/pyproject.toml backend/helios
+          python -m bandit -q -r backend/helios
+          python -m pip_audit --disable-pip --no-deps -r backend/requirements-dev.txt
+      - name: Exercise core logic, privacy, HTTP and simulated storage
+        run: |
+          python -W error::DeprecationWarning -m pytest backend/tests -q --cov=backend/helios --cov-branch --cov-fail-under=90
+          python -m scripts.export_contracts --check
+          python -m scripts.describe_api --check
+          python -m scripts.serve --api-only --check
+      - name: Reproduce licensed inputs, reference walk and simulated sensitivities
+        run: |
+          python -m scripts.validate_data --check
+          python -m scripts.scan_demo --check
+          python -m scripts.verify_walk --check
+          python -m scripts.winter_sensitivity --check
+
+  browser:
+    name: React production build and Chromium
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          package-manager-cache: false
+      - name: Install pinned browser and service dependencies
+        run: |
+          python -m pip install --require-hashes -r backend/requirements.txt
+          cd web
+          npm ci
+          npm audit --audit-level=high
+          npx --no-install playwright install --with-deps chromium
+      - name: Check generated types, components, styles and production assets
+        working-directory: web
+        run: |
+          npm run contract
+          git diff --exit-code -- src/api-schema.d.ts
+          npm run typecheck
+          npm run lint
+          npm run format:check
+          npm run test:coverage
+          npm run build
+      - name: Drive the real application on an isolated local API
+        shell: bash
+        run: |
+          python -m scripts.serve --api-only &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true; wait "$server" || true' EXIT
+          curl -fsS --retry 20 --retry-delay 1 --retry-connrefused http://127.0.0.1:8000/api/v1/health >/dev/null
+          npm run e2e --prefix web
+      - name: Decode both browser QR presets with a fresh per-address request budget
+        shell: bash
+        run: |
+          python -m scripts.serve --preview &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          curl -fsS --retry 20 --retry-delay 1 --retry-connrefused http://127.0.0.1:4173/api/v1/health >/dev/null
+          node scripts/handoff.cjs --preview --browser-only
+          node scripts/handoff.cjs --preview --browser-only --cold-wave
+          python -m scripts.check_concurrency
+
+  android:
+    name: Android API 37 debug APK, JVM, lint and Compose
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "25"
+      - name: Verify Gradle and install Android packages
+        working-directory: android
+        run: |
+          echo "621008afc4f5d59357fcf06ffa644dd5aade5e091bdc363742710445f73cdaf8  gradle/wrapper/gradle-wrapper.jar" | sha256sum -c -
+          sdkmanager "platforms;android-37.0" "build-tools;37.0.0" "platform-tools" "emulator" "system-images;android-37.0;google_apis_playstore;x86_64"
+      - name: Build and lint against the locked dependencies
+        working-directory: android
+        run: ./gradlew --no-daemon assembleDebug assembleDebugAndroidTest testDebugUnitTest lintDebug
+      - name: Test on a disposable emulator
+        working-directory: android
+        shell: bash
+        run: |
+          sudo setfacl -m "u:$(whoami):rw" /dev/kvm
+          echo no | avdmanager create avd -n helios_ci -k "system-images;android-37.0;google_apis_playstore;x86_64" --device pixel_6
+          "$ANDROID_HOME/emulator/emulator" -avd helios_ci -no-window -no-audio -no-snapshot -gpu swiftshader -no-boot-anim -camera-back none -camera-front none >"$RUNNER_TEMP/helios-emulator.log" 2>&1 &
+          emu=$!
+          trap 'kill "$emu" 2>/dev/null || true' EXIT
+          timeout 150 adb wait-for-device
+          timeout 240 bash -c 'until [[ $(adb shell getprop sys.boot_completed | tr -d "\r") == 1 ]]; do sleep 2; done'
+          adb shell input keyevent 82
+          adb shell settings put global window_animation_scale 0
+          adb shell settings put global transition_animation_scale 0
+          adb shell settings put global animator_duration_scale 0
+          ./gradlew --no-daemon connectedDebugAndroidTest
+
+  infrastructure:
+    name: AWS templates and isolated Lambda image
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          package-manager-cache: false
+      - name: Install the isolated SAM toolchain
+        run: |
+          python -m pip install uv==0.11.25
+          uv venv .venv --python 3.12
+          uv pip sync --require-hashes infrastructure/requirements.txt
+          uv pip check
+          echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
+      - name: Verify infrastructure tooling
+        working-directory: infrastructure
+        run: |
+          python -m coverage run --branch --source release,cloud,smoke,pricing,oci -m unittest discover -s tests
+          python -m coverage report --fail-under=80
+      - name: Exercise AWS tools locally without credentials
+        run: |
+          python infrastructure/release.py check
+          python infrastructure/release.py build
+          python infrastructure/release.py invoke
+          python infrastructure/release.py suite
+          python infrastructure/release.py web --api-origin https://api.helios.example --web-origin https://helios.example

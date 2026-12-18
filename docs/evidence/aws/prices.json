@@ -1,0 +1,167 @@
+{
+  "retrieved": "2026-12-17",
+  "rates": {
+    "api": {
+      "sku": "S2BWD3VP3K4M5Q9P",
+      "usage": "APS3-ApiGatewayHttpRequest",
+      "url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonApiGateway/20261210175445/ap-south-1/index.json",
+      "published": "2026-12-10T17:54:45Z",
+      "beginRange": 0,
+      "unit": "Requests",
+      "usd": "0.0000010500"
+    },
+    "apiEgress": {
+      "sku": "UKQ34C8EAAJUUK8Q",
+      "usage": "APS3-DataTransfer-Out-Bytes",
+      "url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSDataTransfer/20261216201215/ap-south-1/index.json",
+      "published": "2026-12-16T20:12:15Z",
+      "beginRange": 0,
+      "unit": "GB",
+      "usd": "0.1093000000"
+    },
+    "compute": {
+      "sku": "PHDF9YNAFR3HDSR8",
+      "usage": "APS3-Lambda-GB-Second",
+      "url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSLambda/20261210235912/ap-south-1/index.json",
+      "published": "2026-12-10T23:59:12Z",
+      "beginRange": 0,
+      "unit": "Lambda-GB-Second",
+      "usd": "0.0000166667"
+    },
+    "invocations": {
+      "sku": "VPGUBFQ4KNZKMKGJ",
+      "usage": "APS3-Request",
+      "url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSLambda/20261210235912/ap-south-1/index.json",
+      "published": "2026-12-10T23:59:12Z",
+      "beginRange": 0,
+      "unit": "Request",
+      "usd": "0.0000002000"
+    },
+    "writes": {
+      "sku": "A5DP2X4YSZ84WEJA",
+      "usage": "APS3-WriteRequestUnits",
+      "url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonDynamoDB/20261210175451/ap-south-1/index.json",
+      "published": "2026-12-10T17:54:51Z",
+      "beginRange": 0,
+      "unit": "WriteRequestUnits",
+      "usd": "0.0000007100"
+    },
+    "reads": {
+      "sku": "HQZY4ZFUTRDPV7ZE",
+      "usage": "APS3-ReadRequestUnits",
+      "url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonDynamoDB/20261210175451/ap-south-1/index.json",
+      "published": "2026-12-10T17:54:51Z",
+      "beginRange": 0,
+      "unit": "ReadRequestUnits",
+      "usd": "0.0000001425"
+    },
+    "records": {
+      "sku": "8Q6HK3ASV67MN388",
+      "usage": "APS3-TimedStorage-ByteHrs",
+      "url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonDynamoDB/20261210175451/ap-south-1/index.json",
+      "published": "2026-12-10T17:54:51Z",
+      "beginRange": 25,
+      "unit": "GB-Mo",
+      "usd": "0.2850000000"
+    },
+    "data": {
+      "sku": "USGUTP2JY23N9GH2",
+      "usage": "APS3-TimedStorage-ByteHrs",
+      "url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonS3/20261214230727/ap-south-1/index.json",
+      "published": "2026-12-14T23:07:27Z",
+      "beginRange": 0,
+      "unit": "GB-Mo",
+      "usd": "0.0250000000"
+    },
+    "seedAndList": {
+      "sku": "UJ844B8DVMQUFJQP",
+      "usage": "APS3-Requests-Tier1",
+      "url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonS3/20261214230727/ap-south-1/index.json",
+      "published": "2026-12-14T23:07:27Z",
+      "beginRange": 0,
+      "unit": "Requests",
+      "usd": "0.0000050000"
+    },
+    "objectReads": {
+      "sku": "SF3QQQMZGA3PPF33",
+      "usage": "APS3-Requests-Tier2",
+      "url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonS3/20261214230727/ap-south-1/index.json",
+      "published": "2026-12-14T23:07:27Z",
+      "beginRange": 0,
+      "unit": "Requests",
+      "usd": "0.0000004000"
+    },
+    "registry": {
+      "sku": "WRGBK4S2T45GRPMB",
+      "usage": "APS3-TimedStorage-ByteHrs",
+      "url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonECR/20261210175457/ap-south-1/index.json",
+      "published": "2026-12-10T17:54:57Z",
+      "beginRange": 0,
+      "unit": "GB-Mo",
+      "usd": "0.1000000000"
+    },
+    "webEgress": {
+      "sku": "MPAB7MJJJR444DXH",
+      "usage": "APS3-DataTransferOut",
+      "url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSAmplify/20260911124522/ap-south-1/index.json",
+      "published": "2026-09-11T12:45:22Z",
+      "beginRange": 0,
+      "unit": "GigaBytes",
+      "usd": "0.1500000000"
+    },
+    "webStorage": {
+      "sku": "HJDQXC3VHQPK5RFS",
+      "usage": "APS3-DataStorage",
+      "url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSAmplify/20260911124522/ap-south-1/index.json",
+      "published": "2026-09-11T12:45:22Z",
+      "beginRange": 0,
+      "unit": "GigaBytes",
+      "usd": "0.0230000000"
+    },
+    "webBuild": {
+      "sku": "7EUDA8H6PUVBCZYN",
+      "usage": "APS3-BuildDuration",
+      "url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSAmplify/20260911124522/ap-south-1/index.json",
+      "published": "2026-09-11T12:45:22Z",
+      "beginRange": 0,
+      "unit": "minutes",
+      "usd": "0.0100000000"
+    },
+    "logs": {
+      "sku": "JBQP6QEETS2BK5DQ",
+      "usage": "APS3-DataProcessing-Bytes",
+      "url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261211174547/ap-south-1/index.json",
+      "published": "2026-12-11T17:45:47Z",
+      "beginRange": 0,
+      "unit": "GB",
+      "usd": "0.6700000000"
+    },
+    "retention": {
+      "sku": "M9PG5USRE2QBB6FU",
+      "usage": "APS3-TimedStorage-ByteHrs",
+      "url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261211174547/ap-south-1/index.json",
+      "published": "2026-12-11T17:45:47Z",
+      "beginRange": 0,
+      "unit": "GB-Mo",
+      "usd": "0.0300000000"
+    },
+    "alarms": {
+      "sku": "MBFPHE42AKJWSCZH",
+      "usage": "APS3-CW:AlarmMonitorUsage",
+      "url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261211174547/ap-south-1/index.json",
+      "published": "2026-12-11T17:45:47Z",
+      "beginRange": 0,
+      "unit": "Alarms",
+      "usd": "0.1000000000"
+    },
+    "dashboard": {
+      "sku": "5P8PBB6MXV325TDC",
+      "usage": "DashboardsUsageHour-Basic",
+      "url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261211174547/index.json",
+      "published": "2026-12-11T17:45:47Z",
+      "beginRange": 0,
+      "unit": "Dashboards",
+      "usd": "3.0000000000"
+    }
+  }
+}

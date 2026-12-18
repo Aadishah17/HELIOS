@@ -1,0 +1,277 @@
+import { expect } from '@playwright/test'
+import { test, countRequests } from './budget'
+import type { Envelope, LensInput, LensResult, Saved } from '../src/contracts'
+import {
+  area,
+  assertRoute,
+  audit,
+  button,
+  lens,
+  open,
+  referenceValues,
+  response,
+  shot,
+  tab,
+} from './helpers'
+import { readFileSync } from 'node:fs'
+const reference = JSON.parse(readFileSync('../contracts/lens-reference.json', 'utf8'))
+
+test('calibration survives view transforms and sends only numeric measurements', async ({
+  page,
+}) => {
+  await open(page, 'lens')
+  await button(page, 'Photo').click()
+  const upload = page.getByLabel('Choose a photo')
+  await upload.setInputFiles({
+    name: 'bad.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from('invalid image'),
+  })
+  await expect(page.getByRole('alert')).toContainText('valid still')
+  await upload.setInputFiles('../contracts/lens-reference.png')
+  await expect(page.getByRole('dialog')).toContainText('Mark base')
+  const stage = page.locator('.stage')
+  await stage.click({ position: { x: 125, y: 120 } })
+  await expect(button(page, 'Base')).toHaveAttribute('aria-pressed', 'false')
+  await button(page, 'Close').click()
+  await button(page, 'Delete').click()
+  await expect(page.locator('.photo-preview')).toHaveCount(0)
+  await button(page, 'Load synthetic example').click()
+  await button(page, 'Edit points').click()
+  await shot(page, 'lens-calibration')
+  await audit(page)
+  await button(page, 'Rotate right').click()
+  await button(page, 'Zoom into photo').click()
+  await button(page, 'Pan').click()
+  await stage.dragTo(stage, {
+    sourcePosition: { x: 160, y: 170 },
+    targetPosition: { x: 210, y: 200 },
+  })
+  await button(page, 'Use calibration').click()
+  const estimate = response(page, 'lens/estimate')
+  await button(page, 'Estimate time').click()
+  const result = await estimate
+  const body = result.request().postDataJSON() as LensInput
+  expect(body.calibration).toEqual(reference.calibration)
+  expect(JSON.stringify(body)).not.toMatch(/blob:|data:|image\/|base64|EXIF/i)
+  const calculated = ((await result.json()) as Envelope<LensResult>).data
+  expect(calculated).toEqual(referenceValues(lens))
+  await button(page, 'Reconstruct in Twin').waitFor()
+  await shot(page, 'lens-candidates')
+  const active = page.waitForResponse(
+    (r) =>
+      r.url().endsWith('/simulation/winterverse') &&
+      r.ok() &&
+      r.request().postDataJSON().walk.departure === lens.candidates[0]!.time,
+  )
+  await button(page, 'Reconstruct in Twin').click()
+  await active
+  await expect(page.getByLabel('Departure time', { exact: true })).toHaveValue(
+    lens.candidates[0]!.time.slice(11, 16),
+  )
+  await expect(page.getByText('Reconstructed shadow')).toBeVisible()
+  await shot(page, 'lens-reconstruction')
+  await button(page, 'Cold wave').click()
+  await expect(page.getByText('Reconstructed shadow')).toBeVisible()
+  await button(page, 'Share result back').click()
+  await expect(page.getByRole('dialog')).toContainText('No photograph')
+  await button(page, 'Close').click()
+  await button(page, 'Next hour').click()
+  await expect(page.getByText('Reconstructed shadow')).toHaveCount(0)
+})
+
+test('manual measurement preserves ambiguity, rejects invalid ranges and supports no match', async ({
+  page,
+}) => {
+  await open(page, 'lens')
+  await page.getByLabel('Height (m)').fill('1.2')
+  await page.getByLabel('Shadow length (m)').fill('2.49')
+  await page.getByLabel('Until (optional)').fill('2026-12-29')
+  await button(page, 'Estimate time').click()
+  expect(
+    await page
+      .getByLabel('Until (optional)')
+      .evaluate((e: HTMLInputElement) => e.validity.rangeOverflow),
+  ).toBe(true)
+  await page.getByLabel('Until (optional)').fill('')
+  await button(page, 'Estimate time').click()
+  await expect(button(page, 'Reconstruct in Twin')).toHaveCount(2)
+  await page.getByLabel('True bearing (°)').fill('180')
+  await button(page, 'Estimate time').click()
+  await expect(page.getByRole('alert')).toContainText('No plausible match')
+  await page.getByLabel('True bearing (°)').fill('')
+  await page.getByLabel('Longitude (°E)').fill('72.83')
+  await page.getByLabel('Latitude (°N)').fill('19.1')
+  await button(page, 'Estimate time').click()
+  await button(page, 'Reconstruct in Twin').first().click()
+  await expect(page.getByText('Reference scene outside this map')).toBeVisible()
+})
+
+test('read-only transfer, encrypted reload, manual code, revocation and deletion', async ({
+  page,
+  browser,
+}) => {
+  const reader = await browser.newPage({ baseURL: 'http://127.0.0.1:4174' })
+  countRequests(reader)
+  let created: Saved | undefined
+  let phase = 'startup'
+  try {
+    await open(page, 'twin')
+    await button(page, 'Winterverse').click()
+    await button(page, 'Cold wave').click()
+    await button(page, '50-storey study').click()
+    await button(page, 'Explore hourly effects').waitFor()
+    phase = 'store'
+    await button(page, 'Share scenario').click()
+    const save = response(page, 'scenarios')
+    await button(page, 'Create read-only link').click()
+    created = ((await (await save).json()) as Envelope<Saved>).data
+    await page.locator('.qr svg').waitFor()
+    const token = await page.getByLabel('Manual code', { exact: true }).inputValue()
+    const url = await page.getByLabel('Share link', { exact: true }).inputValue()
+    if (!url.endsWith('/share#' + token) || url.includes(created.ownerKey))
+      throw new Error('unsafe')
+    phase = 'credential isolation'
+    const cipher = await page.evaluate(() => JSON.stringify([localStorage, sessionStorage]))
+    if (cipher.includes(token) || cipher.includes(created.ownerKey)) throw new Error('unsafe')
+    phase = 'resolve and freeze'
+    await reader.goto('/saved')
+    await button(reader, 'Open shared snapshot').click()
+    await reader.getByLabel('Share code or link').fill(url)
+    const frozen = response(reader, 'shares/resolve')
+    const simulations: string[] = []
+    reader.on('request', (request) => {
+      if (request.url().endsWith('/simulation/winterverse')) simulations.push('live')
+    })
+    await reader.getByRole('dialog').getByRole('button', { name: 'Open shared snapshot' }).click()
+    const original = (await (await frozen).json()).data
+    if (JSON.stringify(original) !== JSON.stringify(created.snapshot)) throw new Error('mismatch')
+    await reader.getByText('Read-only snapshot', { exact: true }).waitFor()
+    await reader.getByText('24-hour simulation').waitFor()
+    if (simulations.length || !(await button(reader, 'Cold wave').isDisabled()))
+      throw new Error('immutable')
+    phase = 'edit a copy'
+    await button(reader, 'Recalculate with current conditions').click()
+    await expect(button(reader, 'Cold wave')).toBeEnabled()
+    await expect(button(reader, '50-storey study')).toHaveAttribute('aria-pressed', 'true')
+    phase = 'restore owner'
+    await page.reload()
+    await tab(page, 'Saved')
+    await button(page, 'Revoke link').click()
+    await button(page, 'Revoke link').waitFor({ state: 'detached' })
+    const revoked = await reader.request.post('/api/v1/shares/resolve', { data: { token } })
+    if (![404, 410].includes(revoked.status())) throw new Error('still resolves')
+    await button(page, 'Open').click()
+    await page.getByText('Read-only snapshot', { exact: true }).waitFor()
+    await button(page, 'Launch Demo').click()
+    await assertRoute(page)
+    phase = 'delete'
+    await tab(page, 'Saved')
+    await button(page, 'Delete').click()
+    await button(page, 'Confirm delete').click()
+    await page.getByText(/No snapshots/).waitFor()
+    created = undefined
+  } catch {
+    throw new Error(
+      'Transfer test failed during ' + phase + '. Details withheld to avoid recording credentials.',
+    )
+  } finally {
+    if (created) {
+      await page.request.delete('/api/v1/scenarios/' + created.snapshot.id, {
+        headers: { Authorization: 'Bearer ' + created.ownerKey },
+      })
+    }
+    await reader.close()
+    await page.close()
+  }
+})
+
+test('explicit consent for a non-demo origin, malformed code, expired link and incompatible dataset', async ({
+  page,
+}) => {
+  await open(page)
+  await page.getByRole('button', { name: /Choose origin/ }).click()
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: /Gate No 2/ })
+    .click()
+  await button(page, 'Share walk').click()
+  await expect(button(page, 'Create read-only link')).toBeDisabled()
+  await page.getByLabel('Include my selected locations').check()
+  await expect(button(page, 'Create read-only link')).toBeEnabled()
+  await button(page, 'Close').click()
+  await tab(page, 'Saved')
+  await button(page, 'Open shared snapshot').click()
+  const dialog = page.getByRole('dialog')
+  const submit = () => dialog.getByRole('button', { name: 'Open shared snapshot' }).click()
+  await page.getByLabel('Share code or link').fill('https://invalid.example/share#wrong')
+  await submit()
+  await expect(dialog).toContainText('43-character')
+  let expired = true
+  await page.route('**/api/v1/shares/resolve', (route) =>
+    route.fulfill(
+      expired
+        ? { status: 410, json: { error: { message: 'This share expired.' } } }
+        : {
+            json: {
+              meta: { source: 'local', scenarioVersion: 1, calculationId: 'mock' },
+              data: { datasetVersion: area.datasetVersion + '-mismatch' },
+            },
+          },
+    ),
+  )
+  await page.getByLabel('Share code or link').fill('x'.repeat(43))
+  await submit()
+  await expect(dialog).toContainText('expired')
+  expired = false
+  await submit()
+  await expect(dialog).toContainText('different map')
+  await button(page, 'Close').click()
+})
+
+test('public-only PWA caches the pristine demo, works after an offline reload and can be cleared', async ({
+  page,
+  context,
+}) => {
+  await open(page)
+  await page.evaluate(() => navigator.serviceWorker.ready)
+  await button(page, 'More detour').click()
+  await button(page, 'Settings').click()
+  await button(page, 'Save public demo').click()
+  await page.getByText(/Public demo saved/).waitFor()
+  await button(page, 'Done').click()
+  const keys = await page.evaluate(async () => {
+    const cacheNames = await caches.keys()
+    return Promise.all(
+      cacheNames.map(async (name) => ({
+        name,
+        paths: (await (await caches.open(name)).keys()).map((r) => new URL(r.url).pathname),
+      })),
+    )
+  })
+  expect(
+    keys.every((k) => k.paths.every((p) => !p.startsWith('/api/') && !p.includes('/share'))),
+  ).toBe(true)
+  await context.setOffline(true)
+  await page.reload()
+  await expect(page.getByRole('alert')).toContainText('Offline')
+  const notices = await page.evaluate(async () => (await fetch('/NOTICES.txt')).text())
+  for (const term of ['Inter Project', 'Space Grotesk', 'JetBrains', 'Gary Court', 'OpenStreetMap'])
+    expect(notices).toContain(term)
+  await assertRoute(page)
+  await expect(page.getByRole('spinbutton')).toHaveValue('3')
+  await expect(page.getByRole('spinbutton')).toBeDisabled()
+  await tab(page, 'Twin')
+  await button(page, 'Winterverse').click()
+  await expect(page.locator('.winter-summary')).toBeVisible()
+  await expect(page.locator('.source-note')).toContainText('Offline copy')
+  await shot(page, 'offline')
+  await tab(page, 'Thermal')
+  await page.getByText(/Grid readings/).waitFor()
+  await context.setOffline(false)
+  await page.locator('.network-warning').waitFor({ state: 'hidden' })
+  await button(page, 'Settings').click()
+  await button(page, 'Clear demo').click()
+  await expect(button(page, 'Save public demo')).toBeVisible()
+  expect(await page.evaluate(() => caches.has('helios-public-demo-v1'))).toBe(false)
+})

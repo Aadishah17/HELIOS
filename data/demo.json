@@ -1,0 +1,43 @@
+{
+  "demo": {
+    "departure": "2026-12-17T08:00:00+05:30",
+    "edits": [],
+    "weather": {
+      "cloudPct": 0.0,
+      "windMps": 1.0,
+      "humidityPct": 45.0,
+      "airC": 12.0,
+      "fogPct": 0.0
+    },
+    "origin": [
+      77.2207506,
+      28.6336414
+    ],
+    "destination": [
+      77.2189787,
+      28.6307185
+    ],
+    "speedMps": 1.35,
+    "preference": "sunniest",
+    "detour": {
+      "unit": "minutes",
+      "value": 3.0
+    },
+    "spacingM": 5.0
+  },
+  "parcel": {
+    "id": "tower",
+    "center": [
+      77.2203499,
+      28.630039
+    ],
+    "widthM": 14.0,
+    "lengthM": 11.0,
+    "heightM": 52.0,
+    "rotationDeg": 18.0
+  },
+  "inspection": [
+    77.2188978,
+    28.6308691
+  ]
+}

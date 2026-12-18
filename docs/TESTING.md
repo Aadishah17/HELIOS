@@ -1,0 +1,89 @@
+# Release verification
+
+Checked locally on 18 December 2026 with dataset `cp-20261217-22da7a62cc`, API schema 1.1.0, calculation model 1.1.1 and simulation `winterverse-1.0.0`. The public reference departs at 08:00 IST on 17 December. The calculation timestamp is a separate field.
+
+## What ran
+
+| Surface | Result | Scope |
+|---|---|---|
+| Python service | 136 passed, 95.16% statement and branch coverage combined | Python 3.12.10 on Windows x64, pinned hash-checked environment, deprecations treated as errors |
+| API | 23 operations, 93 schemas, 13 exported responses and 7 supplemental responses | [OpenAPI review](API.md) and caller examples. No incompatible annotated wire changes. Generic 69.5 D and 25 warnings remain on the supplementary guide. |
+| Geographic and numerical audits | Four districts reviewed, 80 comparisons, 401 trial sites, 22 valid placements | [Source study](DATA_SOURCES.md), [site scan](evidence/site-selection.json) and [independent audit](../contracts/acceptance-v1.json) |
+| Winterverse | 14 sensitivity scenarios and 1,200 seeded pairs with and without fog | [Accounting rules](WINTERVERSE.md), [scenario sweep](evidence/winter-sensitivity.json) and [parameter extremes](../backend/tests/test_winter_sweep.py) |
+| Parallel calculations | 48 concurrent ray windows in six worker threads, 36 matched pairs over HTTP and 10 warm repeats | [HTTP evidence](evidence/concurrency.json). All 82 trace IDs distinct. The 72 parallel requests completed within 4.972 seconds each in this run. The warm route median was 15.42 ms. |
+| Web | Production build, generated types, type check, formatting, ESLint, 42 unit tests and 15 Chromium flows passed | [Screenshots and timings](WEB.md). Nine axe audits with no findings for the selected rules. Unit instrumentation alone covered 58.29% of statements, excluding real GPU interaction from its observations. |
+| Native Android | Debug and test APKs built, 20 JVM tests passed, lint clean, 9 regular connected tests passed | [API 37 emulator evidence](ANDROID.md). Four opt-in methods were skipped by the regular run and exercised separately through two service tests and two-way QR checks. APK signature v2 and 16 KiB alignment passed. |
+| AWS tooling | SAM validation, cfn-lint, 45 tests and 84% combined coverage | [Setup and exact commands](AWS_SETUP.md), [runtime report](evidence/aws/sam-local-runtime.txt), [image suite](evidence/aws/image-suite.json). Local Linux container and native Windows handler each exercised 30 requests across 23 operations. |
+| Build hygiene | Ruff, strict mypy for 15 modules, Bandit, npm audit and pip-audit passed | No known advisories returned by the service and web dependency checks at verification. [Threat model](SECURITY.md) and [CI definition](../.github/workflows/verify.yml). actionlint 1.7.12 passed locally. |
+
+A clean copy was materialised from the Git index outside the checkout. It had no existing Python or npm installation, Android project cache, local settings, credentials or untracked demo assets. The system SDK, package download caches, debug signing environment and installed browser were available. Rebuilt the client with Node 26.3.1 and npm 11.17, created a fresh locked Python environment, checked development and production proxy startup and ran Gradle with `--no-build-cache` under JBR 25. All 90 Gradle tasks executed. The host SDK has an incomplete optional NDK 28.2.13676358 installation. Gradle warned about its missing source.properties. The project uses prebuilt libraries and completed assembly, lint, signature and alignment checks. The APK is debug signed and builds may differ byte-for-byte across workspaces.
+
+## Reproduce
+
+Follow [the setup](../README.md) through the production build. In a fresh PowerShell terminal at the repository root run the checks below. On POSIX, activate `.venv/bin/activate` and use `PYTHONPATH=backend:.`. Stop any running launcher before testing the ports.
+
+```powershell
+$env:Path = "$PWD\.venv\Scripts;$env:Path"
+$env:PYTHONPATH = "backend;."
+$env:PYTHONUTF8 = "1"
+$env:OPENBLAS_NUM_THREADS = "1"
+$env:AWS_EC2_METADATA_DISABLED = "true"
+ruff check --config backend/pyproject.toml backend/helios backend/tests scripts infrastructure
+ruff format --check --config backend/pyproject.toml backend/helios backend/tests scripts
+ruff format --check infrastructure
+mypy --config-file backend/pyproject.toml backend/helios
+python -m bandit -q -r backend/helios
+python -m pip_audit --disable-pip --no-deps -r backend/requirements-dev.txt
+python -W error::DeprecationWarning -m pytest backend/tests -q --cov=backend/helios --cov-branch --cov-fail-under=90
+python -m scripts.export_contracts --check
+python -m scripts.describe_api --check
+python -m scripts.validate_data --check
+python -m scripts.scan_demo --check
+python -m scripts.verify_walk --check
+python -m scripts.winter_sensitivity --check
+python -m scripts.serve --check
+python -m scripts.serve --preview --check
+```
+
+Start `python -m scripts.serve --api-only` in its own terminal. Then run the browser checks in the prepared Python environment.
+
+```powershell
+Set-Location web
+npm audit
+npm run contract
+git diff --exit-code -- src/api-schema.d.ts
+npm run typecheck
+npm run lint
+npm run format:check
+npm run test:coverage
+npm run build
+npx --no-install playwright install chromium
+npm run e2e
+Set-Location ..
+```
+
+Stop the API-only launcher and start `python -m scripts.serve --preview`. Use a dedicated local session for the next group. The rate budget is 240 requests per minute per address. Both simultaneous runners and a fast clean run exhausted it and returned HTTP 429. CI separates these groups and the browser fixture spaces cases according to recent request volume. The final run passed all 15 cases. The tests use only public demo coordinates.
+
+```powershell
+node scripts/handoff.cjs --preview --browser-only
+node scripts/handoff.cjs --preview --browser-only --cold-wave
+python -m scripts.check_concurrency
+```
+
+Follow [the Android instructions](ANDROID.md) to install the debug app and test package on a disposable emulator. Use the same API. Run each handoff again without `--browser-only`. Add `--record` only to deliberately refresh a report. Use [AWS setup](AWS_SETUP.md) for the separate SAM toolchain and local image checks.
+
+## Acceptance observations
+
+1. **Walking budget.** Independent geodesics, path enumeration and solar rays cover 598 walks, 104,254 sample visits and 9,604 distinct timed rays. The selected walk gains 234.7367 s of modelled direct sun for 86.8301 s extra walking. Zero detour returns a fastest walk. The measured examples remain subject to [map limitations](LIMITATIONS.md).
+2. **Skyline.** A 52 m building at the public parcel changes the probe from sun to shade in [both renderers](evidence/web/shadow-probe.json). A fixed route loses 25.1597 s. Re-optimising can find a longer, sunnier walk. Undo and reset restore the unedited scene. The cold-wave example uses 50 storeys at an assumed 3.2 m each.
+3. **One study.** Both clients show simulated electricity and heating, shelter flow, vehicle delay and the lagged response to unmet heat. The 24-hour cold-wave study reaches 13 constrained hours and approximately 169 occupants out of 180. With capacity 120 a queue appears. Fog alone delays arrivals without rotating shadows or changing heat demand. Compare [three matched trajectories](evidence/winter-sensitivity.json).
+4. **Cross-device.** [Browser 52 m](evidence/browser-loopback.json) and [browser cold wave](evidence/browser-loopback-cold-wave.json) use independent contexts. [Native 52 m](evidence/emulator-roundtrip.json) and [native cold wave](evidence/emulator-roundtrip-cold-wave.json) pass the rendered QR to the Android decoder through private test storage. The clients compare the stored route, all 188 ordered steps, version, time, hourly data and totals. Android sends a new Lens selection back. The browser opens 09:40 inside 09:35:11–09:44:57 IST. Reset, deletion and invalidation are checked. No token or original photo appears in the reports. A clean emulator attempt timed out after Lens reconstruction and an initial QR read failed. Disabled emulator animations and allowed the decoder to retry at larger integer scales. Both final transfers passed on the clean debug APK. The cause of the transient timeout was not isolated.
+5. **Recovery.** Coverage includes stale versions, expiry, owner-only actions, revocation, malformed links, camera refusal, approximate location, rotation, cache restore, radio loss, manual code fallback, public-place navigation, invalid calibration, morning and afternoon ambiguity, night, unreachable paths and WebGL fallback. See the platform guides for differences between automated and manual checks.
+6. **Concurrency.** A Windows service process terminated in the geometry intersection predicate during overlapping route work. Changed the ray test to operate on request-local lines and stopped attaching mutable prepared indexes to shared footprint and boundary objects. [The regression](../backend/tests/test_physics.py) checks both cached skylines, unchanged preparation state and identical classifications. A subsequent live study and the overlapping HTTP workload passed. Rebuilt the Lambda image and reran the isolated tests. These checks do not establish a sustained production load limit.
+
+## Remaining checks
+
+- [ ] A physical Android device for GPS, compass, optical QR capture, camera calibration, TalkBack and sustained frame pacing. Emulator measurements include missed deadlines. Desktop software rendering missed 60 frames/s. Full Chromium submitted frames faster than display refresh. See [performance definitions](WEB.md).
+- [ ] An authorised AWS account and region, approved spend and deployed client origins for a real request correlated to Lambda, S3, DynamoDB, API Gateway, CloudWatch, budget notifications and teardown. Current evidence is local or emulated.
+- [ ] Owned HTTPS domain and actual app-signing certificate for verified App Links. Release signing keys remain outside this repository.
+- [ ] Hosted CI, public browser and assistive technology validation. GitHub-hosted jobs, event check-in, public repository, video publishing and submission remain unexecuted. See the [entrant checklist](SUBMISSION.md).

@@ -1,0 +1,12 @@
+astral==3.2
+fastapi==0.168.1
+mangum==0.22.0
+networkx==3.7
+numpy==2.5.5
+opencv-python-headless==5.1.0.95
+pydantic==2.14.4
+pyproj==3.8.0
+shapely==2.2.0
+tzdata==2026.6
+boto3==1.45.2
+uvicorn==0.58.0

@@ -1,0 +1,74 @@
+{
+  "datasetVersion": "cp-20261217-22da7a62cc",
+  "retrieved": "2026-12-17",
+  "osmTimestamp": "2026-12-17T10:24:21Z",
+  "attribution": "© OpenStreetMap contributors, ODbL 1.0",
+  "license": "https://opendatacommons.org/licenses/odbl/1-0/",
+  "endpoint": "https://overpass-api.de/api/interpreter",
+  "query": "raw/connaught-place.overpassql",
+  "raw": {
+    "path": "raw/connaught-place-20261217.json.gz",
+    "sha256": "4bdc1da0925fb82d736a1e077b7632ce6b4d353136204c3bcbb0a203d5e5a0ac",
+    "uncompressedSha256": "4b4e3b664d4140857d52ab596afd45006afd385409341283fb9b1db7daf761bd"
+  },
+  "processed": {
+    "path": "processed/area.json.gz",
+    "sha256": "f994faedabdedaec6b44f57151310d3209944b2a6b55864cdd7d7a60438d1dc8",
+    "bytes": 288724
+  },
+  "crs": "WGS84 local azimuthal equidistant, lon_0=77.21945 lat_0=28.6328",
+  "bounds": [
+    77.2127006,
+    28.6268447,
+    77.2262001,
+    28.6387549
+  ],
+  "coverage": [
+    77.2066,
+    28.62145,
+    77.2323,
+    28.64415
+  ],
+  "stats": {
+    "coreWidthM": 1320.0,
+    "coreKm2": 1.7424000000000002,
+    "heightSourcesCore": {
+      "levels": 109,
+      "fallback": 297,
+      "category": 33,
+      "recorded": 1
+    },
+    "buildingPolygons": 1791,
+    "heightSourcesBuffered": {
+      "levels": 178,
+      "fallback": 1544,
+      "category": 65,
+      "recorded": 4
+    },
+    "pedestrianEdges": 3304,
+    "pedestrianNodes": 3269,
+    "connectedNodes": 534,
+    "connectedNodesCore": 390,
+    "components": 153,
+    "corePlaces": 97,
+    "publicSeatsOrParkPoints": 36,
+    "networkFeatures": 2657
+  },
+  "floorsM": 3.2,
+  "categoryM": {
+    "commercial": 12.8,
+    "retail": 9.6,
+    "office": 19.2,
+    "apartments": 12.8,
+    "school": 9.6,
+    "residential": 9.6,
+    "house": 6.4,
+    "hotel": 16.0,
+    "roof": 3.2,
+    "toilets": 3.2,
+    "kiosk": 3.2,
+    "shed": 3.2,
+    "hut": 3.2
+  },
+  "defaultM": 9.6
+}
