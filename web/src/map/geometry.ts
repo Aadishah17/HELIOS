@@ -106,6 +106,13 @@ export function outdoorPoint(building: Building, buildings: Buildings, inspectio
 export function visibleRoutes(comparison?: Comparison): Route[] {
   if (!comparison?.routes.length) return []
   const fastest = comparison.routes[0]!
+  if (comparison.winterWalk) {
+    const sunny = comparison.routes.find(
+      (route) =>
+        route.preference === 'sunniest' && route.id === comparison.winterWalk?.sunnierRouteId,
+    )
+    return sunny ? [fastest, sunny] : [fastest]
+  }
   const choice = selected(comparison)!
   if (choice.preference === 'fastest') {
     const alt = comparison.routes.find((r) => r.id !== fastest.id && r.preference === 'sunniest')

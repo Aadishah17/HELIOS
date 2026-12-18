@@ -51,6 +51,13 @@ def invoke(path, body=None):
     return response["statusCode"], result
 
 
+def test_winter_walk_lambda_adapter(walk):
+    status, result = invoke("routes/compare", {**walk, "winterWalk": {"weatherScenario": "fog"}})
+    assert status == 200 and result["meta"]["source"] == "local"
+    assert result["data"]["winterWalk"]["reasonCode"] == "FOG"
+    assert result["data"]["recommended"] == "fastest"
+
+
 @pytest.fixture
 def storage(monkeypatch):
     with mock_aws():

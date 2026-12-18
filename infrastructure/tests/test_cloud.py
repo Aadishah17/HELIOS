@@ -479,6 +479,53 @@ class Hosting(unittest.TestCase):
             cloud.upload(service, "app", "main", b"test")
         service.start_deployment.assert_not_called()
 
+    def test_retry_only_identical_uploads(self):
+        service = Mock()
+        url = "https://hosting.s3.amazonaws.com/test?signature=private"
+        service.create_deployment.return_value = {"jobId": "one", "zipUploadUrl": url}
+        service.get_job.return_value = {"job": {"summary": {"status": "SUCCEED"}}}
+        with (
+            patch.object(cloud.requests, "Session") as session,
+            patch.object(cloud.time, "sleep"),
+        ):
+            client = session.return_value.__enter__.return_value
+            client.put.side_effect = [
+                cloud.requests.Timeout(url),
+                Mock(status_code=503),
+                Mock(status_code=200),
+            ]
+            cloud.upload(service, "app", "main", b"package")
+            self.assertEqual(
+                client.put.call_args_list,
+                [call(url, data=b"package", allow_redirects=False, timeout=(20, 120))]
+                * 3,
+            )
+        service.create_deployment.assert_called_once()
+        service.start_deployment.assert_called_once()
+
+    def test_failure_is_bounded_and_does_not_disclose_upload_url(self):
+        for failure, count in [
+            (cloud.requests.Timeout("private"), 3),
+            (cloud.requests.exceptions.SSLError("private"), 1),
+            (Mock(status_code=403), 1),
+        ]:
+            service = Mock()
+            service.create_deployment.return_value = {
+                "jobId": "one",
+                "zipUploadUrl": "https://hosting.s3.amazonaws.com/test?signature=private",
+            }
+            with (
+                patch.object(cloud.requests, "Session") as session,
+                patch.object(cloud.time, "sleep"),
+            ):
+                client = session.return_value.__enter__.return_value
+                client.put.side_effect = [failure] * count
+                with self.assertRaises(SystemExit) as error:
+                    cloud.upload(service, "app", "main", b"package")
+                self.assertNotIn("private", str(error.exception))
+                self.assertEqual(client.put.call_count, count)
+                service.start_deployment.assert_not_called()
+
     def test_upload_and_wait(self):
         service = Mock()
         service.create_deployment.return_value = {

@@ -159,6 +159,13 @@ class Detour(Wire):
         return self
 
 
+type WeatherScenario = Literal["clear", "fog"]
+
+
+class WinterWalk(Wire):
+    weather_scenario: WeatherScenario = "clear"
+
+
 class Walk(Scene):
     origin: Coord
     destination: Coord
@@ -166,6 +173,7 @@ class Walk(Scene):
     preference: Preference
     detour: Detour
     spacing_m: StrictFloat = Field(ge=2, le=20)
+    winter_walk: WinterWalk | None = Field(default=None, exclude_if=lambda value: value is None)
 
 
 class Area(Wire):
@@ -297,6 +305,18 @@ class Route(Wire):
     segments: list[Segment]
 
 
+class WinterDecision(Wire):
+    weather_scenario: WeatherScenario
+    fastest_route_id: str
+    sunnier_route_id: str | None
+    recommended_route_id: str
+    reason_code: Literal[
+        "SUN_GAIN", "FOG", "NIGHT", "NO_ALTERNATIVE", "SAME_PATH", "NO_GAIN", "INCOMPLETE"
+    ]
+    reason: str
+    coverage_warnings: list[str]
+
+
 class Comparison(Wire):
     routes: list[Route]
     recommended: Preference
@@ -304,6 +324,7 @@ class Comparison(Wire):
     budget_seconds: float
     daylight: bool
     explanation: str
+    winter_walk: WinterDecision | None = Field(default=None, exclude_if=lambda value: value is None)
 
 
 class PointRequest(Wire):

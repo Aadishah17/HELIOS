@@ -598,6 +598,7 @@ export interface components {
             daylight: boolean;
             /** Explanation */
             explanation: string;
+            winterWalk?: components["schemas"]["WinterDecision"] | null;
         };
         /** Control */
         Control: {
@@ -1290,6 +1291,7 @@ export interface components {
             detour: components["schemas"]["Detour"];
             /** Spacingm */
             spacingM: number;
+            winterWalk?: components["schemas"]["WinterWalk"] | null;
         };
         /** Weather */
         Weather: {
@@ -1300,6 +1302,27 @@ export interface components {
             /** Airc */
             airC: number;
             fogPct: components["schemas"]["Percent"];
+        };
+        /** @enum {string} */
+        WeatherScenario: "clear" | "fog";
+        /** WinterDecision */
+        WinterDecision: {
+            weatherScenario: components["schemas"]["WeatherScenario"];
+            /** Fastestrouteid */
+            fastestRouteId: string;
+            /** Sunnierrouteid */
+            sunnierRouteId: string | null;
+            /** Recommendedrouteid */
+            recommendedRouteId: string;
+            /**
+             * Reasoncode
+             * @enum {string}
+             */
+            reasonCode: "SUN_GAIN" | "FOG" | "NIGHT" | "NO_ALTERNATIVE" | "SAME_PATH" | "NO_GAIN" | "INCOMPLETE";
+            /** Reason */
+            reason: string;
+            /** Coveragewarnings */
+            coverageWarnings: string[];
         };
         /** WinterHour */
         WinterHour: {
@@ -1496,6 +1519,11 @@ export interface components {
             vehicleDelayHours: number;
             /** Constrainedhours */
             constrainedHours: number;
+        };
+        /** WinterWalk */
+        WinterWalk: {
+            /** @default clear */
+            weatherScenario: components["schemas"]["WeatherScenario"];
         };
     };
     responses: never;

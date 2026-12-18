@@ -139,4 +139,6 @@ adb -e install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.
 adb -e shell am instrument -w -e class dev.helios.walk.CloudRouteTest -e cloudRoute true -e expectedApi "$env:HELIOS_DEBUG_ORIGIN/api/v1/" -e expectedRoute walk-4204a85daea0de61 dev.helios.walk.test/androidx.test.runner.AndroidJUnitRunner
 ```
 
+For a deployment with Winter Walk, add `-e winterWalk true` before the instrumentation runner name. The same test sends Clear and Fog through Retrofit, requires both route lists to match the legacy response, checks the selected preferences and returns both calculation IDs. This exercises contract compatibility. The mode selector is on the web.
+
 Keep manual code entry available until the release signing certificate is associated with the web origin. This APK uses the local debug signature.

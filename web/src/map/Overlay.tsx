@@ -90,7 +90,8 @@ export default function Overlay({
   width: number
   height: number
 }) {
-  const { walk, comparison, page, discovery } = useData()
+  const { walk, displayComparison, comparison: current, page, discovery } = useData()
+  const comparison = displayComparison ?? current
   const area = useSpace((s) => s.area)
   const layers = useSpace((s) => s.layers)
   const frozen = useLocked()
@@ -148,7 +149,9 @@ export default function Overlay({
         })}
         {tags.map(({ x, y }, i) => {
           const r = routes[i]!
-          const text = names[r.preference] + '  ' + minutes(r.durationSeconds)
+          const name =
+            comparison?.winterWalk && r.preference === 'sunniest' ? 'Sunnier' : names[r.preference]
+          const text = name + '  ' + minutes(r.durationSeconds)
           const size = 26 + text.length * 6.8
           return (
             <g

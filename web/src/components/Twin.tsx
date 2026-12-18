@@ -23,6 +23,7 @@ import { datePart, duration, minutes, pointString, selected, setMinute, wallTime
 import type { Edit, Weather as Conditions } from '../contracts'
 import { IconButton, Loading, Warning } from '../ui'
 import PointView from './PointView'
+import WinterWalkPanel from './WinterWalkPanel'
 import Weather from './Weather'
 import { inside, shifted } from '../map/geometry'
 
@@ -418,6 +419,7 @@ export default function Twin({ explore }: { explore: boolean }) {
         </div>
       )}
       <Reconstruction />
+      {!explore && walk.winterWalk && <WinterWalkPanel />}
       {winter ? (
         <Winterverse />
       ) : (

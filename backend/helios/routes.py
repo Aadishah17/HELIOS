@@ -16,7 +16,17 @@ import shapely as sg
 from . import ROUTE_ID_VERSION
 from .district import District, district
 from .geo import Coord, lnglat
-from .models import Comparison, Line, Preference, Problem, Route, Segment, Walk
+from .models import (
+    Comparison,
+    Line,
+    Preference,
+    Problem,
+    Route,
+    Segment,
+    Walk,
+    WinterDecision,
+    WinterWalk,
+)
 from .results import result_cache
 from .shadows import NIGHT, SHADE, STATES, SUN, UNKNOWN, Sky, checked_sky
 from .solar import angles
@@ -30,6 +40,7 @@ MAX_SEARCH_STATES = 24_000
 MAX_SAMPLE_VISITS = 240_000
 MAX_WALK_M = 3500.0
 MAX_SAMPLES = 3000
+WINTER_LIMIT_SECONDS = 180.0
 PREFERENCES: tuple[Preference, ...] = ("fastest", "sunniest", "shaded", "balanced")
 
 
@@ -102,13 +113,26 @@ def options(city: District, walk: Walk) -> tuple[list[Path], float, bool]:
         if limit.unit == "minutes"
         else best_distance / walk.speed_mps * limit.value / 100
     )
-    cap = min(MAX_WALK_M, best_distance + added * walk.speed_mps)
+    if walk.winter_walk:
+        added = min(added, WINTER_LIMIT_SECONDS)
+    # Allow for metre conversion noise during enumeration only. The unrounded
+    # time subtraction below is authoritative, including exactly 180 seconds.
+    slack = 1e-7 if walk.winter_walk else 0.0
+    cap = min(MAX_WALK_M, best_distance + added * walk.speed_mps + slack)
+
+    def eligible(paths: list[Path]) -> list[Path]:
+        ordered = sorted(paths, key=lambda p: (distance(graph, p), p))
+        if not walk.winter_walk:
+            return ordered
+        baseline = distance(graph, ordered[0]) / walk.speed_mps
+        return [p for p in ordered if distance(graph, p) / walk.speed_mps - baseline <= added]
+
     if angles(walk.departure)[1] <= 0:
         return [fastest], added, False
     db, pb = nx.single_source_dijkstra(graph, b, cutoff=MAX_WALK_M, weight="distance")
     prefix, exhaustive = enumerate_within(graph, a, b, db, cap, walk.spacing_m)
     if exhaustive and prefix:
-        return sorted(prefix, key=lambda p: (distance(graph, p), p)), added, True
+        return eligible(prefix), added, True
     # Select diversity against a fixed horizon first, then apply the budget.
     # This keeps a larger allowance from evicting a previous diverse winner.
     results: dict[Path, float] = {fastest: best_distance}
@@ -155,7 +179,7 @@ def options(city: District, walk: Walk) -> tuple[list[Path], float, bool]:
         used.update(unseen.pop(winner))
         chosen.append(winner)
     feasible = set(prefix).union(p for p in chosen if results[p] <= cap)
-    return sorted(feasible, key=lambda p: (distance(graph, p), p)), added, False
+    return eligible(list(feasible)), added, False
 
 
 @dataclass(frozen=True)
@@ -312,6 +336,65 @@ def select(measurements: list[Measured], pref: Preference, summer: bool) -> Meas
     return min(measurements, key=lambda m: (-round(fraction(m), 12), m.duration, m.path))
 
 
+def winter_decision(
+    mode: WinterWalk, routes: list[Route], count: int, exhaustive: bool, budget: float
+) -> WinterDecision:
+    """Apply the weather policy after ranking. Never modify measured routes."""
+    fast = routes[0]
+    sun = next((r for r in routes if r.preference == "sunniest"), None)
+    warnings = []
+    if sun and not exhaustive:
+        warnings.append("Search was bounded. A better walk may exist.")
+    incomplete = fast.unknown_seconds > 0 or (sun is not None and sun.unknown_seconds > 0)
+    if incomplete:
+        warnings.append("Some shadow rays leave the mapped area. Unknown time earns no sun credit.")
+    alternative = None
+    selected_id = fast.id
+    if sun is None:
+        code, reason = (
+            "NIGHT",
+            "The sun is below the horizon at departure, so take the fastest walk.",
+        )
+    elif count == 1 or sun.duration_seconds - fast.duration_seconds > min(
+        budget, WINTER_LIMIT_SECONDS
+    ):
+        code, reason = "NO_ALTERNATIVE", "No other walk was found within the time limit."
+    elif sun.id == fast.id:
+        code, reason = "SAME_PATH", "The fastest walk already ranks first for direct sunlight."
+    elif sun.sun_seconds <= fast.sun_seconds:
+        code, reason = (
+            "NO_GAIN",
+            "The alternative adds no modelled sunlight, so take the fastest walk.",
+        )
+    else:
+        alternative = sun.id
+        if incomplete:
+            code, reason = (
+                "INCOMPLETE",
+                "Incomplete coverage makes the sunlight gain uncertain, so take the fastest walk.",
+            )
+        elif mode.weather_scenario == "fog":
+            code, reason = (
+                "FOG",
+                "Take the fastest walk because fog may prevent the extra direct sunlight.",
+            )
+        else:
+            selected_id = sun.id
+            code, reason = (
+                "SUN_GAIN",
+                "Take the sunnier walk for more modelled direct sun within your time limit.",
+            )
+    return WinterDecision(
+        weather_scenario=mode.weather_scenario,
+        fastest_route_id=fast.id,
+        sunnier_route_id=alternative,
+        recommended_route_id=selected_id,
+        reason_code=code,
+        reason=reason,
+        coverage_warnings=warnings,
+    )
+
+
 @result_cache(maxsize=24)
 def compare(walk: Walk) -> Comparison:
     city = district()
@@ -326,7 +409,12 @@ def compare(walk: Walk) -> Comparison:
     routes = [m.route(walk, p, fast) for m, p in zip(chosen, prefs, strict=True)]
     rec = walk.preference if daylight else "fastest"
     same = next(r for r in routes if r.preference == rec).id == routes[0].id
-    if not daylight:
+    decision = None
+    if walk.winter_walk:
+        decision = winter_decision(walk.winter_walk, routes, len(data), exhaustive, added)
+        rec = "sunniest" if decision.recommended_route_id != routes[0].id else "fastest"
+        reason = decision.reason
+    elif not daylight:
         reason = "Nighttime. Only the fastest walk is available while the sun is below the horizon."
     elif len(paths) == 1:
         reason = "Only one walk was found within budget. Sun percentage uses the full walk time."
@@ -349,6 +437,7 @@ def compare(walk: Walk) -> Comparison:
             reason += " A mapped path enters a building footprint. Check access and covered sections on site."
             break
     return Comparison(
+        winter_walk=decision,
         routes=routes,
         recommended=rec,
         candidate_count=len(data),

@@ -1,0 +1,291 @@
+{
+  "request": {
+    "areaId": "connaught-place",
+    "datasetVersion": "cp-20261217-22da7a62cc",
+    "departure": "2026-12-17T08:00:00+05:30",
+    "zone": "Asia/Kolkata",
+    "edits": [],
+    "weather": {
+      "cloudPct": 0.0,
+      "windMps": 1.0,
+      "humidityPct": 45.0,
+      "airC": 12.0,
+      "fogPct": 0.0
+    },
+    "origin": [
+      77.2207506,
+      28.6336414
+    ],
+    "destination": [
+      77.2189787,
+      28.6307185
+    ],
+    "speedMps": 1.35,
+    "preference": "sunniest",
+    "detour": {
+      "unit": "minutes",
+      "value": 3.0
+    },
+    "spacingM": 5.0,
+    "winterWalk": {}
+  },
+  "cases": [
+    {
+      "localTime": "08:00",
+      "weatherScenario": "clear",
+      "demoTower": false,
+      "decision": {
+        "weatherScenario": "clear",
+        "fastestRouteId": "walk-705b7200d857e6fe",
+        "sunnierRouteId": "walk-4204a85daea0de61",
+        "recommendedRouteId": "walk-4204a85daea0de61",
+        "reasonCode": "SUN_GAIN",
+        "reason": "Take the sunnier walk for more modelled direct sun within your time limit.",
+        "coverageWarnings": []
+      },
+      "routes": [
+        {
+          "id": "walk-705b7200d857e6fe",
+          "preference": "fastest",
+          "durationSeconds": 364.6467712876431,
+          "sunSeconds": 178.6347149272299,
+          "shadeSeconds": 186.0120563604132,
+          "unknownSeconds": 0.0,
+          "nightSeconds": 0.0,
+          "addedSeconds": 0.0,
+          "gainedSunSeconds": 0.0
+        },
+        {
+          "id": "walk-4204a85daea0de61",
+          "preference": "sunniest",
+          "durationSeconds": 451.4768427347256,
+          "sunSeconds": 413.3714411555065,
+          "shadeSeconds": 38.10540157921913,
+          "unknownSeconds": 0.0,
+          "nightSeconds": 0.0,
+          "addedSeconds": 86.8300714470825,
+          "gainedSunSeconds": 234.73672622827658
+        }
+      ]
+    },
+    {
+      "localTime": "08:00",
+      "weatherScenario": "fog",
+      "demoTower": false,
+      "decision": {
+        "weatherScenario": "fog",
+        "fastestRouteId": "walk-705b7200d857e6fe",
+        "sunnierRouteId": "walk-4204a85daea0de61",
+        "recommendedRouteId": "walk-705b7200d857e6fe",
+        "reasonCode": "FOG",
+        "reason": "Take the fastest walk because fog may prevent the extra direct sunlight.",
+        "coverageWarnings": []
+      },
+      "routes": [
+        {
+          "id": "walk-705b7200d857e6fe",
+          "preference": "fastest",
+          "durationSeconds": 364.6467712876431,
+          "sunSeconds": 178.6347149272299,
+          "shadeSeconds": 186.0120563604132,
+          "unknownSeconds": 0.0,
+          "nightSeconds": 0.0,
+          "addedSeconds": 0.0,
+          "gainedSunSeconds": 0.0
+        },
+        {
+          "id": "walk-4204a85daea0de61",
+          "preference": "sunniest",
+          "durationSeconds": 451.4768427347256,
+          "sunSeconds": 413.3714411555065,
+          "shadeSeconds": 38.10540157921913,
+          "unknownSeconds": 0.0,
+          "nightSeconds": 0.0,
+          "addedSeconds": 86.8300714470825,
+          "gainedSunSeconds": 234.73672622827658
+        }
+      ]
+    },
+    {
+      "localTime": "09:00",
+      "weatherScenario": "clear",
+      "demoTower": false,
+      "decision": {
+        "weatherScenario": "clear",
+        "fastestRouteId": "walk-705b7200d857e6fe",
+        "sunnierRouteId": "walk-5b645ad82c0b0a24",
+        "recommendedRouteId": "walk-5b645ad82c0b0a24",
+        "reasonCode": "SUN_GAIN",
+        "reason": "Take the sunnier walk for more modelled direct sun within your time limit.",
+        "coverageWarnings": []
+      },
+      "routes": [
+        {
+          "id": "walk-705b7200d857e6fe",
+          "preference": "fastest",
+          "durationSeconds": 364.6467712876431,
+          "sunSeconds": 360.4208277805659,
+          "shadeSeconds": 4.225943507077437,
+          "unknownSeconds": 0.0,
+          "nightSeconds": 0.0,
+          "addedSeconds": 0.0,
+          "gainedSunSeconds": 0.0
+        },
+        {
+          "id": "walk-5b645ad82c0b0a24",
+          "preference": "sunniest",
+          "durationSeconds": 443.23283609680743,
+          "sunSeconds": 439.9723735183246,
+          "shadeSeconds": 3.2604625784827066,
+          "unknownSeconds": 0.0,
+          "nightSeconds": 0.0,
+          "addedSeconds": 78.58606480916433,
+          "gainedSunSeconds": 79.55154573775872
+        }
+      ]
+    },
+    {
+      "localTime": "08:30",
+      "weatherScenario": "clear",
+      "demoTower": false,
+      "decision": {
+        "weatherScenario": "clear",
+        "fastestRouteId": "walk-705b7200d857e6fe",
+        "sunnierRouteId": "walk-4204a85daea0de61",
+        "recommendedRouteId": "walk-4204a85daea0de61",
+        "reasonCode": "SUN_GAIN",
+        "reason": "Take the sunnier walk for more modelled direct sun within your time limit.",
+        "coverageWarnings": []
+      },
+      "routes": [
+        {
+          "id": "walk-705b7200d857e6fe",
+          "preference": "fastest",
+          "durationSeconds": 364.6467712876431,
+          "sunSeconds": 319.80405917960184,
+          "shadeSeconds": 44.842712108041376,
+          "unknownSeconds": 0.0,
+          "nightSeconds": 0.0,
+          "addedSeconds": 0.0,
+          "gainedSunSeconds": 0.0
+        },
+        {
+          "id": "walk-4204a85daea0de61",
+          "preference": "sunniest",
+          "durationSeconds": 451.4768427347256,
+          "sunSeconds": 442.42275740710505,
+          "shadeSeconds": 9.054085327620111,
+          "unknownSeconds": 0.0,
+          "nightSeconds": 0.0,
+          "addedSeconds": 86.8300714470825,
+          "gainedSunSeconds": 122.61869822750322
+        }
+      ]
+    },
+    {
+      "localTime": "08:30",
+      "weatherScenario": "clear",
+      "demoTower": true,
+      "decision": {
+        "weatherScenario": "clear",
+        "fastestRouteId": "walk-705b7200d857e6fe",
+        "sunnierRouteId": "walk-4204a85daea0de61",
+        "recommendedRouteId": "walk-4204a85daea0de61",
+        "reasonCode": "SUN_GAIN",
+        "reason": "Take the sunnier walk for more modelled direct sun within your time limit.",
+        "coverageWarnings": []
+      },
+      "routes": [
+        {
+          "id": "walk-705b7200d857e6fe",
+          "preference": "fastest",
+          "durationSeconds": 364.6467712876431,
+          "sunSeconds": 309.6485753660554,
+          "shadeSeconds": 54.99819592158779,
+          "unknownSeconds": 0.0,
+          "nightSeconds": 0.0,
+          "addedSeconds": 0.0,
+          "gainedSunSeconds": 0.0
+        },
+        {
+          "id": "walk-4204a85daea0de61",
+          "preference": "sunniest",
+          "durationSeconds": 451.4768427347256,
+          "sunSeconds": 431.9949947133356,
+          "shadeSeconds": 19.48184802138967,
+          "unknownSeconds": 0.0,
+          "nightSeconds": 0.0,
+          "addedSeconds": 86.8300714470825,
+          "gainedSunSeconds": 122.34641934728018
+        }
+      ]
+    },
+    {
+      "localTime": "07:30",
+      "weatherScenario": "clear",
+      "demoTower": false,
+      "decision": {
+        "weatherScenario": "clear",
+        "fastestRouteId": "walk-705b7200d857e6fe",
+        "sunnierRouteId": "walk-a66825afed5f4c97",
+        "recommendedRouteId": "walk-705b7200d857e6fe",
+        "reasonCode": "INCOMPLETE",
+        "reason": "Incomplete coverage makes the sunlight gain uncertain, so take the fastest walk.",
+        "coverageWarnings": [
+          "Some shadow rays leave the mapped area. Unknown time earns no sun credit."
+        ]
+      },
+      "routes": [
+        {
+          "id": "walk-705b7200d857e6fe",
+          "preference": "fastest",
+          "durationSeconds": 364.6467712876431,
+          "sunSeconds": 0.0,
+          "shadeSeconds": 354.56362149246337,
+          "unknownSeconds": 10.083149795180065,
+          "nightSeconds": 0.0,
+          "addedSeconds": 0.0,
+          "gainedSunSeconds": 0.0
+        },
+        {
+          "id": "walk-a66825afed5f4c97",
+          "preference": "sunniest",
+          "durationSeconds": 536.8051654919004,
+          "sunSeconds": 137.3816918205937,
+          "shadeSeconds": 396.00921765203725,
+          "unknownSeconds": 3.414256019269619,
+          "nightSeconds": 0.0,
+          "addedSeconds": 172.15839420425732,
+          "gainedSunSeconds": 137.3816918205937
+        }
+      ]
+    },
+    {
+      "localTime": "22:00",
+      "weatherScenario": "fog",
+      "demoTower": false,
+      "decision": {
+        "weatherScenario": "fog",
+        "fastestRouteId": "walk-705b7200d857e6fe",
+        "sunnierRouteId": null,
+        "recommendedRouteId": "walk-705b7200d857e6fe",
+        "reasonCode": "NIGHT",
+        "reason": "The sun is below the horizon at departure, so take the fastest walk.",
+        "coverageWarnings": []
+      },
+      "routes": [
+        {
+          "id": "walk-705b7200d857e6fe",
+          "preference": "fastest",
+          "durationSeconds": 364.6467712876431,
+          "sunSeconds": 0.0,
+          "shadeSeconds": 0.0,
+          "unknownSeconds": 0.0,
+          "nightSeconds": 364.64677128764333,
+          "addedSeconds": 0.0,
+          "gainedSunSeconds": 0.0
+        }
+      ]
+    }
+  ]
+}

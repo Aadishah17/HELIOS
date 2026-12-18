@@ -14,7 +14,8 @@ type Edit = {id:string, center:Coord, widthM:number, lengthM:number, heightM:num
 type Weather = {cloudPct:number, windMps:number, humidityPct:number, airC:number, fogPct:number} // percentages 0..100, wind 0..40, temp -20..60
 type Scene = {areaId:string, datasetVersion:string, departure:string, zone:"Asia/Kolkata", edits:Edit[], weather:Weather} // dates 2000..2100
 type Pref = "fastest"|"sunniest"|"shaded"|"balanced"
-type Walk = Scene & {origin:Coord,destination:Coord,speedMps:number,preference:Pref,detour:{unit:"minutes"|"percent",value:number},spacingM:number} // speed 0.6..2.5 m/s, 0..15 minutes or 0..100%, spacing 2..20 (default 5)
+type WeatherScenario = "clear"|"fog"
+type Walk = Scene & {origin:Coord,destination:Coord,speedMps:number,preference:Pref,detour:{unit:"minutes"|"percent",value:number},spacingM:number,winterWalk?:{weatherScenario?:WeatherScenario}|null} // speed 0.6..2.5 m/s, 0..15 minutes or 0..100%, spacing 2..20 (default 5)
 type Area = {areaId:string,name:string,city:string,center:Coord,bounds:[number,number,number,number],datasetVersion:string,zone:"Asia/Kolkata",places:Place[],demo:Walk,parcel:Edit,inspection:Coord,attribution:string,estimatedPct:number}
 GET /health -> {status:"ok"}
 GET /locations -> {areas:Area[]} // first area includes demo inputs, no expected results
@@ -29,7 +30,8 @@ POST /shadows/compare body Scene -> {before:Shadows,after:Shadows}
 type State = "sun"|"shade"|"unknown"|"night"
 type Segment = {from:Coord,to:Coord,state:State,durationSeconds:number,distanceM:number,street:string}
 type Route = {id:string,preference:Pref,distanceM:number,durationSeconds:number,sunSeconds:number,shadeSeconds:number,unknownSeconds:number,nightSeconds:number,sunPct:number,addedSeconds:number,gainedSunSeconds:number,geometry:GeoJSON.LineString,segments:Segment[]}
-type Comparison = {routes:Route[],recommended:Pref,candidateCount:number,budgetSeconds:number,daylight:boolean,explanation:string} // always fastest first, per preference (same id when same walk). At night only fastest. Geometry coordinates follow segments.
+type WinterDecision = {weatherScenario:WeatherScenario,fastestRouteId:string,sunnierRouteId:string|null,recommendedRouteId:string,reasonCode:"SUN_GAIN"|"FOG"|"NIGHT"|"NO_ALTERNATIVE"|"SAME_PATH"|"NO_GAIN"|"INCOMPLETE",reason:string,coverageWarnings:string[]}
+type Comparison = {routes:Route[],recommended:Pref,candidateCount:number,budgetSeconds:number,daylight:boolean,explanation:string,winterWalk?:WinterDecision|null} // always fastest first, per preference (same id when same walk). At night only fastest. Geometry coordinates follow segments.
 POST /routes/compare body Walk -> Comparison
 POST /routes/calculate body Walk -> Route
 type PointResult = {point:Coord,state:State,dailySunMinutes:number,nextSunMinutes:number,nextTransition:string|null,shadePct:number,cloudAdjustedMinutes:number,comfort:number,timeline:{time:string,state:State}[],nearby:{point:Coord,dailySunMinutes:number}|null}

@@ -65,7 +65,10 @@ NOTES = {
     "fastest path. Use routes/compare to examine alternatives within the same cap.",
     "POST routes/compare": "Match recommended to routes[].preference. Multiple preferences may "
     "produce the same ID. Use addedSeconds and gainedSunSeconds to compare with the fastest route. "
-    "An increase in sun includes extra time outdoors. Bounded searches can miss alternatives.",
+    "An increase in sun includes extra time outdoors. Bounded searches can miss alternatives. "
+    "Send winterWalk as {} for Clear or set winterWalk.weatherScenario to fog. The smaller of "
+    "the requested detour and 180 seconds applies. Fog leaves clear-sky routes unchanged. "
+    "Omitting winterWalk preserves the regular preference and detour.",
     "POST thermal/grid": "Use resolution 6 to 32. Building interiors are omitted, so cells can "
     "be sparse. Match them by point and use the returned bounds.",
     "POST thermal/point": "Choose an outdoor point. Display nextTransition only if present. "
@@ -100,6 +103,9 @@ NOTES = {
 }
 
 SCHEMAS = {
+    "WeatherScenario": "Clear-sky comparison or simulated fog. Neither is a forecast.",
+    "WinterWalk": "Opt in to a maximum three-minute detour. Omitted weatherScenario means clear.",
+    "WinterDecision": "Weather policy for the fastest and highest-ranked sunny paths. Exposure remains clear-sky.",
     "Area": "One supported district with its current map revision and public demo inputs.",
     "BBox": "West, south, east, north in WGS84 degrees.",
     "Bearing": "Degrees clockwise from true north, with 360 equivalent to zero.",
@@ -172,6 +178,14 @@ SCHEMAS = {
 }
 
 FIELDS = {
+    "winterWalk": "Optional Winter Walk inputs or the matching decision in a comparison.",
+    "weatherScenario": "Only the recommendation changes in simulated fog.",
+    "fastestRouteId": "Baseline ID in routes.",
+    "sunnierRouteId": "Distinct positive-gain option in routes, or null.",
+    "recommendedRouteId": "ID of the walk selected by the server.",
+    "reasonCode": "Stable explanation code for this decision.",
+    "reason": "Plain-language recommendation explanation.",
+    "coverageWarnings": "Uncertainty about ray coverage or bounded route search.",
     "areas": "Currently one bounded study area, Connaught Place in New Delhi.",
     "city": "Display city name for the study area.",
     "center": "WGS84 centre in longitude, latitude order.",

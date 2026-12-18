@@ -1,0 +1,441 @@
+{
+  "checkedOn": "2026-12-18",
+  "region": "ap-south-1",
+  "apiOrigin": "https://f7pr8v1vdj.execute-api.ap-south-1.amazonaws.com",
+  "webOrigin": "https://main.d1c4je2njhvj3c.amplifyapp.com",
+  "hosting": {
+    "jobId": "4",
+    "status": "SUCCEED",
+    "hostingZipSha256": "4be3b339584aa1b3d2d642fbf56ad453f168859f2d417d7be64d086c6526c054",
+    "filesMatched": 25,
+    "serviceWorkerSha256": "64f99427ffa3c99d6fbbedb106460eef8a3053d08dfa80b7e1be19fd83ddc393"
+  },
+  "verifiedImage": {
+    "digest": "sha256:c394d9ca61733d40f05183afa99e8cf914a500c131ee9022a09bf94020448173",
+    "status": "COMPLETE",
+    "counts": {},
+    "packages": []
+  },
+  "monthlyBudgetUSD": 10,
+  "actualCostAlertPercentages": [
+    50,
+    80,
+    100
+  ],
+  "browser": {
+    "client": "Chromium",
+    "steps": [
+      {
+        "name": "clear",
+        "departure": "2026-12-17T08:00:00+05:30",
+        "edits": 0,
+        "source": "aws",
+        "calculationId": "3e2e4b3c-2800-4b00-b989-384d26154b50",
+        "generatedAt": "2026-12-18T12:23:37.258534Z",
+        "decision": {
+          "weatherScenario": "clear",
+          "fastestRouteId": "walk-705b7200d857e6fe",
+          "sunnierRouteId": "walk-4204a85daea0de61",
+          "recommendedRouteId": "walk-4204a85daea0de61",
+          "reasonCode": "SUN_GAIN",
+          "reason": "Take the sunnier walk for more modelled direct sun within your time limit.",
+          "coverageWarnings": []
+        },
+        "routes": [
+          {
+            "id": "walk-705b7200d857e6fe",
+            "preference": "fastest",
+            "durationSeconds": 364.64677128754676,
+            "sunSeconds": 178.63471492678798,
+            "shadeSeconds": 186.0120563607588,
+            "unknownSeconds": 0,
+            "nightSeconds": 0,
+            "addedSeconds": 0,
+            "gainedSunSeconds": 0
+          },
+          {
+            "id": "walk-4204a85daea0de61",
+            "preference": "sunniest",
+            "durationSeconds": 451.47684273412926,
+            "sunSeconds": 413.3714411546357,
+            "shadeSeconds": 38.10540157949337,
+            "unknownSeconds": 0,
+            "nightSeconds": 0,
+            "addedSeconds": 86.83007144658251,
+            "gainedSunSeconds": 234.73672622784773
+          }
+        ],
+        "cloudWatch": {
+          "status": 200,
+          "durationMs": 360.75,
+          "cacheHit": false,
+          "lambdaReport": true
+        }
+      },
+      {
+        "name": "fog",
+        "departure": "2026-12-17T08:00:00+05:30",
+        "edits": 0,
+        "source": "aws",
+        "calculationId": "f1e4f05c-1bce-4de4-a3c8-738e718d4828",
+        "generatedAt": "2026-12-18T12:23:40.427220Z",
+        "decision": {
+          "weatherScenario": "fog",
+          "fastestRouteId": "walk-705b7200d857e6fe",
+          "sunnierRouteId": "walk-4204a85daea0de61",
+          "recommendedRouteId": "walk-705b7200d857e6fe",
+          "reasonCode": "FOG",
+          "reason": "Take the fastest walk because fog may prevent the extra direct sunlight.",
+          "coverageWarnings": []
+        },
+        "routes": [
+          {
+            "id": "walk-705b7200d857e6fe",
+            "preference": "fastest",
+            "durationSeconds": 364.64677128754676,
+            "sunSeconds": 178.63471492678798,
+            "shadeSeconds": 186.0120563607588,
+            "unknownSeconds": 0,
+            "nightSeconds": 0,
+            "addedSeconds": 0,
+            "gainedSunSeconds": 0
+          },
+          {
+            "id": "walk-4204a85daea0de61",
+            "preference": "sunniest",
+            "durationSeconds": 451.47684273412926,
+            "sunSeconds": 413.3714411546357,
+            "shadeSeconds": 38.10540157949337,
+            "unknownSeconds": 0,
+            "nightSeconds": 0,
+            "addedSeconds": 86.83007144658251,
+            "gainedSunSeconds": 234.73672622784773
+          }
+        ],
+        "cloudWatch": {
+          "status": 200,
+          "durationMs": 355.32,
+          "cacheHit": false,
+          "lambdaReport": true
+        }
+      },
+      {
+        "name": "twin",
+        "departure": "2026-12-17T09:00:00+05:30",
+        "edits": 0,
+        "source": "aws",
+        "calculationId": "39a11ec6-3ea0-49a2-865f-8cd381907f73",
+        "generatedAt": "2026-12-18T12:23:45.026471Z",
+        "decision": {
+          "weatherScenario": "clear",
+          "fastestRouteId": "walk-705b7200d857e6fe",
+          "sunnierRouteId": "walk-5b645ad82c0b0a24",
+          "recommendedRouteId": "walk-5b645ad82c0b0a24",
+          "reasonCode": "SUN_GAIN",
+          "reason": "Take the sunnier walk for more modelled direct sun within your time limit.",
+          "coverageWarnings": []
+        },
+        "routes": [
+          {
+            "id": "walk-705b7200d857e6fe",
+            "preference": "fastest",
+            "durationSeconds": 364.64677128754676,
+            "sunSeconds": 360.42082777994847,
+            "shadeSeconds": 4.225943507598478,
+            "unknownSeconds": 0,
+            "nightSeconds": 0,
+            "addedSeconds": 0,
+            "gainedSunSeconds": 0
+          },
+          {
+            "id": "walk-5b645ad82c0b0a24",
+            "preference": "sunniest",
+            "durationSeconds": 443.23283609589845,
+            "sunSeconds": 439.972373517419,
+            "shadeSeconds": 3.2604625784792396,
+            "unknownSeconds": 0,
+            "nightSeconds": 0,
+            "addedSeconds": 78.5860648083517,
+            "gainedSunSeconds": 79.55154573747052
+          }
+        ],
+        "cloudWatch": {
+          "status": 200,
+          "durationMs": 435.21,
+          "cacheHit": false,
+          "lambdaReport": true
+        }
+      },
+      {
+        "name": "beforeTower",
+        "departure": "2026-12-17T08:30:00+05:30",
+        "edits": 0,
+        "source": "aws",
+        "calculationId": "31ba5cf8-c537-4671-a101-97eb87ac2087",
+        "generatedAt": "2026-12-18T12:23:48.107375Z",
+        "decision": {
+          "weatherScenario": "clear",
+          "fastestRouteId": "walk-705b7200d857e6fe",
+          "sunnierRouteId": "walk-4204a85daea0de61",
+          "recommendedRouteId": "walk-4204a85daea0de61",
+          "reasonCode": "SUN_GAIN",
+          "reason": "Take the sunnier walk for more modelled direct sun within your time limit.",
+          "coverageWarnings": []
+        },
+        "routes": [
+          {
+            "id": "walk-705b7200d857e6fe",
+            "preference": "fastest",
+            "durationSeconds": 364.64677128754676,
+            "sunSeconds": 319.8040591792444,
+            "shadeSeconds": 44.842712108302386,
+            "unknownSeconds": 0,
+            "nightSeconds": 0,
+            "addedSeconds": 0,
+            "gainedSunSeconds": 0
+          },
+          {
+            "id": "walk-4204a85daea0de61",
+            "preference": "sunniest",
+            "durationSeconds": 451.47684273412926,
+            "sunSeconds": 442.4227574062478,
+            "shadeSeconds": 9.054085327881063,
+            "unknownSeconds": 0,
+            "nightSeconds": 0,
+            "addedSeconds": 86.83007144658251,
+            "gainedSunSeconds": 122.61869822700339
+          }
+        ],
+        "cloudWatch": {
+          "status": 200,
+          "durationMs": 386.91,
+          "cacheHit": false,
+          "lambdaReport": true
+        }
+      },
+      {
+        "name": "tower",
+        "departure": "2026-12-17T08:30:00+05:30",
+        "edits": 1,
+        "source": "aws",
+        "calculationId": "3b4927fd-435b-4685-ad16-41dcd7823370",
+        "generatedAt": "2026-12-18T12:23:51.193006Z",
+        "decision": {
+          "weatherScenario": "clear",
+          "fastestRouteId": "walk-705b7200d857e6fe",
+          "sunnierRouteId": "walk-4204a85daea0de61",
+          "recommendedRouteId": "walk-4204a85daea0de61",
+          "reasonCode": "SUN_GAIN",
+          "reason": "Take the sunnier walk for more modelled direct sun within your time limit.",
+          "coverageWarnings": []
+        },
+        "routes": [
+          {
+            "id": "walk-705b7200d857e6fe",
+            "preference": "fastest",
+            "durationSeconds": 364.64677128754676,
+            "sunSeconds": 309.6485753656277,
+            "shadeSeconds": 54.998195921919034,
+            "unknownSeconds": 0,
+            "nightSeconds": 0,
+            "addedSeconds": 0,
+            "gainedSunSeconds": 0
+          },
+          {
+            "id": "walk-4204a85daea0de61",
+            "preference": "sunniest",
+            "durationSeconds": 451.47684273412926,
+            "sunSeconds": 431.99499471247833,
+            "shadeSeconds": 19.481848021650617,
+            "unknownSeconds": 0,
+            "nightSeconds": 0,
+            "addedSeconds": 86.83007144658251,
+            "gainedSunSeconds": 122.34641934685061
+          }
+        ],
+        "cloudWatch": {
+          "status": 200,
+          "durationMs": 447.92,
+          "cacheHit": false,
+          "lambdaReport": true
+        }
+      },
+      {
+        "name": "incomplete",
+        "departure": "2026-12-17T07:30:00+05:30",
+        "edits": 0,
+        "source": "aws",
+        "calculationId": "34901cda-ef02-486a-8c42-1b36101e6da6",
+        "generatedAt": "2026-12-18T12:23:58.402961Z",
+        "decision": {
+          "weatherScenario": "clear",
+          "fastestRouteId": "walk-705b7200d857e6fe",
+          "sunnierRouteId": "walk-a66825afed5f4c97",
+          "recommendedRouteId": "walk-705b7200d857e6fe",
+          "reasonCode": "INCOMPLETE",
+          "reason": "Incomplete coverage makes the sunlight gain uncertain, so take the fastest walk.",
+          "coverageWarnings": [
+            "Some shadow rays leave the mapped area. Unknown time earns no sun credit."
+          ]
+        },
+        "routes": [
+          {
+            "id": "walk-705b7200d857e6fe",
+            "preference": "fastest",
+            "durationSeconds": 364.64677128754676,
+            "sunSeconds": 0,
+            "shadeSeconds": 354.56362149236696,
+            "unknownSeconds": 10.083149795180065,
+            "nightSeconds": 0,
+            "addedSeconds": 0,
+            "gainedSunSeconds": 0
+          },
+          {
+            "id": "walk-a66825afed5f4c97",
+            "preference": "sunniest",
+            "durationSeconds": 536.8051654920333,
+            "sunSeconds": 137.38169182008338,
+            "shadeSeconds": 396.00921765268055,
+            "unknownSeconds": 3.4142560192695868,
+            "nightSeconds": 0,
+            "addedSeconds": 172.15839420448657,
+            "gainedSunSeconds": 137.38169182008338
+          }
+        ],
+        "cloudWatch": {
+          "status": 200,
+          "durationMs": 489.21,
+          "cacheHit": false,
+          "lambdaReport": true
+        }
+      },
+      {
+        "name": "night",
+        "departure": "2026-12-17T22:00:00+05:30",
+        "edits": 0,
+        "source": "aws",
+        "calculationId": "f9288ced-fe71-4719-ad59-d8ab1f81a7b5",
+        "generatedAt": "2026-12-18T12:24:03.489296Z",
+        "decision": {
+          "weatherScenario": "fog",
+          "fastestRouteId": "walk-705b7200d857e6fe",
+          "sunnierRouteId": null,
+          "recommendedRouteId": "walk-705b7200d857e6fe",
+          "reasonCode": "NIGHT",
+          "reason": "The sun is below the horizon at departure, so take the fastest walk.",
+          "coverageWarnings": []
+        },
+        "routes": [
+          {
+            "id": "walk-705b7200d857e6fe",
+            "preference": "fastest",
+            "durationSeconds": 364.64677128754676,
+            "sunSeconds": 0,
+            "shadeSeconds": 0,
+            "unknownSeconds": 0,
+            "nightSeconds": 364.646771287547,
+            "addedSeconds": 0,
+            "gainedSunSeconds": 0
+          }
+        ],
+        "cloudWatch": {
+          "status": 200,
+          "durationMs": 11.61,
+          "cacheHit": false,
+          "lambdaReport": true
+        }
+      }
+    ],
+    "errors": [],
+    "baselineId": "18b21286-cbbb-4ca0-9deb-3814f9c947a2",
+    "legacyClearFogIdenticalRoutes": true,
+    "twinId": "fc248e80-1d42-4d89-8d20-3aad99c32338"
+  },
+  "api": {
+    "request": {
+      "areaId": "connaught-place",
+      "datasetVersion": "cp-20261217-22da7a62cc",
+      "departure": "2026-12-17T08:00:00+05:30",
+      "zone": "Asia/Kolkata",
+      "edits": [],
+      "weather": {
+        "cloudPct": 0.0,
+        "windMps": 1.0,
+        "humidityPct": 45.0,
+        "airC": 12.0,
+        "fogPct": 0.0
+      },
+      "origin": [
+        77.2207506,
+        28.6336414
+      ],
+      "destination": [
+        77.2189787,
+        28.6307185
+      ],
+      "speedMps": 1.35,
+      "preference": "sunniest",
+      "detour": {
+        "unit": "minutes",
+        "value": 3.0
+      },
+      "spacingM": 5.0,
+      "winterWalk": {}
+    },
+    "defaultClearId": "3f995fee-eb6a-42a5-82e4-da00d315be26",
+    "fogId": "5d17e2b1-0d33-4485-9b5e-008b4a60e799",
+    "calculateFogId": "686a6116-7991-4cc2-b296-afb62d4b99d9",
+    "fogReturnsFastest": true,
+    "invalidScenarioStatus": 422,
+    "clearFogIdenticalRoutes": true
+  },
+  "android": {
+    "device": "API 37 emulator",
+    "debugApkSha256": "bc55e2b20a8d818c18925faab1df49e7372e24f78ca655b68cb8c070b84b6b03",
+    "clientChecks": {
+      "legacy": {
+        "calculationId": "b23a434a-0fbc-4eed-ac16-8ec39db1a1b6",
+        "durationMs": 407.8,
+        "cacheHit": false,
+        "lambdaReport": true
+      },
+      "clear": {
+        "calculationId": "3915fd2b-6d8e-4506-bbdf-5c346a15386f",
+        "durationMs": 352.38,
+        "cacheHit": false,
+        "lambdaReport": true
+      },
+      "fog": {
+        "calculationId": "c2d85014-5cd2-41e8-82eb-9ff186f233fa",
+        "durationMs": 4.01,
+        "cacheHit": true,
+        "lambdaReport": true
+      }
+    },
+    "identicalRouteLists": true,
+    "clear": "sunniest",
+    "fog": "fastest"
+  },
+  "apiSmoke": {
+    "source": "aws",
+    "routesSha256": "2fc2e962c1ffa41ff6c1d039d8bb15074fc5e6046a94c40cb1dd579d0089248a",
+    "datasetVersion": "cp-20261217-22da7a62cc",
+    "datasetSha256": "f994faedabdedaec6b44f57151310d3209944b2a6b55864cdd7d7a60438d1dc8",
+    "modelVersion": "1.1.1",
+    "calculationId": "e83fd7c4-7a55-4e56-809d-2bee85fc498c",
+    "generatedAt": "2026-12-18T12:21:39.845305Z",
+    "candidateCount": 598,
+    "fastestId": "walk-705b7200d857e6fe",
+    "sunniestId": "walk-4204a85daea0de61",
+    "extraSeconds": 86.83007144658251,
+    "gainedSunSeconds": 234.73672622784773,
+    "goldenMaxAbsoluteDifference": 1.7272441255045123e-09,
+    "constrainedHours": 13,
+    "probeTrace": {
+      "calculationId": "e83fd7c4-7a55-4e56-809d-2bee85fc498c",
+      "durationMs": 352.1,
+      "cacheHit": false,
+      "lambdaReport": true
+    }
+  }
+}

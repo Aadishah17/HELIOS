@@ -10,6 +10,7 @@ import {
   Scale,
   Share2,
   SlidersHorizontal,
+  Snowflake,
   Sun,
   SunMedium,
   TreePine,
@@ -24,6 +25,7 @@ import { clamp, visibleRoutes } from '../map/geometry'
 import { IconButton, Loading, Modal, Warning } from '../ui'
 import { Endpoints } from './Places'
 import WeatherLink from './WeatherLink'
+import WinterWalkPanel from './WinterWalkPanel'
 
 const preferences = { fastest: Zap, sunniest: Sun, shaded: TreePine, balanced: Scale }
 
@@ -137,13 +139,19 @@ function WalkRow({ route, open }: { route: Route; open: () => void }) {
 }
 
 export function WalkSummary({ inline = false }: { inline?: boolean }) {
-  const { comparison, paths, moving } = useData()
+  const { comparison, paths, moving, walk } = useData()
   const set = useSpace((s) => s.set)
   const fastest = comparison?.routes[0]
   const best = selected(comparison)
   const layers = useSpace((s) => s.layers)
   const [detail, setDetail] = useState<Pref>()
   const chosen = comparison?.routes.find((r) => r.preference === detail)
+  if (inline && walk.winterWalk)
+    return (
+      <span className="ww-inline">
+        Winter Walk · {walk.winterWalk.weatherScenario === 'fog' ? 'Simulated fog' : 'Clear'}
+      </span>
+    )
   if (paths.fetchStatus === 'paused' && !comparison)
     return <Warning error="Offline. Reconnect to calculate this walk." />
   if (paths.error && !comparison)
@@ -258,11 +266,37 @@ export default function RoutePanel() {
   const { walk, paths, moving, comparison } = useData()
   const set = useSpace((s) => s.set)
   const layers = useSpace((s) => s.layers)
+  const change = useSpace((s) => s.change)
   const frozen = useLocked()
   return (
     <>
-      <div className="panel-heading">
-        <h1>Plan your walk</h1>
+      <div className="panel-heading route-heading">
+        <h1>{walk.winterWalk ? 'Winter Walk' : 'Plan your walk'}</h1>
+        {!frozen && (
+          <button
+            className="ww-mode"
+            aria-pressed={Boolean(walk.winterWalk)}
+            onClick={() => {
+              if (walk.winterWalk) {
+                const standard = { ...walk }
+                delete standard.winterWalk
+                set({ walk: standard })
+              } else {
+                change({
+                  winterWalk: { weatherScenario: 'clear' },
+                  detour: { unit: 'minutes', value: 3 },
+                })
+                set({
+                  layers: { ...layers, routes: true, exposure: false },
+                  command: { type: 'fit' },
+                })
+              }
+            }}
+          >
+            <Snowflake size={15} />
+            {walk.winterWalk ? 'All routes' : 'Winter Walk'}
+          </button>
+        )}
         <IconButton
           icon={SlidersHorizontal}
           label="Walking settings"
@@ -280,8 +314,8 @@ export default function RoutePanel() {
         </span>
       </div>
       <Endpoints />
-      <Preference />
-      {!frozen && (
+      {walk.winterWalk ? <WinterWalkPanel /> : <Preference />}
+      {!frozen && !walk.winterWalk && (
         <button
           type="button"
           className="primary compare"
@@ -299,7 +333,7 @@ export default function RoutePanel() {
         <SlidersHorizontal size={16} />
         Adjust walk
       </button>
-      <WalkSummary />
+      {!walk.winterWalk && <WalkSummary />}
       {!frozen && (
         <div className="action-row">
           <button
@@ -320,7 +354,7 @@ export default function RoutePanel() {
           </button>
         </div>
       )}
-      <WeatherLink />
+      {!walk.winterWalk && <WeatherLink />}
     </>
   )
 }

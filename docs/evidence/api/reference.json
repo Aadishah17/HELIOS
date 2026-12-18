@@ -416,7 +416,7 @@
             "links": {
               "next": {
                 "operationId": "compare_routes_api_v1_routes_compare_post",
-                "description": "Compare fastest, sunniest, shaded and seasonally balanced feasible walks.\n\nMatch recommended to routes[].preference. Multiple preferences may produce the same ID. Use addedSeconds and gainedSunSeconds to compare with the fastest route. An increase in sun includes extra time outdoors. Bounded searches can miss alternatives.",
+                "description": "Compare fastest, sunniest, shaded and seasonally balanced feasible walks.\n\nMatch recommended to routes[].preference. Multiple preferences may produce the same ID. Use addedSeconds and gainedSunSeconds to compare with the fastest route. An increase in sun includes extra time outdoors. Bounded searches can miss alternatives. Send winterWalk as {} for Clear or set winterWalk.weatherScenario to fog. The smaller of the requested detour and 180 seconds applies. Fog leaves clear-sky routes unchanged. Omitting winterWalk preserves the regular preference and detour.",
                 "requestBody": "$response.body#/data/areas/0/demo"
               }
             }
@@ -3476,7 +3476,7 @@
           "Walking"
         ],
         "summary": "Compare Routes",
-        "description": "Compare fastest, sunniest, shaded and seasonally balanced feasible walks.\n\nMatch recommended to routes[].preference. Multiple preferences may produce the same ID. Use addedSeconds and gainedSunSeconds to compare with the fastest route. An increase in sun includes extra time outdoors. Bounded searches can miss alternatives.",
+        "description": "Compare fastest, sunniest, shaded and seasonally balanced feasible walks.\n\nMatch recommended to routes[].preference. Multiple preferences may produce the same ID. Use addedSeconds and gainedSunSeconds to compare with the fastest route. An increase in sun includes extra time outdoors. Bounded searches can miss alternatives. Send winterWalk as {} for Clear or set winterWalk.weatherScenario to fog. The smaller of the requested detour and 180 seconds applies. Fog leaves clear-sky routes unchanged. Omitting winterWalk preserves the regular preference and detour.",
         "operationId": "compare_routes_api_v1_routes_compare_post",
         "requestBody": {
           "content": {
@@ -9836,6 +9836,17 @@
             "type": "string",
             "title": "Explanation",
             "description": "Display interpretation and limitations alongside numeric results."
+          },
+          "winterWalk": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WinterDecision"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional Winter Walk inputs or the matching decision in a comparison."
           }
         },
         "additionalProperties": false,
@@ -12269,6 +12280,17 @@
             "minimum": 2.0,
             "title": "Spacingm",
             "description": "Upper bound on each midpoint sampling interval in metres."
+          },
+          "winterWalk": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WinterWalk"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional Winter Walk inputs or the matching decision in a comparison."
           }
         },
         "additionalProperties": false,
@@ -12370,6 +12392,84 @@
             "fogPct": 0.0
           }
         ]
+      },
+      "WeatherScenario": {
+        "type": "string",
+        "enum": [
+          "clear",
+          "fog"
+        ],
+        "description": "Clear-sky comparison or simulated fog. Neither is a forecast."
+      },
+      "WinterDecision": {
+        "properties": {
+          "weatherScenario": {
+            "$ref": "#/components/schemas/WeatherScenario",
+            "description": "Only the recommendation changes in simulated fog."
+          },
+          "fastestRouteId": {
+            "type": "string",
+            "title": "Fastestrouteid",
+            "description": "Baseline ID in routes."
+          },
+          "sunnierRouteId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sunnierrouteid",
+            "description": "Distinct positive-gain option in routes, or null."
+          },
+          "recommendedRouteId": {
+            "type": "string",
+            "title": "Recommendedrouteid",
+            "description": "ID of the walk selected by the server."
+          },
+          "reasonCode": {
+            "type": "string",
+            "enum": [
+              "SUN_GAIN",
+              "FOG",
+              "NIGHT",
+              "NO_ALTERNATIVE",
+              "SAME_PATH",
+              "NO_GAIN",
+              "INCOMPLETE"
+            ],
+            "title": "Reasoncode",
+            "description": "Stable explanation code for this decision."
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason",
+            "description": "Plain-language recommendation explanation."
+          },
+          "coverageWarnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Coveragewarnings",
+            "description": "Uncertainty about ray coverage or bounded route search."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "weatherScenario",
+          "fastestRouteId",
+          "sunnierRouteId",
+          "recommendedRouteId",
+          "reasonCode",
+          "reason",
+          "coverageWarnings"
+        ],
+        "title": "WinterDecision",
+        "description": "Weather policy for the fastest and highest-ranked sunny paths. Exposure remains clear-sky."
       },
       "WinterHour": {
         "properties": {
@@ -12935,6 +13035,19 @@
             "constrainedHours": 0
           }
         ]
+      },
+      "WinterWalk": {
+        "properties": {
+          "weatherScenario": {
+            "$ref": "#/components/schemas/WeatherScenario",
+            "default": "clear",
+            "description": "Only the recommendation changes in simulated fog."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "WinterWalk",
+        "description": "Opt in to a maximum three-minute detour. Omitted weatherScenario means clear."
       }
     },
     "securitySchemes": {

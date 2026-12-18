@@ -142,6 +142,9 @@ enum class Preference(val title: String) {
 data class Detour(val unit: String, val value: Double)
 
 @Serializable
+data class WinterWalk(val weatherScenario: String = "clear")
+
+@Serializable
 data class Walk(
     val areaId: String,
     val datasetVersion: String,
@@ -155,6 +158,10 @@ data class Walk(
     val preference: Preference,
     val detour: Detour,
     val spacingM: Double,
+    // Preserve the scenario across a web handoff without changing legacy requests.
+    @OptIn(ExperimentalSerializationApi::class)
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    val winterWalk: WinterWalk? = null,
 ) {
     fun scene() = Scene(areaId, datasetVersion, departure, zone, edits, weather)
 }

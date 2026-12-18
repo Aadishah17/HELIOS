@@ -23,6 +23,24 @@ class JourneyTest {
     private val recommended = sample.data.route(sample.data.recommended)
     private val reference = decode<LensInput>("lens-reference.json")
 
+    @Test fun winterWalkIsOptionalAndHonoursTheServerRecommendation() {
+        assertFalse(wire.encodeToJsonElement(area.demo).jsonObject.containsKey("winterWalk"))
+        val fog = area.demo.copy(winterWalk = WinterWalk("fog"))
+        assertEquals(fog, wire.decodeFromJsonElement<Walk>(wire.encodeToJsonElement(fog)))
+        val comparison = wire.encodeToJsonElement(sample.data).jsonObject
+        val extended = JsonObject(comparison + mapOf(
+            "recommended" to JsonPrimitive("fastest"),
+            "winterWalk" to buildJsonObject {
+                put("weatherScenario", "fog")
+                put("reasonCode", "FOG")
+                put("recommendedRouteId", sample.data.routes.first().id)
+            },
+        ))
+        val response = wire.decodeFromJsonElement<Comparison>(extended)
+        assertEquals(sample.data.routes, response.routes)
+        assertEquals(sample.data.routes.first(), response.route(response.recommended))
+    }
+
     @Test fun apiMethodsAgreeWithOpenApi() {
         val paths = decode<JsonObject>("openapi.json").getValue("paths").jsonObject
         val operations = Api::class.java.declaredMethods.flatMap { it.annotations.asList() }.mapNotNull {

@@ -4157,6 +4157,16 @@
           "explanation": {
             "type": "string",
             "title": "Explanation"
+          },
+          "winterWalk": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WinterDecision"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "additionalProperties": false,
@@ -6127,6 +6137,16 @@
             "maximum": 20.0,
             "minimum": 2.0,
             "title": "Spacingm"
+          },
+          "winterWalk": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WinterWalk"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "additionalProperties": false,
@@ -6181,6 +6201,75 @@
           "fogPct"
         ],
         "title": "Weather"
+      },
+      "WeatherScenario": {
+        "type": "string",
+        "enum": [
+          "clear",
+          "fog"
+        ]
+      },
+      "WinterDecision": {
+        "properties": {
+          "weatherScenario": {
+            "$ref": "#/components/schemas/WeatherScenario"
+          },
+          "fastestRouteId": {
+            "type": "string",
+            "title": "Fastestrouteid"
+          },
+          "sunnierRouteId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sunnierrouteid"
+          },
+          "recommendedRouteId": {
+            "type": "string",
+            "title": "Recommendedrouteid"
+          },
+          "reasonCode": {
+            "type": "string",
+            "enum": [
+              "SUN_GAIN",
+              "FOG",
+              "NIGHT",
+              "NO_ALTERNATIVE",
+              "SAME_PATH",
+              "NO_GAIN",
+              "INCOMPLETE"
+            ],
+            "title": "Reasoncode"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "coverageWarnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Coveragewarnings"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "weatherScenario",
+          "fastestRouteId",
+          "sunnierRouteId",
+          "recommendedRouteId",
+          "reasonCode",
+          "reason",
+          "coverageWarnings"
+        ],
+        "title": "WinterDecision"
       },
       "WinterHour": {
         "properties": {
@@ -6611,6 +6700,17 @@
           "constrainedHours"
         ],
         "title": "WinterTotals"
+      },
+      "WinterWalk": {
+        "properties": {
+          "weatherScenario": {
+            "$ref": "#/components/schemas/WeatherScenario",
+            "default": "clear"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "WinterWalk"
       }
     },
     "securitySchemes": {

@@ -1,6 +1,8 @@
 package dev.helios.walk
 
 import androidx.test.platform.app.InstrumentationRegistry
+import dev.helios.walk.domain.Preference
+import dev.helios.walk.domain.WinterWalk
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -30,5 +32,21 @@ class CloudRouteTest {
             putString("heliosCalculationId", trace.toString())
             putString("heliosRouteId", best.id)
         })
+        if (args.getString("winterWalk") == "true") {
+            for (weather in listOf("clear", "fog")) {
+                val walk = area.demo.copy(winterWalk = WinterWalk(weather))
+                val comparison = runBlocking { api.compare(walk) }
+                assertEquals("aws", comparison.meta.source)
+                assertEquals(result.meta.datasetVersion, comparison.meta.datasetVersion)
+                assertEquals(result.data.routes, comparison.data.routes)
+                val expected = if (weather == "fog") Preference.Fastest else Preference.Sunniest
+                assertEquals(expected, comparison.data.recommended)
+                val requestId = UUID.fromString(comparison.meta.calculationId)
+                instrumentation.sendStatus(2, android.os.Bundle().apply {
+                    putString("winterWalk-$weather", requestId.toString())
+                    putString("recommended-$weather", comparison.data.route(expected).id)
+                })
+            }
+        }
     }
 }

@@ -20,6 +20,10 @@ Before the AMOLED update, a clean copy was materialised from the Git index outsi
 
 ## Live AWS verification
 
+The [Winter Walk release](WINTER_WALK.md) passed seven hosted browser scenarios and three Android API checks. The [release evidence](evidence/aws/winter-walk.json) includes the matching Lambda reports and the SHA-256 digest of the Amplify bundle.
+
+### Original deployment
+
 On 18 December 2026 the [Amplify website](https://main.d1c4je2njhvj3c.amplifyapp.com/route) and a debug Kotlin build on an API 37 emulator called the same Mumbai API. The [live report](evidence/aws/live-verification.json) records matching successful Lambda reports for the browser and emulator, in that order. Both were cache hits. A separate uncached route took 388.32 ms of application time. These durations exclude client network time.
 
 - The hosted [route](evidence/aws/hosted-route.png) and [cold-wave study](evidence/aws/hosted-twin.png) rendered in Chromium. The [browser checks](evidence/aws/hosted-ui.json) recorded no page errors or failed HTTP responses.

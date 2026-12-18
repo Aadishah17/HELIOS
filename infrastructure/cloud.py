@@ -95,13 +95,31 @@ def upload(amplify: Any, app: str, branch: str, package: bytes) -> None:
     try:
         with requests.Session() as session:
             session.trust_env = False
-            response = session.put(
-                url, data=package, allow_redirects=False, timeout=(5, 120)
-            )
-    except requests.RequestException:
-        raise SystemExit("Amplify archive upload failed.") from None
+            # The same signed PUT and bytes are safe to retry. Never replay
+            # create_deployment or start_deployment on an ambiguous response.
+            for attempt in range(3):
+                try:
+                    response = session.put(
+                        url, data=package, allow_redirects=False, timeout=(20, 120)
+                    )
+                except requests.exceptions.SSLError:
+                    raise
+                except (requests.Timeout, requests.ConnectionError):
+                    if attempt == 2:
+                        raise
+                else:
+                    if (
+                        response.status_code not in (429, 500, 502, 503, 504)
+                        or attempt == 2
+                    ):
+                        break
+                time.sleep(2**attempt)
+    except requests.RequestException as exc:
+        raise SystemExit(
+            f"Amplify archive upload failed ({type(exc).__name__})."
+        ) from None
     if response.status_code != 200:
-        raise SystemExit("Amplify rejected the archive.")
+        raise SystemExit(f"Amplify rejected the archive (HTTP {response.status_code}).")
     job = {"appId": app, "branchName": branch, "jobId": deployment["jobId"]}
     amplify.start_deployment(**job)
     deadline = time.monotonic() + 900

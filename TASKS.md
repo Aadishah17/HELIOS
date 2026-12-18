@@ -118,3 +118,12 @@ Working commands assume Python 3.12, backend and repository root on PYTHONPATH, 
 - [x] Rechecked web, service and infrastructure dependencies with npm audit and pip-audit. No known advisories were returned. Reviewed images, tracked files, the solo [write-up](docs/SUBMISSION.md) and third-party credits.
 - [x] Verified the public video ID, channel, title and description. YouTube reports 2 minutes 46 seconds.
 - [x] Reproduced the hosted Linux reference difference. Rounded the detour limit and sun gain to microseconds in the audit fixture. Windows and Ubuntu matched all 598 walks. Verified immediate POSIX server restarts and active listener rejection. [Hosted checks](https://github.com/Aadishah17/HELIOS/actions/workflows/verify.yml) track each revision.
+- [x] Confirmed [all four hosted jobs](https://github.com/Aadishah17/HELIOS/actions/runs/50288441090) passed on `e4ed897`. The [Android job](https://github.com/Aadishah17/HELIOS/actions/runs/50288441090/job/155112219661) built the debug and instrumentation APKs, ran JVM tests and lint, and completed the regular connected tests on the API 37 emulator. The earlier ADB timeout did not recur. Live AWS and browser handoff tests remain separate opt-in runs. The runner logged a nonblocking Protobuf 3.25.5 Java deprecation warning.
+
+### Winter Walk · release after e4ed897
+
+- [x] Added the opt-in [Winter Walk](docs/WINTER_WALK.md) policy to the existing route and Twin calculations. Verified the [seven-case fixture](contracts/winter-walk.json), strict unrounded budget, scenario isolation, missing exposure, stale responses, tower edits and night fallback.
+- [x] Local checks passed with 142 Python tests on Windows plus seven focused Ubuntu tests, 54 web tests, 18 Chromium journeys and 21 Android JVM tests. Built the production web client and both debug APKs. Recorded and decoded the local captioned walkthrough.
+- [x] Deployed the Mumbai Lambda image and Amplify web build. Verified all 25 hosted files against the release package and passed 53 infrastructure tests.
+- [x] Matched [seven live browser scenarios and three Android requests](docs/evidence/aws/winter-walk.json) to Lambda reports. Nine regular connected tests and the opt-in cloud test passed on an API 37 emulator. Rechecked the hosted cold-wave study and the original route.
+- [ ] Hackathon submission remains on hold for review.

@@ -12,6 +12,8 @@ Both clients use an AMOLED theme with black panels and gold sunlight cues. In th
 
 ## Hosted demo
 
+Open [Route](https://main.d1c4je2njhvj3c.amplifyapp.com/route) and choose **Winter Walk** to compare Clear and simulated Fog. On a phone, tap **Adjust walk** first. See the [live walkthrough and verification](docs/WINTER_WALK.md).
+
 [Watch the demo on YouTube](https://www.youtube.com/watch?v=qiZ3b0tULs0) · [Hackathon write-up](docs/SUBMISSION.md) · [Walkthrough script](docs/DEMO_SCRIPT.md)
 
 [Compare the walks](https://main.d1c4je2njhvj3c.amplifyapp.com/route) · [Open the digital twin](https://main.d1c4je2njhvj3c.amplifyapp.com/twin) · [API health](https://f7pr8v1vdj.execute-api.ap-south-1.amazonaws.com/api/v1/health)

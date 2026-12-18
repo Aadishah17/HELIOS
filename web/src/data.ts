@@ -103,7 +103,23 @@ export function useQueriesForMap() {
   })
   const paths = useQuery({
     queryKey: ['compare', walk],
-    queryFn: ({ signal }) => matching(calculate('routes/compare', walk, signal), version),
+    queryFn: async ({ signal }) => {
+      const response = await matching(calculate('routes/compare', walk, signal), version)
+      if (
+        walk.winterWalk &&
+        (response.data.winterWalk?.weatherScenario !== walk.winterWalk.weatherScenario ||
+          Date.parse(response.meta.instantUtc) !== Date.parse(walk.departure))
+      )
+        throw new ServiceError(
+          'Winter Walk needs a matching result from an updated HELIOS service.',
+          502,
+        )
+      return response
+    },
+    placeholderData: (prior) =>
+      walk.winterWalk && prior?.data.winterWalk && prior.meta.datasetVersion === version
+        ? prior
+        : undefined,
     enabled: !moving && !frozen && !receiving,
   })
   const grid = useQuery({
@@ -134,7 +150,11 @@ export function useQueriesForMap() {
         page === 'explore' ||
         (page === 'twin' && (frozen !== null || walk.edits.length === 0))),
   })
-  const comparison: Comparison | undefined = frozen?.data.comparison ?? paths.data?.data
+  // A placeholder is for the map and labelled cards only. Never feed its
+  // recommendation to a new Winterverse calculation, save or share.
+  const current =
+    paths.isPlaceholderData || (walk.winterWalk && paths.isError) ? undefined : paths.data
+  const comparison: Comparison | undefined = frozen?.data.comparison ?? current?.data
   const recommendedId = comparison?.routes.find((r) => r.preference === comparison.recommended)?.id
   const study = useQuery({
     queryKey: ['winterverse', walk, point, winter, recommendedId],
@@ -152,7 +172,7 @@ export function useQueriesForMap() {
       ['twin', 'thermal', 'route'].includes(page),
   })
   const report = frozen ? frozen.data.winterverse : study.data?.data
-  const result: Meta | undefined = frozen?.meta ?? paths.data?.meta
+  const result: Meta | undefined = frozen?.meta ?? current?.meta
   const exact: Sun | undefined = sun.data?.data ?? shadows.data?.data.solar
   const preview: Pick<Sun, 'azimuthDeg' | 'elevationDeg'> | undefined =
     exact ?? interpolate(profile.data?.data.samples ?? [], walk.departure)
@@ -174,6 +194,7 @@ export function useQueriesForMap() {
     study,
     report,
     comparison,
+    displayComparison: paths.isPlaceholderData && !frozen ? paths.data?.data : comparison,
     result,
     exact,
     preview,
