@@ -271,6 +271,23 @@ test('public-only PWA caches the pristine demo, works after an offline reload an
   await assertRoute(page)
   await expect(page.getByRole('spinbutton')).toHaveValue('3')
   await expect(page.getByRole('spinbutton')).toBeDisabled()
+  for (const [width, height] of [
+    [320, 640],
+    [390, 844],
+    [844, 390],
+    [1440, 900],
+  ] as const) {
+    await page.setViewportSize({ width, height })
+    const warning = page.getByRole('alert')
+    await expect(warning).toBeInViewport({ ratio: 0.99 })
+    await expect(page.locator('.solar-compass')).toBeInViewport({ ratio: 0.99 })
+    const bottom = await warning.evaluate((el) => el.getBoundingClientRect().bottom)
+    const top = await page.getByRole('main').evaluate((el) => el.getBoundingClientRect().top)
+    expect(
+      bottom,
+      `Offline warning covers the workspace at ${width} × ${height}`,
+    ).toBeLessThanOrEqual(top)
+  }
   await tab(page, 'Twin')
   await button(page, 'Winterverse').click()
   await expect(page.locator('.winter-summary')).toBeVisible()
