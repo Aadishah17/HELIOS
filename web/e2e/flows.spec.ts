@@ -3,6 +3,7 @@ import { intercepted, test, countRequests } from './budget'
 import type { Envelope, LensInput, LensResult, Saved } from '../src/contracts'
 import {
   area,
+  assertMapControls,
   assertRoute,
   audit,
   button,
@@ -198,6 +199,62 @@ test('read-only transfer, encrypted reload, manual code, revocation and deletion
   }
 })
 
+intercepted(
+  'two overlapping saves remain manageable after closing and reloading',
+  async ({ page }) => {
+    const created: Saved[] = []
+    let cleaned = true
+    let release!: () => void
+    const delayed = new Promise<void>((resolve) => {
+      release = resolve
+    })
+    let phase = 'startup'
+    try {
+      await open(page)
+      await page.route('**/api/v1/scenarios', async (route) => {
+        const upstream = await route.fetch()
+        created.push(((await upstream.json()) as Envelope<Saved>).data)
+        if (created.length === 1) await delayed
+        await route.fulfill({ response: upstream })
+      })
+      phase = 'dismiss the first save while its response is pending'
+      await button(page, 'Save').click()
+      await button(page, 'Save snapshot').click()
+      await expect.poll(() => created.length).toBe(1)
+      await button(page, 'Close').click()
+      phase = 'finish the second save first'
+      await button(page, 'Save').click()
+      await button(page, 'Save snapshot').click()
+      await page.getByText(/Saved to this tab/).waitFor()
+      await tab(page, 'Saved')
+      const rows = page.getByRole('button', { name: 'Open', exact: true })
+      await expect(rows).toHaveCount(1)
+      const size = await page.evaluate(() => JSON.stringify(sessionStorage).length)
+      phase = 'merge the late save into the owner list'
+      release()
+      await expect(rows).toHaveCount(2, { timeout: 5000 })
+      await page.waitForFunction((first) => JSON.stringify(sessionStorage).length > first, size)
+      phase = 'restore both records from encrypted tab storage'
+      await page.reload()
+      await expect(rows).toHaveCount(2)
+    } catch {
+      throw new Error('Concurrent save test failed during ' + phase + '. Details withheld.')
+    } finally {
+      release()
+      for (const record of created) {
+        const removed = await page.request
+          .delete('/api/v1/scenarios/' + record.snapshot.id, {
+            headers: { Authorization: 'Bearer ' + record.ownerKey },
+          })
+          .catch(() => null)
+        if (!removed?.ok()) cleaned = false
+      }
+      await page.close()
+    }
+    expect(cleaned, 'Both temporary scenarios were removed').toBe(true)
+  },
+)
+
 intercepted('check consent, expiry, invalid links and incompatible maps', async ({ page }) => {
   await open(page)
   await page.getByRole('button', { name: /Choose origin/ }).click()
@@ -272,7 +329,9 @@ test('public-only PWA caches the pristine demo, works after an offline reload an
   await expect(page.getByRole('spinbutton')).toHaveValue('3')
   await expect(page.getByRole('spinbutton')).toBeDisabled()
   for (const [width, height] of [
+    [320, 568],
     [320, 640],
+    [360, 740],
     [390, 844],
     [844, 390],
     [1440, 900],
@@ -281,6 +340,8 @@ test('public-only PWA caches the pristine demo, works after an offline reload an
     const warning = page.getByRole('alert')
     await expect(warning).toBeInViewport({ ratio: 0.99 })
     await expect(page.locator('.solar-compass')).toBeInViewport({ ratio: 0.99 })
+    await assertMapControls(page)
+    if (width <= 645) await expect(button(page, 'Walk details')).toBeInViewport({ ratio: 0.98 })
     const bottom = await warning.evaluate((el) => el.getBoundingClientRect().bottom)
     const top = await page.getByRole('main').evaluate((el) => el.getBoundingClientRect().top)
     expect(

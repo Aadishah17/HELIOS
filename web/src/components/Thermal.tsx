@@ -1,9 +1,10 @@
 import { ArrowUpRight, MapPin, Sun } from 'lucide-react'
-import { useData } from '../data'
+import { useEffect, useRef } from 'react'
+import { useData, useLocked } from '../data'
 import { minutes, states } from '../format'
 import { useSpace, thermalLayers } from '../state'
-import { useLocked } from '../data'
 import { layerInfo } from '../map/geometry'
+import { visiblePlaces } from '../map/spacePins'
 import { Loading, Warning } from '../ui'
 import PointView, { ToPoint } from './PointView'
 import Weather from './Weather'
@@ -15,9 +16,14 @@ export default function Thermal() {
   const frozen = useLocked()
   const thermal = useSpace((s) => s.thermal)
   const sort = useSpace((s) => s.sort)
-  const space = useSpace((s) => s.space)
+  const selectedId = useSpace((s) => s.space?.id)
+  const selectedRow = useRef<HTMLLIElement>(null)
   const info = layerInfo[thermal]
-  const places = discovery.data?.data.places
+  const places = discovery.data?.data.places.slice(0, visiblePlaces)
+  const selected = places?.find((p) => p.id === selectedId)
+  useEffect(() => {
+    selectedRow.current?.scrollIntoView?.({ block: 'nearest' })
+  }, [selectedId])
   return (
     <>
       <h1>Sunlit places</h1>
@@ -76,36 +82,52 @@ export default function Thermal() {
       ) : places.length === 0 ? (
         <p className="note">No suitable public places found for this time. Try a different hour.</p>
       ) : (
-        <ol className="space-list">
-          {places.slice(0, 10).map((p, i) => (
-            <li key={p.id} className={space?.id === p.id ? 'selected' : ''}>
-              <button
-                onClick={() =>
-                  set({
-                    space: p,
-                    ...(!frozen && { point: p.point }),
-                    command: { type: 'focus', point: p.point },
-                    panel: 'normal',
-                  })
-                }
+        <>
+          <p className="note">
+            {sort === 'next' ? 'Ties use daily sun' : 'Ties use the next 30 min'}, then name and map
+            ID.
+          </p>
+          <ol className="space-list">
+            {places.map((p, i) => (
+              <li
+                key={p.id}
+                className={selected === p ? 'selected' : ''}
+                ref={selected === p ? selectedRow : undefined}
               >
-                <span className="badge">{i + 1}</span>
-                <span className="grow">
-                  <strong>{p.name}</strong>
-                  <small>{states[p.state]}</small>
-                </span>
-                <span className="space-time">
-                  <Sun size={14} />
-                  {minutes((sort === 'next' ? p.nextSunMinutes : p.dailySunMinutes) * 60)}
-                </span>
-                {space?.id === p.id ? <MapPin size={15} /> : <ArrowUpRight size={15} />}
-              </button>
-              {(space?.id === p.id || (i === 0 && !space)) && (
-                <ToPoint point={p.point} label="Walk to this spot" />
-              )}
-            </li>
-          ))}
-        </ol>
+                <button
+                  aria-current={selected === p ? 'location' : undefined}
+                  onClick={() =>
+                    set({
+                      space: p,
+                      ...(!frozen && { point: p.point }),
+                      command: { type: 'focus', point: p.point },
+                      panel: 'normal',
+                    })
+                  }
+                >
+                  <span className="badge">{i + 1}</span>
+                  <span className="grow">
+                    <strong>{p.name}</strong>
+                    <small>
+                      {states[p.state]} ·{' '}
+                      {sort === 'next'
+                        ? minutes(p.dailySunMinutes * 60) + ' today'
+                        : minutes(p.nextSunMinutes * 60) + ' ahead'}
+                    </small>
+                  </span>
+                  <span className="space-time">
+                    <Sun size={14} />
+                    {minutes((sort === 'next' ? p.nextSunMinutes : p.dailySunMinutes) * 60)}
+                  </span>
+                  {selected === p ? <MapPin size={15} /> : <ArrowUpRight size={15} />}
+                </button>
+                {(selected === p || (i === 0 && !selected)) && (
+                  <ToPoint point={p.point} label="Walk to this spot" />
+                )}
+              </li>
+            ))}
+          </ol>
+        </>
       )}
       <Weather />
       <WeatherLink />
@@ -120,6 +142,7 @@ export default function Thermal() {
                   className="link"
                   onClick={() =>
                     set({
+                      space: null,
                       ...(!frozen && { point: c.point }),
                       command: { type: 'focus', point: c.point },
                     })

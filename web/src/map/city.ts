@@ -300,6 +300,18 @@ export function cityLayer(area: Area, buildings: Buildings, settings: CitySettin
     layer,
     update,
     pick,
+    projectRoof(edit: Edit, width: number, height: number): Pixel | undefined {
+      if (!visible || !renderer) return
+      const [x, y] = projectWorld(edit.center)
+      // Match the metre-scale building mesh, including perspective at high pitch.
+      const roof = new Vector3(
+        (x - origin[0]) / unit,
+        (origin[1] - y) / unit,
+        edit.heightM,
+      ).applyMatrix4(camera.projectionMatrix)
+      if (Math.abs(roof.z) > 1) return
+      return { x: ((roof.x + 1) * width) / 2, y: ((1 - roof.y) * height) / 2 }
+    },
     setPreview: (active: boolean) => {
       if (preview === active) return false
       preview = active

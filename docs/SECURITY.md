@@ -17,9 +17,11 @@ This is a source review of model 1.1.1. The [architecture](ARCHITECTURE.md) cove
 
 Review the endpoints, departure, inspection point, map centre, virtual building positions, Lens coordinates and simulation inputs. The [server consent check](../backend/helios/scenarios.py#L180) requires `includeLocation=true` for non-demo endpoints, an inspection point outside the public set or a non-public Lens location. This is a declaration from the client. It cannot establish what a person saw.
 
-The server does **not** check the map centre or building edits. [Android](../android/app/src/main/kotlin/dev/helios/walk/domain/Journey.kt#L37) uses the public neighbourhood centre unless the sender approves location sharing. [Web](../web/src/components/ShareTools.tsx#L97) defaults to that public centre for saves and links, preserving zoom, pitch and bearing. A separate checkbox lets the sender include the current or saved centre. The preview shows the outgoing coordinates. Route endpoints, selected points, Lens locations and building positions can still reveal a location.
+[Android](../android/app/src/main/kotlin/dev/helios/walk/domain/Journey.kt#L30) and [web](../web/src/components/ShareTools.tsx#L103) use the public neighbourhood centre by default while preserving zoom, pitch and bearing. Including the exact map centre requires a separate choice, even after approving other locations. Both clients show custom building centres in the preview and require location approval for edits outside the demonstration parcel, including imported scenarios. The server does not check map centres or building edits. Other clients must apply their own consent checks.
 
 A link exposes the entire immutable snapshot. When a saved view has a custom centre, the web preview explains that omitting it will recalculate and save a separate copy with the public centre. The original and its existing links stay unchanged. Including the saved centre reuses the original result. [Client tests](../web/test/share-camera.test.tsx) cover both paths and withdrawal of consent after a failed link request.
+
+Closing the web preview cancels pending reads. A save already in progress can still finish, and the tab retains its owner record. Dismissing the preview before the save finishes prevents the subsequent link request. When a link request is already in progress, the app retains the revocation control in **Saved** if the response arrives. Closing the tab or losing the response can still prevent recovery.
 
 ## Access and retention
 

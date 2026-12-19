@@ -6,6 +6,7 @@ import {
   constants,
   difference,
   hourName,
+  presentTotal,
   presets,
   studyEdit,
 } from '../src/winter/model'
@@ -53,5 +54,17 @@ describe('Winterverse controls', () => {
     expect(difference(2, 2.0001)).toBe('+<0.01')
     expect(difference(1, 0)).toBe('−1')
     expect(hourName('2026-12-18T00:30:00+05:30')).toBe('00:30')
+  })
+  it('rounds the simulated totals but computes small changes before rounding', () => {
+    expect(presentTotal('heatDemandKwh', 21078.9507)).toBe('21,079')
+    expect(presentTotal('electricityKwh', 17386.65)).toBe('17,387')
+    expect(presentTotal('maxDelayMinutes', 14.9747)).toBe('15.0')
+    expect(presentTotal('maxDelayMinutes', 0.003)).toBe('<0.1')
+    expect(presentTotal('peakOccupancy', 169.336)).toBe('169')
+    expect(presentTotal('peakWaiting', 0.16)).toBe('<1')
+    expect(presentTotal('shortfallKwh', 0)).toBe('0')
+    expect(difference(1329.04, 1329.21)).toBe('+0.17')
+    expect(difference(17.36, 17.19)).toBe('−0.17')
+    expect(difference(123, 123 - 1e-10)).toBe('0')
   })
 })

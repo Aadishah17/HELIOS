@@ -268,7 +268,14 @@ export default function MapEngine({
   return (
     <>
       <div className="map-canvas" ref={container} data-engine={engine ? 'webgl' : 'loading'} />
-      {engine && <Overlay project={engine.project} width={width} height={height} />}
+      {engine && (
+        <Overlay
+          project={engine.project}
+          {...(mode3d && { projectRoof: engine.city.projectRoof })}
+          width={width}
+          height={height}
+        />
+      )}
     </>
   )
 }

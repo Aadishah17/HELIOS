@@ -26,6 +26,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.*
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.helios.walk.R
@@ -195,10 +196,10 @@ fun LineItem(label: String, value: String, color: Color = White) {
 }
 
 @Composable
-fun Choice(text: String, chosen: Boolean, onClick: () -> Unit) {
+fun Choice(text: String, chosen: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
     FilterChip(
-        chosen, onClick, label = { Text(text, style = type.labelMedium) },
-        modifier = Modifier.heightIn(min = 48.dp),
+        chosen, onClick, label = { Text(text, style = type.labelMedium, textAlign = TextAlign.Center) },
+        modifier = modifier.heightIn(min = 48.dp),
         colors = FilterChipDefaults.filterChipColors(
             selectedContainerColor = MaterialTheme.colorScheme.primaryContainer, selectedLabelColor = Dawn, labelColor = White,
         ),

@@ -125,7 +125,8 @@ class JourneyTest {
         assertFalse(demo.requiresConsent(area))
         val moved = demo.copy(camera = demo.camera.copy(center = other))
         assertEquals(area.center, moved.approved(area, false).camera.center)
-        assertEquals(other, moved.approved(area, true).camera.center)
+        assertEquals(area.center, moved.approved(area, true).camera.center)
+        assertEquals(other, moved.approved(area, false, includeMapCenter = true).camera.center)
         assertThrows(IllegalArgumentException::class.java) { demo.copy(point = other).approved(area, false) }
         assertFalse(demo.copy(walk = area.demo.copy(origin = area.demo.destination, destination = area.demo.origin)).requiresConsent(area))
         assertTrue(demo.copy(walk = area.demo.copy(origin = other)).requiresConsent(area))
@@ -133,6 +134,24 @@ class JourneyTest {
         val choice = Selection(reference, fixture<LensResult>("lens").data.candidates.single())
         assertFalse(demo.copy(lens = choice).requiresConsent(area))
         assertTrue(demo.copy(lens = choice.copy(input = reference.copy(location = other))).requiresConsent(area))
+    }
+
+    @Test fun importedBuildingCentresRequireConsentEvenWhenOnlyOneCoordinateDiffers() {
+        val demo = area.initialScenario()
+        val parcel = area.parcel
+        val tower = parcel.copy(heightM = 160.0)
+        for (edit in listOf(parcel, tower)) {
+            val standard = demo.copy(walk = demo.walk.copy(edits = listOf(edit)))
+            assertFalse(standard.requiresConsent(area))
+            assertEquals(listOf(edit), standard.approved(area, false).walk.edits)
+        }
+        val moved = tower.copy(id = "other", center = tower.center.copy(x = Math.nextUp(tower.center.x)))
+        val shared = demo.copy(walk = demo.walk.copy(edits = listOf(parcel, moved)))
+        val imported = wire.decodeFromString<Scenario>(wire.encodeToString(shared))
+        assertTrue(imported.requiresConsent(area))
+        assertThrows(IllegalArgumentException::class.java) { imported.approved(area, false) }
+        assertThrows(IllegalArgumentException::class.java) { imported.approved(area, false, includeMapCenter = true) }
+        assertEquals(shared, imported.approved(area, true))
     }
 
     @Test fun mixedCatalogsAreNeverRecalculatedAsSameSnapshot() {

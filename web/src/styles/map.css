@@ -120,8 +120,61 @@
 .space-pin {
   width: 31px;
   height: 31px;
-  background: #b1f1d9;
-  border-color: #d6f9ed;
+  background: #08241f;
+  border-color: #99efd5;
+  color: #d6fff2;
+  font: 700 0.95rem/1 var(--font-mono);
+  box-shadow:
+    0 0 0 2px #031814dd,
+    0 2px 5px #0006;
+}
+.space-leader {
+  stroke: #bcf9e7;
+  stroke-width: 1.5;
+  fill: #08241f;
+}
+.space-pin:has(span) {
+  width: 56px;
+  border-radius: 16px;
+  display: flex;
+  justify-content: center;
+  gap: 5px;
+}
+.space-pin span {
+  font-size: 0.81rem;
+  border-left: 1px solid currentColor;
+  padding-left: 4px;
+}
+.tower-label {
+  position: absolute;
+  transform: translate(-50%, calc(-100% - 24px));
+  color: var(--light);
+  border: 1px solid var(--gold);
+  border-radius: 7px;
+  background: var(--map-panel);
+  padding: 6px 10px;
+  font: 650 0.9rem/1 var(--font-mono);
+  white-space: nowrap;
+}
+.tower-label::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  height: 24px;
+  border-left: 2px solid var(--gold);
+  box-shadow: 0 0 2px black;
+}
+.space-list .badge {
+  background: #08241f;
+  border-color: #5aa490;
+  color: #d6fff2;
+}
+.space-pin[aria-current],
+.space-list [aria-current] .badge {
+  background: #a1f6dc;
+  border-color: #f1fff9;
+  color: #031814;
 }
 .space-pin:hover:enabled {
   background: white;

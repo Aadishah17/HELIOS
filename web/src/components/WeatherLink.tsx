@@ -2,7 +2,7 @@ import { CloudSun, ChevronRight } from 'lucide-react'
 import { useNavigate } from 'react-router'
 import { useSpace } from '../state'
 import { useData } from '../data'
-import { minutes, selected } from '../format'
+import { duration, selected } from '../format'
 
 export default function WeatherLink() {
   const { report, walk, comparison, page } = useData()
@@ -32,7 +32,7 @@ export default function WeatherLink() {
               : 'Walk comfort ' +
                 report.routeComfort.toFixed(0) +
                 '/100 · ' +
-                minutes(report.routeAdjustedSunSeconds) +
+                duration(report.routeAdjustedSunSeconds) +
                 ' with cloud'}
           </small>
         )}

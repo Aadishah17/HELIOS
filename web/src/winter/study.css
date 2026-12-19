@@ -17,8 +17,8 @@
   color: var(--muted);
   line-height: 1.5;
 }
-.source-note {
-  margin: 7px 0 20px;
+.winter-study .source-note {
+  margin: 9px 0 0;
 }
 .simulation-label {
   font: 0.78rem/1.4 var(--font-mono);
@@ -80,7 +80,7 @@
   grid-template-columns: auto minmax(0, 1fr);
   gap: 9px;
   align-items: center;
-  margin: 13px 0 18px;
+  margin: 11px 0 16px;
   font-size: 0.89rem;
 }
 .winter-summary dt {
@@ -93,11 +93,16 @@
   color: var(--light);
 }
 .winter-summary dd {
-  font: 500 0.86rem var(--font-mono);
+  font: 550 0.92rem var(--font-mono);
   text-align: right;
+  overflow-wrap: anywhere;
 }
-.winter-study details.panel-section {
+.winter-study > details.panel-section {
   margin-top: 7px;
+  margin-bottom: 11px;
+}
+.winter-study .tower-preset .note {
+  margin-bottom: 0;
 }
 .winter-study details.panel-section > summary {
   font-size: 0.95rem;
@@ -114,6 +119,22 @@
   margin-top: 20px;
   padding-top: 18px;
   border-top: 1px solid var(--line);
+}
+.winter-chart .chart-heading,
+.winter-chart .chart-view {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.winter-chart .chart-heading > select {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+.winter-chart .chart-view {
+  flex: 1 1 212px;
+}
+.winter-chart .chart-view .chip {
+  flex: auto;
 }
 .series-key {
   display: flex;
@@ -241,6 +262,7 @@
 }
 .winter-table .table-scroll {
   overflow: auto;
+  scroll-padding-block: 48px 24px;
   max-height: 370px;
   overscroll-behavior: contain;
   margin-top: 15px;

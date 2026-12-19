@@ -321,8 +321,6 @@
   .service {
     grid-area: 1/3;
     font-size: 0.765rem;
-    max-width: 64px;
-    white-space: normal;
     line-height: 1.2;
     text-align: left;
   }
@@ -369,9 +367,6 @@
     height: 20px;
   }
   nav a[aria-current]::before {
-    display: none;
-  }
-  .reset-demo {
     display: none;
   }
   .panel {
@@ -676,19 +671,14 @@
     gap: 4px;
     padding: 7px 4px;
   }
-  nav a,
-  .reset-demo {
+  nav a {
     min-height: 46px;
     gap: 2px;
     font-size: 0.71rem;
   }
-  nav a svg,
-  .reset-demo svg {
+  nav a svg {
     width: 18px;
     height: 18px;
-  }
-  .reset-demo {
-    display: none;
   }
   .panel .pref-row button {
     font-size: 0.72rem;
@@ -734,6 +724,7 @@
 @media (max-width: 880px), (max-height: 620px) {
   .map {
     --control: 39px;
+    container: sunlight-map / size;
   }
   .map-tools {
     display: contents;
@@ -757,7 +748,34 @@
   }
   .map-tools .tool-group:has(.compass) {
     right: var(--inset);
-    bottom: 122px;
+    bottom: calc(var(--inset) + 126px);
+  }
+  /* The offline notice and the walk sheet both reduce the usable map height. */
+  @container sunlight-map (height < 365px) {
+    .map-tools .tool-group:has(.compass) {
+      grid-auto-flow: column;
+      top: calc(var(--inset) + var(--control) + 10px);
+      left: var(--inset);
+      right: auto;
+      bottom: auto;
+    }
+    .tool-group:has(.compass) .icon-button + .icon-button {
+      border-top: 0;
+      border-left: 1px solid #8692ae38;
+    }
+  }
+  @container sunlight-map (height < 300px) {
+    .map-tools .tool-group:has(.compass) {
+      grid-template-columns: repeat(2, var(--control));
+      grid-auto-flow: row;
+    }
+    .tool-group:has(.compass) .icon-button:nth-child(n + 3) {
+      border-top: 1px solid #8692ae38;
+    }
+    .tool-group:has(.compass) .icon-button:last-child {
+      grid-area: 2/1;
+      border-left: 0;
+    }
   }
   .orbit-controls {
     display: none;
@@ -886,9 +904,6 @@
   .map {
     --control: 34px;
   }
-  .map-tools .tool-group:has(.compass) {
-    bottom: 110px;
-  }
   .timeline {
     padding: 7px 10px 4px;
   }
@@ -933,7 +948,7 @@
 @media (max-width: 880px) and (min-height: 541px) {
   /* Keep both walk cards and their actions together above the navigation bar. */
   main:has(.panel.normal[data-tool='route']) {
-    grid-template-rows: minmax(0, 1fr) 232px var(--bottom);
+    grid-template-rows: minmax(0, 1fr) var(--walk-height, 232px) var(--bottom);
   }
   .panel.normal[data-tool='route'] .panel-body {
     display: grid;
@@ -946,6 +961,7 @@
     grid-column: 1/-1;
   }
   .panel.normal[data-tool='route'] .walk-summary:not(.inline) {
+    display: var(--walk-cards, block);
     order: -3;
     border: 0;
     margin: 0;
@@ -993,6 +1009,9 @@
     grid-column: 2;
     order: -1;
   }
+  .panel.normal[data-tool='route'] .panel-body:not(:has(.compare)) .mobile-editor {
+    grid-column: 1/-1;
+  }
   .panel.normal[data-tool='route'] .panel-body > :is(.frozen, .warning, .loading) {
     order: -4;
   }
@@ -1027,6 +1046,19 @@
     margin-bottom: 0;
   }
 }
+/* On short screens keep the gain and actions visible. Expand for the detailed cards. */
+@media (max-height: 631px) {
+  .app {
+    --walk-height: 148px;
+    --walk-cards: none;
+  }
+}
+@media (max-height: 680px) {
+  .app:has(.network-warning) {
+    --walk-height: 148px;
+    --walk-cards: none;
+  }
+}
 @media (max-width: 401px) {
   .panel.normal[data-tool='route'] .row-metrics > span:first-child {
     display: none;
@@ -1049,7 +1081,7 @@
     display: none;
   }
   .panel.normal[data-tool='route'] .walk-line .mono {
-    font-size: 0.7rem;
+    font-size: 0.75rem;
   }
   .panel.normal[data-tool='route'] .panel-body > .compare,
   .panel.normal[data-tool='route'] .mobile-editor {

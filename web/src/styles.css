@@ -376,6 +376,11 @@ main {
   border-radius: 100%;
   background: var(--color-success);
   box-shadow: 0 0 0 4px #34d39916;
+  flex-shrink: 0;
+}
+.service.cached i {
+  background: var(--gold);
+  box-shadow: 0 0 0 4px #ffb54716;
 }
 .service.offline i {
   background: var(--color-warm);
@@ -412,8 +417,7 @@ nav {
   background: var(--ink);
   overflow-y: auto;
 }
-nav a,
-.reset-demo {
+nav a {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -427,8 +431,7 @@ nav a,
   position: relative;
   border-radius: 11px;
 }
-nav a:hover,
-.reset-demo:hover:enabled {
+nav a:hover {
   background: var(--raised);
 }
 nav a[aria-current] {
@@ -450,9 +453,6 @@ nav a[aria-current]::before {
   background: var(--gold);
   border-radius: 0 4px 4px 0;
 }
-.reset-demo {
-  margin-top: auto;
-}
 .panel {
   background: var(--panel);
   border-right: 1px solid var(--line);
@@ -467,6 +467,11 @@ nav a[aria-current]::before {
   padding: var(--panel-pad);
   overflow: auto;
   overscroll-behavior: contain;
+  background:
+    linear-gradient(var(--panel) 40%, transparent) top / 100% 32px no-repeat local,
+    linear-gradient(transparent, var(--panel) 60%) bottom / 100% 32px no-repeat local,
+    linear-gradient(#000b, transparent) top / 100% 15px no-repeat scroll,
+    linear-gradient(transparent, #000b) bottom / 100% 15px no-repeat scroll;
   min-height: 0;
   flex: 1;
   scrollbar-gutter: auto;

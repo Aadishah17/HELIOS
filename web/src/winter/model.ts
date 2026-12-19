@@ -67,11 +67,24 @@ export function studyEdit(edits: Edit[], parcel: Edit, high: boolean) {
 }
 
 const formatter = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 2 })
+const whole = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 0 })
+const delay = new Intl.NumberFormat('en-IN', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+export function presentTotal(metric: keyof WinterTotals, value: number) {
+  if (value === 0) return '0'
+  if (metric === 'maxDelayMinutes') return value < 0.1 ? '<0.1' : delay.format(value)
+  return value < 1 ? '<1' : whole.format(value)
+}
 export const present = (value: number) =>
-  Math.abs(value) > 0 && Math.abs(value) < 0.01 ? '<0.01' : formatter.format(value)
-export function difference(before: number, after: number) {
+  Math.abs(value) > 0 && Math.abs(value) < 0.01
+    ? (value < 0 ? '−' : '') + '<0.01'
+    : formatter.format(value)
+export function delta(before: number, after: number) {
   const change = after - before
-  if (Math.abs(change) < 1e-8) return '0'
+  return Math.abs(change) < 1e-8 ? 0 : change
+}
+export function difference(before: number, after: number) {
+  const change = delta(before, after)
+  if (change === 0) return '0'
   return (change > 0 ? '+' : '−') + present(Math.abs(change))
 }
 export const hourName = (time: string) => time.slice(11, 16)

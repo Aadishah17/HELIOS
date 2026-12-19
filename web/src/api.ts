@@ -158,8 +158,8 @@ export function shareToken(raw: string) {
 
 export const scenarios = {
   save: (body: SnapshotInput) => request<Saved>('scenarios', { body }),
-  open: (scenarioId: string, ownerKey: string) =>
-    request<Snapshot>('scenarios/' + id(scenarioId), { ownerKey }),
+  open: (scenarioId: string, ownerKey: string, signal?: AbortSignal) =>
+    request<Snapshot>('scenarios/' + id(scenarioId), { ownerKey, signal }),
   remove: async (scenarioId: string, ownerKey: string) => {
     await request('scenarios/' + id(scenarioId), { ownerKey, remove: true })
   },
@@ -168,8 +168,8 @@ export const scenarios = {
       ownerKey,
       body: { ttlMinutes, includeLocation },
     }),
-  resolve: (raw: string) =>
-    request<Snapshot>('shares/resolve', { body: { token: shareToken(raw) } }),
+  resolve: (raw: string, signal?: AbortSignal) =>
+    request<Snapshot>('shares/resolve', { body: { token: shareToken(raw) }, signal }),
   revoke: async (shareId: string, ownerKey: string) => {
     await request('shares/' + id(shareId), { ownerKey, remove: true })
   },

@@ -23,7 +23,6 @@ import androidx.core.net.toUri
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.qrcode.QRCodeWriter
 import dev.helios.walk.BuildConfig
-import dev.helios.walk.data.Origin
 import dev.helios.walk.data.Owner
 import dev.helios.walk.domain.*
 
@@ -67,11 +66,7 @@ fun Settings(state: StudioState, studio: Studio, connect: () -> Unit, close: () 
         Text("Calculation details", style = MaterialTheme.typography.titleMedium)
         state.study?.let { study ->
             val meta = study.meta
-            LineItem("Origin", when (state.origin) {
-                Origin.Cache -> "Cached ${meta.source}"
-                Origin.Example -> "Bundled ${meta.source}"
-                Origin.Live -> if (meta.source == "aws") "AWS" else "Local service"
-            })
+            LineItem("Origin", state.studySource)
             LineItem("Data", meta.datasetVersion)
             LineItem("Model", meta.modelVersion)
             LineItem("API", meta.schemaVersion)
@@ -177,6 +172,7 @@ fun SharePanel(state: StudioState, studio: Studio, close: () -> Unit) {
     val scene = remember(state.scenario, state.focus) { studio.snapshot() }
     val context = LocalContext.current
     var consent by remember(scene) { mutableStateOf(false) }
+    var includeMapCenter by remember(scene) { mutableStateOf(false) }
     val result = state.outgoing
     Section {
         Heading(if (scene?.lens != null) "Share result back" else "Share a walk")
@@ -206,14 +202,18 @@ fun SharePanel(state: StudioState, studio: Studio, close: () -> Unit) {
             if (Work.Winter !in state.busy) TextButton({ studio.calculateWinter() }) { Text("Retry simulation") }
         } else {
             val walk = scene.walk
+            val needsConsent = scene.requiresConsent(area)
             Note("A new read-only copy includes the route, map view, selected point, simulated weather and skyline edits. The link expires after one hour.")
             LineItem("Start", area.placeName(walk.origin) ?: walk.origin.label())
             LineItem("Destination", area.placeName(walk.destination) ?: walk.destination.label())
             LineItem("Selected point", scene.point.label())
-            LineItem("Shared map centre", (if (consent) scene.camera.center else area.center).label())
+            LineItem("Shared map centre", (if (includeMapCenter) scene.camera.center else area.center).label())
             LineItem("Walk", walk.preference.title)
             LineItem("Departure", "${dayOf(walk.departure)} ${timeOf(walk.departure)} IST")
             LineItem("Building edits", walk.edits.size.toString())
+            walk.edits.forEachIndexed { index, edit ->
+                if (edit.center != area.parcel.center) LineItem("Building ${index + 1} centre", edit.center.label())
+            }
             scene.winter?.let {
                 LineItem("Simulated weather", "${walk.weather.airC.fixed()}°C · ${walk.weather.fogPct.fixed(0)}% fog")
                 Tiny("Includes Winterverse assumptions and 24 simulated hourly values for heat, electricity, shelter demand and traffic.")
@@ -223,18 +223,22 @@ fun SharePanel(state: StudioState, studio: Studio, close: () -> Unit) {
                 LineItem("Lens candidate", "${timeOf(it.candidate.time)} IST")
                 Tiny("Includes measurements, calibration points and the chosen time. The photo always stays on this device.")
             }
-            if (scene.requiresConsent(area)) {
+            if (needsConsent) {
+                Tiny("Anyone with the link can see the exact selected locations, including custom building centres.", Dawn)
                 SwitchRow("Include my selected locations in this link", consent) { consent = it }
             } else {
-                Tiny("Uses public demo points. The map uses the neighbourhood centre by default.")
-                SwitchRow("Include the current map centre", consent) { consent = it }
+                Tiny("Uses public demo points.")
+            }
+            if (scene.camera.center != area.center) {
+                Tiny("The map uses the neighbourhood centre unless you share the current view.")
+                SwitchRow("Include the current map centre", includeMapCenter) { includeMapCenter = it }
             }
             Tiny("No GPS history is included.")
             if (state.issues.containsKey(Work.Share)) Note(state.issues.getValue(Work.Share), Warning)
             Primary(
                 if (Work.Share in state.busy) "Creating link…" else "Create link",
-                Glyph.Share, enabled = (!scene.requiresConsent(area) || consent) && Work.Share !in state.busy,
-            ) { studio.createShare(scene, consent) }
+                Glyph.Share, enabled = (!needsConsent || consent) && Work.Share !in state.busy,
+            ) { studio.createShare(scene, consent, includeMapCenter) }
         }
         TextButton(onClick = close) { Text("Close") }
     }

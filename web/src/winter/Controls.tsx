@@ -116,11 +116,7 @@ export function TowerPreset({ highOnly = false }: { highOnly?: boolean }) {
           </button>
         )}
       </div>
-      {high && (
-        <p className="note">
-          160 m · 50 storeys at 3.2 m each on the demo parcel. Undo to restore the previous skyline.
-        </p>
-      )}
+      {high && <p className="note">160 m on the demo parcel · 3.2 m per storey</p>}
       {disabled && !frozen && <p className="note">Remove a tower to free up a parcel.</p>}
     </div>
   )
@@ -141,10 +137,7 @@ export default function Controls() {
   }
   return (
     <>
-      <p className="note">
-        Simulate 24 hours from departure. Compare weather and skyline changes against a clear
-        reference.
-      </p>
+      <p className="note">Compare 24 hours from departure.</p>
       <fieldset className="weather-presets" disabled={Boolean(frozen)}>
         {(Object.keys(presets) as Array<keyof typeof presets>).map((key) => {
           const active = Object.entries(weatherPreset(key, winter.baselineC)).every(

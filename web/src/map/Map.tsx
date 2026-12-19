@@ -108,8 +108,13 @@ export default function Map() {
     observer.observe(root.current!)
     const fs = () => setFull(document.fullscreenElement === root.current)
     const esc = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        set({ picking: null })
+      if (
+        e.key === 'Escape' &&
+        !e.defaultPrevented &&
+        !e.isComposing &&
+        !document.querySelector('dialog[open]')
+      ) {
+        if (picking) set({ picking: null, panel: 'normal' })
         setFull(false)
       }
     }
@@ -120,7 +125,7 @@ export default function Map() {
       document.removeEventListener('fullscreenchange', fs)
       document.removeEventListener('keydown', esc)
     }
-  }, [set])
+  }, [set, picking])
   function pick(point: Coord, building?: Building) {
     if (!online) {
       set({ notice: { text: 'Reconnect to inspect new points.' } })

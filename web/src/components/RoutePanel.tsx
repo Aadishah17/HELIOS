@@ -17,10 +17,9 @@ import {
   Zap,
 } from 'lucide-react'
 import { useSpace } from '../state'
-import { useLocked } from '../data'
-import { useData } from '../data'
+import { useData, useLocked } from '../data'
 import type { Pref, Route } from '../contracts'
-import { colors, distance, duration, minutes, names, selected, states, wallTime } from '../format'
+import { colors, distance, duration, names, selected, states, wallTime } from '../format'
 import { clamp, visibleRoutes } from '../map/geometry'
 import { IconButton, Loading, Modal, Warning } from '../ui'
 import { Endpoints } from './Places'
@@ -36,7 +35,11 @@ function Preference() {
   const { unit, value } = walk.detour
   const max = unit === 'minutes' ? 15 : 100
   const step = unit === 'minutes' ? 1 : 5
-  const update = (n: number) => change({ detour: { unit, value: clamp(n, 0, max) } })
+  const [blank, setBlank] = useState(false)
+  const update = (n: number) => {
+    setBlank(false)
+    if (Number.isFinite(n)) change({ detour: { unit, value: clamp(n, 0, max) } })
+  }
   return (
     <fieldset disabled={Boolean(frozen)}>
       <legend className="sr-only">Walk preference</legend>
@@ -84,11 +87,21 @@ function Preference() {
             <input
               type="number"
               id="detour-value"
-              value={value}
+              value={blank ? '' : value}
               min={0}
               max={max}
               step={1}
-              onChange={(e) => update(Number(e.currentTarget.value))}
+              onChange={({ currentTarget }) => {
+                if (currentTarget.value === '') setBlank(true)
+                else update(currentTarget.valueAsNumber)
+              }}
+              onBlur={() => setBlank(false)}
+              onKeyDown={(event) => {
+                if (event.key === 'Escape' && blank) {
+                  event.preventDefault()
+                  setBlank(false)
+                }
+              }}
             />
             {unit === 'minutes' ? 'min' : '%'}
           </span>
@@ -117,13 +130,13 @@ function WalkRow({ route, open }: { route: Route; open: () => void }) {
           <span className={'line-sample ' + route.preference} />
           {names[route.preference]}
         </strong>
-        <span className="mono">{minutes(route.durationSeconds)}</span>
+        <span className="mono">{duration(route.durationSeconds)}</span>
       </div>
       <div className="row-metrics">
         <span>{distance(route.distanceM)}</span>
         <span>
           <SunMedium size={15} />
-          {minutes(route.sunSeconds)} sun
+          {duration(route.sunSeconds)} sun
         </span>
         <span>{Math.round(route.sunPct)}%</span>
       </div>
@@ -314,7 +327,7 @@ export default function RoutePanel() {
         </span>
       </div>
       <Endpoints />
-      {walk.winterWalk ? <WinterWalkPanel /> : <Preference />}
+      {walk.winterWalk ? <WinterWalkPanel /> : <Preference key={frozen ? 'locked' : 'editable'} />}
       {!frozen && !walk.winterWalk && (
         <button
           type="button"
@@ -331,7 +344,7 @@ export default function RoutePanel() {
       )}
       <button className="secondary mobile-editor" onClick={() => set({ panel: 'expanded' })}>
         <SlidersHorizontal size={16} />
-        Adjust walk
+        {frozen ? 'Walk details' : 'Adjust walk'}
       </button>
       {!walk.winterWalk && <WalkSummary />}
       {!frozen && (

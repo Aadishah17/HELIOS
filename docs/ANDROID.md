@@ -4,7 +4,7 @@ The phone app is in `android/`. It shares a FastAPI service and versioned study 
 
 ## Build and install
 
-Use a JDK supported by Gradle 9.9.4 and Android Gradle Plugin 9.5.3. This build was tested with JetBrains Runtime 25, Java bytecode target 17, Android SDK 37.0 and Android Studio's platform tools. The app targets API 37 and supports API 26 or later on arm64-v8a and x86_64. The wrapper verifies its distribution SHA-256. The checked-in `app/gradle.lockfile` covers the debug and release classpaths plus the unit and instrumented test runtimes.
+Use a JDK supported by Gradle 9.9.4 and Android Gradle Plugin 9.5.3. This build was tested with OpenJDK 21 and JetBrains Runtime 25, Java bytecode target 17, Android SDK 37.0 and Android Studio's platform tools. The app targets API 37 and supports API 26 or later on arm64-v8a and x86_64. The wrapper verifies its distribution SHA-256. The checked-in `app/gradle.lockfile` covers the debug and release classpaths plus the unit and instrumented test runtimes.
 
 Start the API using the [repository guide](../README.md) on port 8000. From the checkout root, run these commands in PowerShell with the Android SDK and JDK installed. Replace the JDK example with your installation path.
 
@@ -45,7 +45,7 @@ For development, open the QR control, then scan a code, import a QR image or pas
 - CameraX starts only on request. The system photo picker requires no broad media permission. Local images are limited to JPEG, PNG and WebP, 12 MiB, 24 megapixels and 8192 px per side. The preview is downsampled, while annotation coordinates stay in the original raster through EXIF orientation correction, rotation, pan and zoom. No pixels or EXIF data enter the API, Room, analytics or SavedState.
 - A Lens editing session survives rotation in memory. Delete releases the image reference. Process death deliberately discards photo pixels. The last calculated walk, its version and selected measurement can be restored from encrypted storage. The optional orientation display uses the phone's rotation vector in the current screen orientation and estimated magnetic declination. It never supplies an automatic ground bearing.
 - Room stores bounded compressed blocks sealed with AES-GCM using an Android Keystore key. DataStore stores a separate sealed list of owner capabilities. The cache-clear action preserves those capabilities for future revocation. Android backup is disabled. No background location, analytics SDK, photo upload, map access token, signing secret or AWS credential is included.
-- The share preview asks before including a custom start, destination, selected point or Lens site. The default camera centre is the public centre of the neighbourhood. The optional centre switch can include the actual camera position. No device trace is recorded. Shared snapshots are read-only. Editing creates a local copy. Creating another link stores a separate immutable result.
+- The share preview asks before publishing a custom route, selected point, Lens location or building centre outside the demo parcel. This includes buildings in imported scenarios. The preview lists the coordinates. A separate switch includes the exact camera centre. With it off, the map uses the public neighbourhood centre even after approval of other locations. No device trace is recorded. Shared snapshots are read-only. Editing creates a local copy.
 
 ## Walk, weather and photography
 
@@ -84,17 +84,19 @@ node scripts/handoff.cjs --preview --cold-wave
 
 ## Verified on the emulator
 
-| Build or check | Local result on 18 December 2026 |
+| Build or check | Local result on 19 December 2026 |
 |---|---|
 | Debug app and test APKs | Both assembled and installed on Android 17, API 37, x86_64 |
-| JVM unit tests | 20 passed across Journey, Lens and Winter |
+| JVM unit tests | 22 passed across Journey, Lens and Winter |
 | Android lint | No issues found |
-| Connected instrumentation | 9 passed, 0 failed, 4 opt-in tests skipped by default |
+| Connected instrumentation | All 9 tests in NativeFlowTest and DeviceStorageTest passed |
 | Local service tests | `HandoffTest#localRoundTrip` and `LiveStudyTest#linkedStudy` passed separately |
-| Browser transfer and cleanup | The other two opt-in methods run together via the cross-device script. Both recorded transfers below passed. |
+| Browser transfer and cleanup | The cross-device script ran browserRoundTrip and browserCleanup for both the edited skyline and 50-storey cold wave. Both transfers passed. |
 | APK checks | Build Tools 37.0.0 verified the debug APK v2 signature and 16 KiB alignment |
 
-The AMOLED theme uses black for the system bars, app header and navigation. Charcoal panels separate controls from the map. Gold and blue show sunlight and shade alongside the duration labels. The connected test checks black, 4.5:1 contrast for text colours and 3:1 for control outlines across four background levels. At [150% font scale](evidence/android/large-text.png) on a 360 dp wide emulator the area and connection label wrap onto two lines. The screenshots below use the same build at 400 dp wide. The displayed study date and the time the service calculated a result can differ.
+The AMOLED theme uses black for the system bars, app header and navigation. Charcoal panels separate controls from the map. Gold and blue show sunlight and shade alongside the duration labels. The connected test checks black, 4.5:1 contrast for text colours and 3:1 for control outlines across four background levels. At [150% font scale](evidence/android/large-text.png) on a 360 dp wide emulator the header keeps the connection state visible, shortens the neighbourhood name and leaves room for the route start marker below the time. Map labels follow the camera while dragging. The route panel shows walk distance and duration before the detailed controls. Thermal markers scale with zoom, and layer controls use two columns.
+
+The Explore, Route and Thermal captures below show this build at 400 dp. Lens, Winterverse and Offline show the preceding emulator run. The study date and the time the service calculated a result can differ.
 
 | [Explore](evidence/android/explore.png) | [Route](evidence/android/route.png) | [Lens](evidence/android/lens.png) |
 |---|---|---|
@@ -128,7 +130,9 @@ An emulator cannot establish outdoor position accuracy, real handset frame rates
 
 ## Hosted route check
 
-The debug APK was built for [the live site](https://main.d1c4je2njhvj3c.amplifyapp.com/route). The instrumented test runs a public demo walk through the installed app's Retrofit client. It returned the expected route, and the calculation ID matched a [Lambda report](evidence/aws/live-verification.json). Use an isolated connected emulator. These commands are for PowerShell in the Android project directory.
+The debug APK was built for [the live site](https://main.d1c4je2njhvj3c.amplifyapp.com/route). On 19 December 2026 the API 37 emulator ran the standard public walk and Winter Walk through Retrofit. The clear run chose the sunniest route (`walk-4204a85daea0de61`) and fog chose the fastest (`walk-705b7200d857e6fe`). Both retained the original set of routes. The earlier [Lambda report](evidence/aws/live-verification.json) covers the previous deployment check. The new run checked public responses only.
+
+Use an isolated connected emulator. These commands are for PowerShell in the Android project directory.
 
 ```powershell
 $env:HELIOS_DEBUG_ORIGIN = 'https://f7pr8v1vdj.execute-api.ap-south-1.amazonaws.com'
@@ -136,9 +140,9 @@ $env:HELIOS_WEB_ORIGIN = 'https://main.d1c4je2njhvj3c.amplifyapp.com'
 .\gradlew.bat assembleDebug assembleDebugAndroidTest
 adb -e install -r app/build/outputs/apk/debug/app-debug.apk
 adb -e install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
-adb -e shell am instrument -w -e class dev.helios.walk.CloudRouteTest -e cloudRoute true -e expectedApi "$env:HELIOS_DEBUG_ORIGIN/api/v1/" -e expectedRoute walk-4204a85daea0de61 dev.helios.walk.test/androidx.test.runner.AndroidJUnitRunner
+adb -e shell am instrument -w -e class dev.helios.walk.CloudRouteTest -e cloudRoute true -e winterWalk true -e expectedApi "$env:HELIOS_DEBUG_ORIGIN/api/v1/" -e expectedRoute walk-4204a85daea0de61 dev.helios.walk.test/androidx.test.runner.AndroidJUnitRunner
 ```
 
-For a deployment with Winter Walk, add `-e winterWalk true` before the instrumentation runner name. The same test sends Clear and Fog through Retrofit, requires both route lists to match the legacy response, checks the selected preferences and returns both calculation IDs. This exercises contract compatibility. The mode selector is on the web.
+For a server without Winter Walk, omit `-e winterWalk true`. With this option the test sends Clear and Fog through Retrofit, requires both route lists to match the legacy response, checks the selected preferences and returns both calculation IDs. This exercises contract compatibility. The mode selector is on the web.
 
 Keep manual code entry available until the release signing certificate is associated with the web origin. This APK uses the local debug signature.

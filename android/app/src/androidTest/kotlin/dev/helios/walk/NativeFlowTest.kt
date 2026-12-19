@@ -40,6 +40,7 @@ class NativeFlowTest {
         ui.onNodeWithText("may be stale", substring = true).assertExists()
         click("View walking steps")
         waitFor { it.tab == Tab.Route }
+        ui.onNodeWithText("609 m").performScrollTo().assertIsDisplayed()
         click("Follow walk")
         click("Next step")
         waitFor { it.progress == 1 }
@@ -71,6 +72,14 @@ class NativeFlowTest {
     @Test fun offlineThermalOffersLegibleTextAndBothSeasonalLayers() {
         ui.onNodeWithText("Thermal").performClick()
         waitFor { it.tab == Tab.Thermal && it.grid != null && it.discovery != null && it.point != null }
+        Heat.entries.chunked(2).forEach { pair ->
+            val bounds = pair.map { heat ->
+                ui.onNode(hasText(heat.label) and hasClickAction())
+                    .assertHeightIsAtLeast(48.dp).assertWidthIsAtLeast(48.dp).getUnclippedBoundsInRoot()
+            }
+            assertEquals(bounds.first().top, bounds.last().top)
+            assertTrue(bounds.first().right < bounds.last().left)
+        }
         click("Summer shade")
         waitFor { it.heat == Heat.Summer }
         ui.onNodeWithText("Next 30 min • 0–100% shade").assertExists()

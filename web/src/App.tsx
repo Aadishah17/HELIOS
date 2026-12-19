@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { lazy, memo, Suspense, useEffect, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link, useLocation, useNavigate } from 'react-router'
 import {
@@ -14,7 +14,6 @@ import {
   Flame,
   MapPin,
   Play,
-  RotateCcw,
   Route,
   Search,
   Settings2,
@@ -24,7 +23,7 @@ import {
 } from 'lucide-react'
 import { read } from './api'
 import type { Area, Destination } from './contracts'
-import { DataContext, useData, useLocked, useOnline, usePage, useQueriesForMap } from './data'
+import { DataContext, useData, useOnline, usePage, useQueriesForMap } from './data'
 import { datePart, isStudyDate, isStudyTime, localDay, placeName, wallTime } from './format'
 import { makeSpace, SpaceContext, useSpace } from './state'
 import { recall } from './vault'
@@ -55,11 +54,9 @@ const Twin = lazy(() => import('./components/Twin'))
 const Lens = lazy(() => import('./components/Lens'))
 const Thermal = lazy(() => import('./components/Thermal'))
 
-function Navigation() {
+const Navigation = memo(function Navigation() {
   const page = usePage()
   const set = useSpace((s) => s.set)
-  const reset = useSpace((s) => s.reset)
-  const nav = useNavigate()
   return (
     <nav aria-label="Tools">
       {(Object.keys(tabs) as Destination[]).map((item) => {
@@ -76,23 +73,19 @@ function Navigation() {
           </Link>
         )
       })}
-      <button
-        type="button"
-        className="reset-demo"
-        onClick={() => {
-          reset()
-          nav('/route')
-        }}
-        title="Reset demo"
-      >
-        <RotateCcw size={19} />
-        Reset
-      </button>
     </nav>
   )
-}
-function DepartureField({ type, departure }: { type: 'date' | 'time'; departure: string }) {
-  const locked = useLocked()
+})
+
+function DepartureField({
+  type,
+  departure,
+  locked,
+}: {
+  type: 'date' | 'time'
+  departure: string
+  locked: boolean
+}) {
   const change = useSpace((s) => s.change)
   const set = useSpace((s) => s.set)
   const date = type === 'date'
@@ -138,11 +131,14 @@ function Header() {
   const { walk, result, paths, network, study, page, grid } = useData()
   const online = useOnline()
   const nav = useNavigate()
+  const locked = Boolean(frozen) || !online
   const winter = useSpace((s) => s.study === 'winterverse')
   const active = page === 'twin' && winter ? study : page === 'thermal' ? grid : paths
   const meta = frozen?.meta ?? active.data?.meta ?? result ?? network.data?.meta
   const unavailable = network.isError || (!frozen && active.isError)
   const source = meta?.source === 'aws' ? 'AWS' : 'Local'
+  const indicator =
+    !online || unavailable ? 'offline' : !meta || frozen || meta.cacheHit ? 'cached' : 'live'
   const status = !online
     ? 'Offline'
     : unavailable
@@ -168,20 +164,20 @@ function Header() {
         </span>
         <ChevronDown size={16} />
       </button>
-      <div className="date-group">
+      <div className="date-group" key={locked ? 'locked' : 'editable'}>
         <label className="date-input">
           <CalendarDays size={17} />
           <span>{localDay(walk.departure)}</span>
-          <DepartureField type="date" departure={walk.departure} />
+          <DepartureField type="date" departure={walk.departure} locked={locked} />
         </label>
         <span className="date-separator" />
         <label className="date-input time-input">
           {wallTime(walk.departure)} IST
-          <DepartureField type="time" departure={walk.departure} />
+          <DepartureField type="time" departure={walk.departure} locked={locked} />
         </label>
       </div>
       <button
-        className={'service ' + (!online || unavailable ? 'offline' : '')}
+        className={'service ' + indicator}
         onClick={() => set({ dialog: 'diagnostics' })}
         aria-label={status + '. Calculation details'}
       >
@@ -197,7 +193,7 @@ function Header() {
             reset()
             nav('/route')
           }}
-          title="Launch the winter walk demonstration"
+          title="Reset the scene and launch the demonstration walk"
         >
           <Play size={14} fill="currentColor" />
           Launch Demo
@@ -304,24 +300,41 @@ function Panel() {
   )
 }
 
-function Workspace() {
-  const queries = useQueriesForMap()
+function WorkspaceDialogs() {
   const dialog = useSpace((s) => s.dialog)
-  const notice = useSpace((s) => s.notice)
   const set = useSpace((s) => s.set)
-  const online = useOnline()
   const location = useLocation()
-  useEffect(() => {
-    if (!online) set({ playing: false, picking: null })
-  }, [online, set])
   useEffect(() => {
     if (location.pathname === '/share') set({ dialog: 'receive' })
   }, [location.pathname, set])
+  return dialog === 'search' ? <PlacePicker close={() => set({ dialog: null })} /> : <Options />
+}
+
+function Notice() {
+  const notice = useSpace((s) => s.notice)
+  const set = useSpace((s) => s.set)
   useEffect(() => {
     if (!notice) return
     const timer = window.setTimeout(() => set({ notice: null }), notice.error ? 7500 : 4000)
     return () => window.clearTimeout(timer)
   }, [notice, set])
+  if (!notice) return null
+  return (
+    <div role={notice.error ? 'alert' : 'status'} className="toast">
+      {notice.error ? <AlertCircle size={18} /> : <MapPin size={18} />}
+      {notice.text}
+      <IconButton icon={X} label="Dismiss" onClick={() => set({ notice: null })} />
+    </div>
+  )
+}
+
+function Workspace() {
+  const queries = useQueriesForMap()
+  const set = useSpace((s) => s.set)
+  const online = useOnline()
+  useEffect(() => {
+    if (!online) set({ playing: false, picking: null })
+  }, [online, set])
   return (
     <DataContext.Provider value={queries}>
       <div className="app">
@@ -349,14 +362,8 @@ function Workspace() {
           <Panel />
           <MapView />
         </main>
-        {notice && (
-          <div role={notice.error ? 'alert' : 'status'} className="toast">
-            {notice.error ? <AlertCircle size={18} /> : <MapPin size={18} />}
-            {notice.text}
-            <IconButton icon={X} label="Dismiss" onClick={() => set({ notice: null })} />
-          </div>
-        )}
-        {dialog === 'search' ? <PlacePicker close={() => set({ dialog: null })} /> : <Options />}
+        <Notice />
+        <WorkspaceDialogs />
       </div>
     </DataContext.Provider>
   )

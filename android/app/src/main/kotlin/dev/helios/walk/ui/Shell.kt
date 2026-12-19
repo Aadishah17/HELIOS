@@ -5,6 +5,7 @@ import android.net.Network
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -16,10 +17,16 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.SecureFlagPolicy
@@ -35,6 +42,24 @@ import dev.helios.walk.domain.*
 import dev.helios.walk.permitsApi
 
 private enum class Sheet { Info, Share, Receive }
+
+private fun Modifier.scrollCue(scroll: ScrollState) = drawWithCache {
+    val fadeHeight = 20.dp.toPx().coerceAtMost(size.height)
+    val top = size.height - fadeHeight
+    val fade = Brush.verticalGradient(listOf(Panel.copy(alpha = 0f), Panel), startY = top, endY = size.height)
+    onDrawWithContent {
+        drawContent()
+        if (scroll.canScrollForward) {
+            drawRect(fade, topLeft = Offset(0f, top), size = Size(size.width, fadeHeight))
+        }
+        if (scroll.maxValue > 0 && scroll.maxValue < Int.MAX_VALUE) {
+            val track = (size.height - 28.dp.toPx()).coerceAtLeast(0f)
+            val thumb = (track * size.height / (size.height + scroll.maxValue)).coerceAtLeast(18.dp.toPx()).coerceAtMost(track)
+            val y = 14.dp.toPx() + (track - thumb) * scroll.value / scroll.maxValue
+            drawRect(Muted.copy(alpha = .55f), Offset(size.width - 5.dp.toPx(), y), Size(2.dp.toPx(), thumb))
+        }
+    }
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -90,26 +115,37 @@ fun Shell(studio: Studio) {
                     Modifier.fillMaxWidth().heightIn(min = 60.dp).padding(start = 14.dp, end = 2.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Image(painterResource(R.drawable.mark), null, Modifier.size(36.dp))
-                    Spacer(Modifier.width(9.dp))
+                    if (LocalDensity.current.fontScale < 1.5f) {
+                        Image(painterResource(R.drawable.mark), null, Modifier.size(36.dp))
+                        Spacer(Modifier.width(9.dp))
+                    }
                     Column(Modifier.weight(1f)) {
                         Text(
-                            "Helios", fontFamily = Heading, fontSize = 21.sp, fontWeight = FontWeight.Bold,
+                            "HELIOS", fontFamily = Heading, fontSize = 21.sp, fontWeight = FontWeight.Bold,
                             lineHeight = 24.sp, maxLines = 1,
                         )
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                            Dot(if (state.available) Mint else Gold)
+                            val origin = if (tab == Tab.Thermal) {
+                                state.grid?.takeIf { state.overlay }?.origin ?: state.discovery?.origin ?: state.origin
+                            } else state.origin
                             val status = when {
                                 state.storedOnly -> "Offline"
                                 !state.available && Work.Load in state.busy -> "Connecting"
                                 !state.available -> "Offline"
+                                origin == Origin.Cache -> "Cached"
+                                origin == Origin.Example && state.study != null -> "Demo"
                                 state.locations?.meta?.source == "aws" -> "AWS"
                                 else -> "Local"
                             }
-                            Text(
-                                listOfNotNull(state.area?.name, status).joinToString(" · "),
-                                color = Muted, style = MaterialTheme.typography.bodySmall,
-                            )
+                            val accent = if (state.available && origin == Origin.Live) Mint else Gold
+                            Dot(accent)
+                            Text(status, color = accent, style = MaterialTheme.typography.bodySmall, maxLines = 1)
+                            state.area?.let {
+                                Text(
+                                    "· ${it.name}", Modifier.weight(1f), color = Muted,
+                                    style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                )
+                            }
                         }
                     }
                     Tool(Glyph.Qr, "Open shared snapshot") { sheet = Sheet.Receive }
@@ -125,9 +161,8 @@ fun Shell(studio: Studio) {
                         Tiny(
                             if (info == null) "Connect to calculate your walk."
                             else {
-                                val source = if (state.origin == Origin.Example) "Demo fixture" else "Cached ${info.source}"
                                 val stamp = state.study?.sharedCreatedAt ?: info.generatedAt
-                                "$source may be stale\n${dated(stamp, info.zone)} IST"
+                                "${state.studySource} may be stale\n${dated(stamp, info.zone)} IST"
                             },
                             Dawn, Modifier.weight(1f),
                         )
@@ -184,7 +219,7 @@ fun Shell(studio: Studio) {
                             LaunchedEffect(state.study?.sharedId) {
                                 if (state.shared) scrolling.scrollTo(0)
                             }
-                            Column(Modifier.fillMaxSize().verticalScroll(scrolling)) {
+                            Column(Modifier.fillMaxSize().scrollCue(scrolling).verticalScroll(scrolling)) {
                                 if (mapVisible && !sideBySide && mapTop == 0.dp) {
                                     CityMap(state, studio, Modifier.fillMaxWidth().height(220.dp))
                                 }

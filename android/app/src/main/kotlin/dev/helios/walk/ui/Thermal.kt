@@ -36,9 +36,15 @@ fun ThermalPanel(state: StudioState, studio: Studio) {
                     .background(Brush.horizontalGradient(listOf(Color(0xFF38BDF8), Color(0xFFFFE395), Color(0xFFFF7043)))),
             )
             Tiny(legend)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                Heat.entries.forEach { layer ->
-                    Choice(layer.label, layer == state.heat) { studio.setHeat(layer) }
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Heat.entries.chunked(2).forEach { pair ->
+                    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        pair.forEach { layer ->
+                            Choice(layer.label, layer == state.heat, Modifier.weight(1f).fillMaxHeight()) {
+                                studio.setHeat(layer)
+                            }
+                        }
+                    }
                 }
             }
             if (cells == null) {

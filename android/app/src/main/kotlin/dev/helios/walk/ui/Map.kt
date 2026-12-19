@@ -48,7 +48,9 @@ private fun MapLibreMap.frame(state: StudioState, padding: Int, forceRoute: Bool
     val vertices = routes.flatMap { it.geometry.coordinates }.map { it.latLng() }
     if ((state.zoomRoute || forceRoute) && vertices.size > 1 && state.tab != Tab.Thermal) {
         val bounds = LatLngBounds.Builder().includes(vertices).build()
-        moveCamera(CameraUpdateFactory.newLatLngBounds(bounds, padding))
+        // Leave the time badge and the top of the pin clear, even with larger text.
+        val top = padding + padding * 2 / 3
+        moveCamera(CameraUpdateFactory.newLatLngBounds(bounds, padding, top, padding, padding))
     } else if (state.tab == Tab.Thermal && (!state.shared || forceRoute)) {
         state.area?.let { moveCamera(CameraUpdateFactory.newLatLngBounds(it.bounds.region(), padding / 2)) }
     } else {
@@ -80,8 +82,7 @@ fun CityMap(state: StudioState, studio: Studio, modifier: Modifier) {
     var map by remember(mapView) { mutableStateOf<MapLibreMap?>(null) }
     var style by remember(mapView) { mutableStateOf<Style?>(null) }
     var failed by remember(mapView) { mutableStateOf(false) }
-    var moving by remember(mapView) { mutableStateOf(false) }
-    var cameraTick by remember(mapView) { mutableIntStateOf(0) }
+    val cameraTick = remember(mapView) { mutableIntStateOf(0) }
     val padding = with(androidx.compose.ui.platform.LocalDensity.current) { 49.dp.roundToPx() }
     val styleSource = remember { context.assets.open("neighbourhood.json").bufferedReader().use { it.readText() } }
 
@@ -126,11 +127,10 @@ fun CityMap(state: StudioState, studio: Studio, modifier: Modifier) {
                     if (active) studio.tap(location.point())
                     true
                 }
-                engine.addOnCameraMoveStartedListener { if (active) moving = true }
+                engine.addOnCameraMoveListener { if (active) cameraTick.intValue++ }
                 engine.addOnCameraIdleListener {
                     if (active) {
-                        moving = false
-                        cameraTick++
+                        cameraTick.intValue++
                         val camera = engine.cameraPosition
                         camera.target?.let {
                             val center = it.point()
@@ -157,6 +157,8 @@ fun CityMap(state: StudioState, studio: Studio, modifier: Modifier) {
     }
 
     val thermal = state.tab == Tab.Thermal
+    val route = state.route?.takeUnless { thermal }
+    val spots = if (thermal) state.discovery?.value?.data?.places.orEmpty() else emptyList()
     val areaMap = map
     LaunchedEffect(style, state.cameraRevision, thermal) {
         if (style != null && areaMap != null) {
@@ -169,23 +171,18 @@ fun CityMap(state: StudioState, studio: Studio, modifier: Modifier) {
     if (ready != null) {
         Source(ready, "paths", state.geography?.network) { state.geography?.network ?: EMPTY_GEOMETRY }
         Source(ready, "blocks", state.geography?.buildings) { state.geography?.buildings ?: EMPTY_GEOMETRY }
-        Source(ready, "shadow", state.shadows, state.showShadow) {
-            if (state.showShadow) state.shadows?.value?.data?.polygons?.toString() ?: EMPTY_GEOMETRY else EMPTY_GEOMETRY
-        }
-        Source(ready, "heat", state.grid, thermal, state.overlay, state.heat) {
-            if (thermal && state.overlay) state.grid?.value?.data?.geoJson(state.heat) ?: EMPTY_GEOMETRY else EMPTY_GEOMETRY
-        }
-        Source(ready, "route", state.route, thermal) {
-            if (thermal) EMPTY_GEOMETRY else routeGeometry(state.route, state.comparison?.routes?.firstOrNull())
-        }
+        val shadow = state.shadows?.value?.data?.polygons?.takeIf { state.showShadow }
+        Source(ready, "shadow", shadow) { shadow?.toString() ?: EMPTY_GEOMETRY }
+        val grid = state.grid?.value?.data?.takeIf { thermal && state.overlay }
+        Source(ready, "heat", grid, state.heat.takeIf { grid != null }) { grid?.geoJson(state.heat) ?: EMPTY_GEOMETRY }
+        val fastest = state.comparison?.routes?.firstOrNull()?.takeIf { route != null && it.id != route.id }
+        Source(ready, "route", route, fastest) { routeGeometry(route, fastest) }
         Source(ready, "edits", state.walk?.edits) { editGeometry(state.walk?.edits.orEmpty()) }
-        Source(ready, "points", state.point, state.discovery, state.route, state.progress, state.tab) {
-            pointGeometry(
-                if (thermal) state.discovery?.value?.data?.places.orEmpty() else emptyList(),
-                state.point?.value?.data?.point,
-                if (state.tab == Tab.Route && state.progress > 0) state.route?.steps()?.getOrNull(state.progress)?.from
-                else null,
-            )
+        val inspected = state.point?.value?.data?.point
+        val progress = state.progress.takeIf { state.tab == Tab.Route && it > 0 }
+        val tracking = route.takeIf { progress != null }
+        Source(ready, "points", spots, inspected, tracking, progress) {
+            pointGeometry(spots, inspected, tracking?.steps()?.getOrNull(progress ?: 0)?.from)
         }
     }
     Box(modifier.background(Raised)) {
@@ -194,10 +191,10 @@ fun CityMap(state: StudioState, studio: Studio, modifier: Modifier) {
             GeometryStrip(state, Modifier.fillMaxSize().background(Panel))
         } else if (areaMap != null && ready != null) {
             val walk = state.walk
-            if (!moving && walk != null) {
+            if (walk != null) {
                 MapNames(
                     areaMap, area, walk.origin, walk.destination,
-                    state.route?.takeUnless { thermal }, thermal, cameraTick, Modifier.fillMaxSize(),
+                    route, thermal, spots, cameraTick, Modifier.fillMaxSize(),
                 )
             }
             Column(
@@ -249,7 +246,7 @@ private fun Source(style: Style, name: String, vararg keys: Any?, build: () -> S
 @Composable
 private fun MapNames(
     map: MapLibreMap, area: Area, start: Coord, finish: Coord, route: Route?,
-    thermal: Boolean, tick: Int, modifier: Modifier,
+    thermal: Boolean, spots: List<Spot>, tick: IntState, modifier: Modifier,
 ) {
     val assets = LocalContext.current.assets
     val places = remember(area) {
@@ -271,63 +268,76 @@ private fun MapNames(
     }
     val pen = remember { Paint(Paint.ANTI_ALIAS_FLAG) }
     val samples = remember(route) {
-        route?.geometry?.coordinates.orEmpty().filterIndexed { index, _ -> index % 3 == 0 }.map { it.latLng() }
+        route?.geometry?.coordinates.orEmpty().filterIndexed { index, _ -> index % 3 == 0 }
     }
-    key(tick) {
-        Canvas(modifier) {
-            val canvas = drawContext.canvas.nativeCanvas
-            val occupied = mutableListOf<RectF>()
-            val margin = 6.dp.toPx()
-            val projection = map.projection
-            val zoom = map.cameraPosition.zoom
-            val path = samples.map { projection.toScreenLocation(it) }
-            fun pin(position: Coord, letter: String, color: Color) {
-                val p = projection.toScreenLocation(position.latLng())
-                val radius = 13.dp.toPx()
-                val y = p.y - radius - 3.dp.toPx()
-                val origin = Offset(p.x, y)
-                drawCircle(Ink, radius + 3.dp.toPx(), origin)
-                drawCircle(color, radius, origin)
-                pen.typeface = Typeface.DEFAULT_BOLD
-                pen.textAlign = Paint.Align.CENTER
-                pen.style = Paint.Style.FILL
-                pen.textSize = 13.sp.toPx().coerceAtMost(18.dp.toPx())
-                pen.color = Ink.toArgb()
-                canvas.drawText(letter, p.x, y - (pen.ascent() + pen.descent()) / 2f, pen)
-                occupied += RectF(p.x - radius, y - radius, p.x + radius, p.y)
-            }
-            if (!thermal) {
-                pin(start, "A", White)
-                pin(finish, "B", Gold)
-            }
-            pen.textAlign = Paint.Align.CENTER
+    // Project the label and collision points together. MapLibre uses latitude first.
+    val coordinates = remember(samples, spots, places) {
+        val points = samples + spots.map { it.point } + places.map { it.point }
+        DoubleArray(points.size * 2) { i -> if (i % 2 == 0) points[i / 2].y else points[i / 2].x }
+    }
+    val pixels = remember(coordinates) { DoubleArray(coordinates.size) }
+    Canvas(modifier) {
+        // Read in the draw phase so panning only invalidates this overlay.
+        tick.intValue
+        val canvas = drawContext.canvas.nativeCanvas
+        val occupied = mutableListOf<RectF>()
+        val margin = 6.dp.toPx()
+        val projection = map.projection
+        val zoom = map.cameraPosition.zoom
+        if (coordinates.isNotEmpty()) projection.toScreenLocations(coordinates, pixels)
+        val labelStart = samples.size + spots.size
+        fun obstructed(box: RectF): Boolean = (0 until labelStart).any { index ->
+            box.contains(pixels[index * 2].toFloat(), pixels[index * 2 + 1].toFloat())
+        }
+        fun pin(position: Coord, letter: String, color: Color) {
+            val p = projection.toScreenLocation(position.latLng())
+            val radius = 13.dp.toPx()
+            val y = p.y - radius - 3.dp.toPx()
+            val origin = Offset(p.x, y)
+            drawCircle(Ink, radius + 3.dp.toPx(), origin)
+            drawCircle(color, radius, origin)
             pen.typeface = Typeface.DEFAULT_BOLD
-            pen.textSize = 11.sp.toPx().coerceAtMost(16.dp.toPx())
-            for (place in places) {
-                if (occupied.size >= 8) break
-                if (place.name.length !in 3..28) continue
-                if (place.name.startsWith("Gate ") && zoom < 16.4) continue
-                val p = projection.toScreenLocation(place.point.latLng())
-                val half = pen.measureText(place.name) / 2 + 7.dp.toPx()
-                val displace = if (place.kind == "park" || place.point == start || place.point == finish)
-                    listOf(0f, half + 23.dp.toPx(), -half - 23.dp.toPx()) else listOf(0f)
-                val rect = displace.map { offset ->
-                    RectF(p.x - half + offset, p.y - pen.textSize - 8.dp.toPx(), p.x + half + offset, p.y + 10.dp.toPx())
-                }.firstOrNull { box ->
-                    box.left >= margin && box.right < size.width - 50.dp.toPx() &&
-                        box.top >= 44.dp.toPx() && box.bottom < size.height - 24.dp.toPx() &&
-                        occupied.none { RectF.intersects(box, it) } && path.none { box.contains(it.x, it.y) }
-                } ?: continue
-                occupied += rect
-                pen.style = Paint.Style.STROKE
-                pen.strokeJoin = Paint.Join.ROUND
-                pen.strokeWidth = 3.dp.toPx()
-                pen.color = Ink.copy(alpha = .77f).toArgb()
-                canvas.drawText(place.name, rect.centerX(), p.y, pen)
-                pen.style = Paint.Style.FILL
-                pen.color = (if (place.kind == "park") Color(0xFFA6F7CE) else White).toArgb()
-                canvas.drawText(place.name, rect.centerX(), p.y, pen)
-            }
+            pen.textAlign = Paint.Align.CENTER
+            pen.style = Paint.Style.FILL
+            pen.textSize = 13.sp.toPx().coerceAtMost(18.dp.toPx())
+            pen.color = Ink.toArgb()
+            canvas.drawText(letter, p.x, y - (pen.ascent() + pen.descent()) / 2f, pen)
+            occupied += RectF(p.x - radius, y - radius, p.x + radius, p.y)
+        }
+        if (!thermal) {
+            pin(start, "A", White)
+            pin(finish, "B", Gold)
+        }
+        pen.textAlign = Paint.Align.CENTER
+        pen.typeface = Typeface.DEFAULT_BOLD
+        pen.textSize = 11.sp.toPx().coerceAtMost(16.dp.toPx())
+        for ((index, place) in places.withIndex()) {
+            if (occupied.size >= 8) break
+            if (place.name.length !in 3..28) continue
+            if (place.name.startsWith("Gate ") && zoom < 16.4) continue
+            val position = (labelStart + index) * 2
+            val p = Offset(pixels[position].toFloat(), pixels[position + 1].toFloat())
+            val half = pen.measureText(place.name) / 2 + 7.dp.toPx()
+            val displace = if (place.kind == "park" || place.point == start || place.point == finish) {
+                val gap = half + (if (thermal) 42.dp else 23.dp).toPx()
+                listOf(0f, gap, -gap)
+            } else listOf(0f)
+            val rect = displace.map { offset ->
+                RectF(p.x - half + offset, p.y - pen.textSize - 8.dp.toPx(), p.x + half + offset, p.y + 10.dp.toPx())
+            }.firstOrNull { box ->
+                box.left >= margin && box.right < size.width - 50.dp.toPx() &&
+                    box.top >= 44.dp.toPx() && box.bottom < size.height - 24.dp.toPx() &&
+                    occupied.none { RectF.intersects(box, it) } && !obstructed(box)
+            } ?: continue
+            occupied += rect
+            pen.style = Paint.Style.STROKE
+            pen.strokeJoin = Paint.Join.ROUND
+            pen.strokeWidth = 3.dp.toPx()
+            pen.color = Ink.copy(alpha = .77f).toArgb()
+            canvas.drawText(place.name, rect.centerX(), p.y, pen)
+            pen.style = Paint.Style.FILL
+            pen.color = (if (place.kind == "park") Color(0xFFA6F7CE) else White).toArgb()
+            canvas.drawText(place.name, rect.centerX(), p.y, pen)
         }
     }
 }

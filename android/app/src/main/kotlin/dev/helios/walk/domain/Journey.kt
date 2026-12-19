@@ -30,14 +30,14 @@ fun Scenario.requiresConsent(area: Area): Boolean {
     val publicPoints = setOf(area.demo.origin, area.demo.destination)
     val known = publicPoints + area.center + area.inspection
     return setOf(walk.origin, walk.destination) != publicPoints ||
+        walk.edits.any { it.center != area.parcel.center } ||
         point !in known || (lens != null && lens.input.location !in known)
 }
 
 /** The camera can follow a GPS fix. Retain zoom and orientation but omit its exact centre by default. */
-fun Scenario.approved(area: Area, includeLocation: Boolean): Scenario {
-    if (includeLocation) return this
-    require(!requiresConsent(area))
-    return copy(camera = camera.copy(center = area.center))
+fun Scenario.approved(area: Area, includeLocation: Boolean, includeMapCenter: Boolean = false): Scenario {
+    require(includeLocation || !requiresConsent(area))
+    return if (includeMapCenter) this else copy(camera = camera.copy(center = area.center))
 }
 
 fun Scenario.matches(area: Area) = walk.areaId == area.areaId && walk.datasetVersion == area.datasetVersion &&

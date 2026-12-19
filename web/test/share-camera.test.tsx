@@ -7,6 +7,7 @@ import type { Coord } from '../src/contracts'
 import { DataContext, type Queries } from '../src/data'
 import { pointString } from '../src/format'
 import { makeSpace, SpaceContext } from '../src/state'
+import { remember } from '../src/vault'
 import { area, snapshot, walks } from './fixtures'
 
 vi.mock('../src/vault', () => ({ remember: vi.fn() }))
@@ -81,6 +82,140 @@ function setup(
   )
   return store
 }
+
+function pending<T>() {
+  let resolve!: (data: T) => void
+  const promise = new Promise<T>((done) => {
+    resolve = done
+  })
+  return { promise, resolve }
+}
+
+it('keeps the current walk when a dismissed link resolves late', async () => {
+  const store = setup(null)
+  const late = pending<typeof snapshot>()
+  vi.spyOn(scenarios, 'resolve').mockReturnValueOnce(late.promise)
+  fireEvent.click(screen.getByRole('button', { name: 'Open shared snapshot' }))
+  fireEvent.change(screen.getByLabelText('Share code or link'), {
+    target: { value: 'q'.repeat(43) },
+  })
+  fireEvent.click(screen.getByRole('button', { name: 'Open shared snapshot' }))
+  expect(scenarios.resolve).toHaveBeenCalledTimes(1)
+  fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+  expect(vi.mocked(scenarios.resolve).mock.calls[0]![1]?.aborted).toBe(true)
+  await act(async () => late.resolve(snapshot))
+  expect(store.getState().frozen === null).toBe(true)
+  expect(store.getState().dialog).toBeNull()
+})
+
+it('keeps a saved snapshot manageable but stops before sharing if the preview closes', async () => {
+  const store = setup('share')
+  const late = pending<Awaited<ReturnType<typeof scenarios.save>>>()
+  vi.mocked(scenarios.save).mockReturnValueOnce(late.promise)
+  fireEvent.click(create())
+  fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+  await act(async () =>
+    late.resolve({
+      meta: snapshot.meta,
+      data: { ownerKey, snapshot: { ...snapshot.data, id: 'copy' } },
+    }),
+  )
+  expect(store.getState().saved.map(({ id }) => id)).toContain('copy')
+  expect(scenarios.share).not.toHaveBeenCalled()
+  act(() => store.setState({ dialog: 'share' }))
+  expect(create()).toBeEnabled()
+  expect(screen.queryByLabelText('Manual code')).not.toBeInTheDocument()
+})
+
+it('keeps a link revocable without displaying its code after the user has closed the preview', async () => {
+  const store = setup('share')
+  const late = pending<Awaited<ReturnType<typeof scenarios.share>>>()
+  vi.mocked(scenarios.share).mockReturnValueOnce(late.promise)
+  await act(async () => {
+    fireEvent.click(create())
+  })
+  expect(scenarios.share).toHaveBeenCalledTimes(1)
+  fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+  await act(async () =>
+    late.resolve({
+      meta: snapshot.meta,
+      data: { shareId: 'link', token: 'q'.repeat(43), expiresAt: snapshot.data.createdAt, url: '' },
+    }),
+  )
+  expect(store.getState().saved[0]?.shares[0]?.shareId).toBe('link')
+  expect(screen.getByRole('button', { name: 'Revoke link' })).toBeEnabled()
+  act(() => store.setState({ dialog: 'share' }))
+  expect(screen.queryByLabelText('Manual code')).not.toBeInTheDocument()
+  expect(create()).toBeEnabled()
+})
+
+it('merges a late save into the current list without restoring deleted walks', async () => {
+  const store = setup('share')
+  const late = pending<Awaited<ReturnType<typeof scenarios.save>>>()
+  vi.mocked(scenarios.save).mockReturnValueOnce(late.promise)
+  fireEvent.click(create())
+  fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+  const newer = { ...store.getState().saved[0]!, id: 'newer' }
+  act(() => store.setState({ saved: [newer] }))
+  await act(async () =>
+    late.resolve({
+      meta: snapshot.meta,
+      data: { ownerKey, snapshot: { ...snapshot.data, id: 'earlier' } },
+    }),
+  )
+  expect(store.getState().saved.map((r) => r.id)).toEqual(['earlier', 'newer'])
+  expect(scenarios.share).not.toHaveBeenCalled()
+})
+
+it('retains both revocation controls when links finish out of order', async () => {
+  const store = setup('share')
+  const late = pending<Awaited<ReturnType<typeof scenarios.share>>>()
+  vi.mocked(scenarios.share).mockReturnValueOnce(late.promise)
+  await act(async () => {
+    fireEvent.click(create())
+  })
+  fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+  const [first, other] = store.getState().saved
+  const expiresAt = snapshot.data.createdAt
+  act(() =>
+    store.setState({
+      saved: [{ ...first!, shares: [{ shareId: 'newer', expiresAt }] }, other!],
+    }),
+  )
+  await act(async () =>
+    late.resolve({
+      meta: snapshot.meta,
+      data: { shareId: 'earlier', token: 'q'.repeat(43), expiresAt, url: '' },
+    }),
+  )
+  expect(store.getState().saved[0]?.shares.map((s) => s.shareId)).toEqual(['newer', 'earlier'])
+  expect(screen.getAllByRole('button', { name: 'Revoke link' })).toHaveLength(2)
+})
+
+it('finishes earlier tab writes before persisting a deletion and recovers from storage errors', async () => {
+  const store = setup(null)
+  const record = store.getState().saved[0]!
+  const writing = pending<void>()
+  const persist = vi.mocked(remember).mockReset().mockReturnValueOnce(writing.promise)
+  const update = store.getState().updateSaved
+  await act(async () => {
+    const first = update(() => [record])
+    const second = update(() => [])
+    await Promise.resolve()
+    expect(persist).toHaveBeenCalledTimes(1)
+    expect(store.getState().saved).toHaveLength(0)
+    writing.resolve()
+    await Promise.all([first, second])
+    expect(persist).toHaveBeenLastCalledWith([])
+    persist.mockRejectedValueOnce(new Error('storage unavailable'))
+    await update(() => [record])
+    expect(store.getState().notice?.error).toBe(true)
+    expect(store.getState().saved).toHaveLength(1)
+    await update(() => [])
+    expect(persist).toHaveBeenCalledTimes(4)
+    expect(persist).toHaveBeenLastCalledWith([])
+  })
+})
 
 it('previews a moved tower and requires location approval independently of camera consent', async () => {
   const edit = { ...area.parcel, center: centre }

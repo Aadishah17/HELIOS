@@ -298,14 +298,14 @@ function Impact() {
           </tr>
           <tr>
             <th>Fixed walk sun</th>
-            <td>{minutes(study.fixedBefore.sunSeconds)}</td>
-            <td>{minutes(study.fixedAfter.sunSeconds)}</td>
+            <td>{duration(study.fixedBefore.sunSeconds)}</td>
+            <td>{duration(study.fixedAfter.sunSeconds)}</td>
           </tr>
           {first && second && (
             <tr>
               <th>Best walk sun</th>
-              <td>{minutes(first.sunSeconds)}</td>
-              <td>{minutes(second.sunSeconds)}</td>
+              <td>{duration(first.sunSeconds)}</td>
+              <td>{duration(second.sunSeconds)}</td>
             </tr>
           )}
         </tbody>

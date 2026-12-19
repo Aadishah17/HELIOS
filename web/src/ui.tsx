@@ -1,5 +1,6 @@
 import {
   Component,
+  useId,
   useLayoutEffect,
   useRef,
   type ButtonHTMLAttributes,
@@ -7,6 +8,7 @@ import {
 } from 'react'
 import { AlertTriangle, LoaderCircle, RefreshCw, X, type LucideIcon } from 'lucide-react'
 import { message } from './api'
+import { watchOverflow } from './scroll'
 
 export function IconButton({
   icon: Icon,
@@ -72,17 +74,22 @@ export function Modal({
   wide?: boolean
 }) {
   const ref = useRef<HTMLDialogElement>(null)
+  const titleId = useId()
   // Close before React detaches the dialog so the browser can refocus its opener.
   useLayoutEffect(() => {
     const el = ref.current!
     el.showModal()
-    return () => el.close()
+    const stopWatching = watchOverflow(el)
+    return () => {
+      stopWatching()
+      el.close()
+    }
   }, [])
   return (
     <dialog
       className={wide ? 'wide' : ''}
       ref={ref}
-      aria-labelledby="modal-title"
+      aria-labelledby={titleId}
       onCancel={close}
       onClick={(e) => {
         if (e.target === e.currentTarget) close()
@@ -90,7 +97,7 @@ export function Modal({
     >
       <div className="dialog-body">
         <header>
-          <h2 id="modal-title">{title}</h2>
+          <h2 id={titleId}>{title}</h2>
           <IconButton label="Close" icon={X} onClick={close} />
         </header>
         {children}

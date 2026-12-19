@@ -8,7 +8,7 @@ import Weather from '../components/Weather'
 import Controls from './Controls'
 import Chart, { type ChartSelection } from './Chart'
 import Report, { UrbanEffects } from './Report'
-import { present } from './model'
+import { presentTotal } from './model'
 
 function Status() {
   const { study, report, paths, moving } = useData()
@@ -52,7 +52,11 @@ function Status() {
 export default function Winterverse() {
   const { report } = useData()
   const [detail, open] = useState(false)
-  const [selection, select] = useState<ChartSelection>({ hour: 0, metric: 'heatDemandKwh' })
+  const [selection, select] = useState<ChartSelection>({
+    hour: 0,
+    metric: 'heatDemandKwh',
+    view: 'runs',
+  })
   const totals = report?.scenario.totals
   return (
     <section aria-label="Winterverse simulation" className="winter-study">
@@ -62,7 +66,6 @@ export default function Winterverse() {
       </div>
       <Controls />
       <Weather />
-      <Status />
       {report && totals && (
         <>
           <div className="panel-heading">
@@ -73,30 +76,36 @@ export default function Winterverse() {
               <Flame size={16} />
               Heat demand
             </dt>
-            <dd>{present(totals.heatDemandKwh)} kWh heat</dd>
+            <dd>{presentTotal('heatDemandKwh', totals.heatDemandKwh)} kWh heat</dd>
             <dt>
               <Zap size={16} />
               Electricity used
             </dt>
-            <dd>{present(totals.electricityKwh)} kWh</dd>
+            <dd>{presentTotal('electricityKwh', totals.electricityKwh)} kWh</dd>
             <dt>
               <Home size={16} />
               Peak occupants
             </dt>
             <dd>
-              {Number.isInteger(totals.peakOccupancy) ? '' : '≈ '}
-              {present(Math.round(totals.peakOccupancy))} / {report.settings.shelterCapacity}
+              {totals.peakOccupancy >= 1 && !Number.isInteger(totals.peakOccupancy) ? '≈ ' : ''}
+              {presentTotal('peakOccupancy', totals.peakOccupancy)} /{' '}
+              {report.settings.shelterCapacity}
             </dd>
             <dt>
               <CloudFog size={16} />
               Max vehicle delay
             </dt>
-            <dd>{present(totals.maxDelayMinutes)} min</dd>
+            <dd>{presentTotal('maxDelayMinutes', totals.maxDelayMinutes)} min</dd>
           </dl>
           <button className="primary" onClick={() => open(true)}>
             <ChartSpline size={17} />
             Explore hourly effects
           </button>
+        </>
+      )}
+      <Status />
+      {report && (
+        <>
           <Chart report={report} selection={selection} select={select} compact />
           <details className="walk-notes">
             <summary>How the effects are linked</summary>

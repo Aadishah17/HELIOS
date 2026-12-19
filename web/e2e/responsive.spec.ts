@@ -1,6 +1,6 @@
 import { expect } from '@playwright/test'
 import { intercepted, test } from './budget'
-import { assertRoute, audit, button, open, shot, tab } from './helpers'
+import { assertMapControls, assertRoute, audit, button, open, shot, tab } from './helpers'
 
 test.describe('narrow and touch screens', () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
@@ -44,8 +44,12 @@ test.describe('narrow and touch screens', () => {
     await button(page, '50-storey study').tap()
     await button(page, 'Explore hourly effects').tap()
     await expect(page.getByRole('dialog')).toContainText('24-hour totals')
+    const report = page.getByRole('dialog')
+    await expect(report).toHaveAttribute('data-more', '')
     await shot(page, 'mobile-study')
     await audit(page)
+    await report.evaluate((el) => el.scrollTo(0, el.scrollHeight))
+    await expect(report).not.toHaveAttribute('data-more', '')
     await button(page, 'Close').tap()
     await tab(page, 'Thermal')
     await button(page, 'Walk to this spot').tap()
@@ -74,6 +78,7 @@ test.describe('narrow and touch screens', () => {
   }) => {
     await open(page)
     for (const [width, height] of [
+      [320, 568],
       [320, 640],
       [360, 740],
       [390, 844],
@@ -85,14 +90,23 @@ test.describe('narrow and touch screens', () => {
     ] as const) {
       await page.setViewportSize({ width, height })
       await page.waitForTimeout(120)
-      const date = page.getByLabel('Local date', { exact: true })
-      if (await date.evaluate((el: HTMLInputElement) => el.type === 'text')) {
-        await date.focus()
-        await expect(date).toHaveClass(/clock-text/)
-        const clipped = await date.evaluate((el) => el.scrollWidth > el.clientWidth + 1)
-        expect(clipped, 'editable date at ' + width + ' px').toBe(false)
-        await date.blur()
+      for (const label of ['Local date', 'Departure time']) {
+        const field = page.getByLabel(label, { exact: true })
+        if (await field.evaluate((el: HTMLInputElement) => el.type === 'text')) {
+          await field.focus()
+          await expect(field).toHaveClass(/clock-text/)
+          const clipped = await field.evaluate((el) => el.scrollWidth > el.clientWidth + 1)
+          expect(clipped, `editable ${label} at ${width} px`).toBe(false)
+          await field.blur()
+        }
       }
+      await assertMapControls(page)
+      const clipped = await page
+        .locator('.walk-line, .row-metrics, .service')
+        .evaluateAll((rows) =>
+          rows.filter((el) => el.scrollWidth > el.clientWidth + 1).map((el) => el.textContent),
+        )
+      expect(clipped, 'clipped results at ' + width + ' px').toEqual([])
       await expect(button(page, 'Compare walks')).toBeInViewport({ ratio: 0.96, timeout: 1500 })
       if (width <= 880) {
         await expect(button(page, 'Adjust walk')).toBeInViewport({ ratio: 0.96, timeout: 1500 })

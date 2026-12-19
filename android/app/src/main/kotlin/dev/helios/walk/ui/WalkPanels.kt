@@ -138,22 +138,29 @@ private fun ComparisonSummary(state: StudioState) {
     ExposureBar(fastest)
     if (alternative.id != fastest.id) ExposureBar(alternative)
     if (state.origin != Origin.Live && state.study != null && state.available) {
-        val marker = if (state.origin == Origin.Cache) "Cached" else "Offline sample"
-        Tiny("$marker · ${state.study.meta.source} · ${dated(state.study.meta.generatedAt, walk.zone)} IST", Dawn)
+        Tiny("${state.studySource} · ${dated(state.study.meta.generatedAt, walk.zone)} IST", Dawn)
     }
 }
 
 @Composable
 private fun ExposureBar(route: Route) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Row(
-            Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
+        FlowRow(
+            Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
+            verticalArrangement = Arrangement.spacedBy(3.dp),
         ) {
-            Dot(route.preference.color())
-            Text(route.preference.title, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
-            Text("${route.sunSeconds.duration()} sun", color = Dawn, fontFamily = Measure, fontSize = 13.sp)
-            Text(route.durationSeconds.duration(), color = White, fontFamily = Measure, fontSize = 13.sp)
+            Row(
+                Modifier.padding(end = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Dot(route.preference.color())
+                Text(route.preference.title, style = MaterialTheme.typography.titleSmall)
+                Text("${route.distanceM.fixed(0)} m", color = Muted, fontFamily = Measure, fontSize = 13.sp)
+            }
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text("${route.sunSeconds.duration()} sun", color = Dawn, fontFamily = Measure, fontSize = 13.sp)
+                Text(route.durationSeconds.duration(), color = White, fontFamily = Measure, fontSize = 13.sp)
+            }
         }
         // Render one strip instead of measuring a separate layout node per street section.
         // Round cumulative boundaries so short segments cannot shift the rest of the walk.
@@ -250,13 +257,7 @@ fun RoutePanel(state: StudioState, studio: Studio) {
                 studio.change(walk.copy(origin = walk.destination, destination = walk.origin))
             }
         }
-        if (!locked) {
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                LocationAction(state, studio, start = true)
-                TextButton(onClick = { options = !options }) { Text(if (options) "Hide settings" else "Walk settings") }
-            }
-        }
-        if (options && !locked) WalkSettings(state, studio)
+        ComparisonSummary(state)
         if (state.comparison != null) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 state.comparison?.routes?.forEach { choice ->
@@ -264,7 +265,13 @@ fun RoutePanel(state: StudioState, studio: Studio) {
                 }
             }
         }
-        ComparisonSummary(state)
+        if (!locked) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                LocationAction(state, studio, start = true)
+                TextButton(onClick = { options = !options }) { Text(if (options) "Hide settings" else "Walk settings") }
+            }
+        }
+        if (options && !locked) WalkSettings(state, studio)
         if (route != null) RouteDetails(route, state)
         if (route != null) {
             Primary(if (following) "Hide steps" else "Follow walk", Glyph.Route) { following = !following }

@@ -58,6 +58,11 @@ data class StudioState(
     val route get() = comparison?.run { route(focus ?: recommended) }
     val shared get() = study?.sharedId != null && study.scene == scenario
     val available get() = online && !storedOnly
+    val studySource get() = when (origin) {
+        Origin.Cache -> if (study?.meta?.source == "aws") "Cached AWS result" else "Cached local result"
+        Origin.Example -> "Demo fixture"
+        Origin.Live -> if (study?.meta?.source == "aws") "AWS" else "Local service"
+    }
     val walk get() = scenario?.walk
     val winter get() = study?.takeIf { it.scene == scenario }?.winterverse
     val readyToShare get() = available && comparison != null && (scenario?.winter == null || winter != null)
@@ -503,17 +508,14 @@ class Studio(
         shareRevision++
         current.update { it.copy(outgoing = null) }
     }
-    fun createShare(scene: Scenario, includeLocation: Boolean) {
+    fun createShare(scene: Scenario, includeLocation: Boolean, includeMapCenter: Boolean) {
         if (Work.Share in current.value.busy) return
         val revision = ++shareRevision
         launch(Work.Share) {
             if (!current.value.available) throw OfflineOnly()
-            if (scene.requiresConsent(requireNotNull(current.value.area)) && !includeLocation) {
-                throw IllegalArgumentException()
-            }
+            val approved = scene.approved(requireNotNull(current.value.area), includeLocation, includeMapCenter)
             try {
-                val approved = scene.approved(requireNotNull(current.value.area), includeLocation)
-                val result = repo.saveAndShare(approved, includeLocation)
+                val result = repo.saveAndShare(approved, includeLocation || includeMapCenter)
                 if (shareCode(result.url, BuildConfig.SHARE_HOST) != result.token) throw InvalidLink()
                 if (revision == shareRevision) current.update { it.copy(outgoing = result) }
             } finally {

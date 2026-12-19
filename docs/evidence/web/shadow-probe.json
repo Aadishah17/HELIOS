@@ -2,10 +2,10 @@
   "method": "Mean Rec.709-weighted sRGB channel value in a 5 × 5 CSS pixel crop at the public acceptance probe. Used for QA only.",
   "modelBefore": "sun",
   "modelAfter": "shade",
-  "before3d": 102.549,
-  "after3d": 35.6,
-  "neutral3d": 101.304,
-  "before2d": 90.907,
-  "after2d": 39.766,
-  "neutral2d": 102.235
+  "before3d": 102.635,
+  "after3d": 36.014,
+  "neutral3d": 101.547,
+  "before2d": 91.476,
+  "after2d": 40.163,
+  "neutral2d": 102.609
 }

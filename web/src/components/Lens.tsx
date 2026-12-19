@@ -118,6 +118,7 @@ export default function Lens() {
     [photo],
   )
   const [date, setDate] = useState(datePart(walk.departure))
+  const [until, setUntil] = useState('')
   const [output, show] = useState<{ input: LensInput; result: LensResult }>()
   const [error, fail] = useState<unknown>()
   const [busy, progress] = useState(false)
@@ -141,6 +142,7 @@ export default function Lens() {
     setPhoto(next)
     setCalibration(next?.synthetic ? (example.calibration ?? undefined) : undefined)
     setDate(next?.synthetic ? example.date : datePart(walk.departure))
+    setUntil('')
   }
   async function take(file?: File) {
     if (!file) return
@@ -164,16 +166,18 @@ export default function Lens() {
     }
   }
   const lastDay = lastLensDay(date)
+  const endDate = until.trim() || null
+  const invalidEnd =
+    endDate !== null && (!isStudyDate(endDate) || endDate < date || endDate > lastDay)
   async function estimate(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     clear()
     const form = new FormData(e.currentTarget)
-    const endDate = String(form.get('endDate') || '') || null
     if (!lastDay) {
       fail('Enter a valid date between 2000 and 2100 in YYYY-MM-DD format.')
       return
     }
-    if (endDate && (!isStudyDate(endDate) || endDate < date || endDate > lastDay)) {
+    if (invalidEnd) {
       fail('Choose up to seven consecutive days between 2000 and 2100 in YYYY-MM-DD format.')
       return
     }
@@ -219,6 +223,7 @@ export default function Lens() {
             onClick={() => {
               clear()
               setMode('ground')
+              setUntil('')
               setDate(datePart(walk.departure))
             }}
           >
@@ -231,6 +236,7 @@ export default function Lens() {
             onClick={() => {
               clear()
               setMode('photo')
+              setUntil('')
               setDate(photo?.synthetic ? example.date : datePart(walk.departure))
             }}
           >
@@ -427,7 +433,8 @@ export default function Lens() {
               min="2000-01-01"
               max="2100-12-31"
               value={date}
-              onChange={(e) => setDate(e.currentTarget.value)}
+              aria-invalid={!lastDay}
+              onChange={(e) => setDate(e.currentTarget.value.trim())}
             />
           </label>
           <label className="field">
@@ -438,6 +445,9 @@ export default function Lens() {
               placeholder="YYYY-MM-DD"
               min={lastDay ? date : '2000-01-01'}
               max={lastDay || '2100-12-31'}
+              value={until}
+              aria-invalid={invalidEnd}
+              onChange={(e) => setUntil(e.currentTarget.value.trim())}
             />
           </label>
           <p className="note">

@@ -46,9 +46,13 @@ export function distance(metres: number) {
 export function same(a: Coord, b: Coord) {
   return Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) < 1e-7
 }
+// Consent depends on the exact coordinates in the snapshot, not a map hit tolerance.
+export function identicalPoint(a: Coord, b: Coord) {
+  return a[0] === b[0] && a[1] === b[1]
+}
 export function publicPoint(area: Area, point: Coord) {
   return [area.inspection, area.center, area.demo.origin, area.demo.destination].some((p) =>
-    same(p, point),
+    identicalPoint(p, point),
   )
 }
 export function pointString(p: Coord) {
@@ -71,8 +75,8 @@ export function selected(comparison?: Comparison) {
 export function isDemo(area: Area, walk: Walk) {
   const { origin: a, destination: b } = area.demo
   return (
-    (same(a, walk.origin) && same(b, walk.destination)) ||
-    (same(b, walk.origin) && same(a, walk.destination))
+    (identicalPoint(a, walk.origin) && identicalPoint(b, walk.destination)) ||
+    (identicalPoint(b, walk.origin) && identicalPoint(a, walk.destination))
   )
 }
 

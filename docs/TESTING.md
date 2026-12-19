@@ -1,5 +1,13 @@
 # Release verification
 
+## Web and Android follow-up, 19 December 2026
+
+The [updated browser tests](../web/e2e/flows.spec.ts) delay the first local save, dismiss its dialog, save a second walk and release the first response. Both walks must still be manageable after an encrypted reload. The earlier build lost one. The test deletes both temporary records. The [component tests](../web/test/share-camera.test.tsx) also cover a late link, independent revocation controls, a failed tab write and location choices when importing a custom building.
+
+The [web results](WEB.md#measured-local-performance) distinguish browser submissions from display refresh. The [Android checks](ANDROID.md#verified-on-the-emulator) use an API 37 emulator and local QR transfers. A separate [hosted route check](ANDROID.md#hosted-route-check) compares standard, clear and fog scenarios through the public API.
+
+The Windows service run passed 142 tests at 95.30% coverage. The POSIX socket-reuse test is skipped on Windows. Across 17 public demo operations, 157,161 local and hosted result values matched within an absolute tolerance of 0.000001 or relative tolerance of 0.000000001. The largest absolute difference was below 0.000000002. These checks used public inputs and did not save, publish or delete a hosted scenario.
+
 ## Local follow-up, 19 December 2026
 
 The [verification log](../TASKS.md#local-verification-19-december-2026) distinguishes local builds from the published revision. The first local pass covered 57 unit tests and 56 browser journeys across Chromium, Firefox and WebKit. The browser runs include keyboard focus after closing a dialog, partial date and time edits and recovery from an offline restart. The [additional browser configuration](../web/playwright.cross.config.ts) runs separately from the default Chromium job.
@@ -115,7 +123,7 @@ Follow [the Android instructions](ANDROID.md) to install the debug app and test 
 
 ## Remaining checks
 
-- [ ] A physical Android device for GPS, compass, optical QR capture, camera calibration, TalkBack and sustained frame pacing. Emulator measurements include missed deadlines. Desktop software rendering averaged 59.9 frames/s over the test window and 60.0 between the first and last submissions. Physical display pacing remains unverified. See [performance definitions](WEB.md).
+- [ ] A physical Android device for GPS, compass, optical QR capture, camera calibration, TalkBack and sustained frame pacing. Emulator measurements include missed deadlines. Repeat desktop software runs averaged 59.6–59.9 frames/s over the full test window. Physical display pacing remains unverified. See [performance definitions](WEB.md).
 - [ ] Confirm delivery if an alert threshold is crossed. Teardown is deferred while the approved demo is online.
 - [ ] Owned HTTPS domain and actual app-signing certificate for verified App Links. Release signing keys remain outside this repository.
 - [ ] Manual assistive technology checks and final event submission. See the [hosted checks for each revision](https://github.com/Aadishah17/HELIOS/actions/workflows/verify.yml) and the [entry with public demo](SUBMISSION.md).

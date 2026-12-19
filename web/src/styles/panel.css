@@ -620,6 +620,7 @@ details.panel-section {
 }
 dialog {
   padding: 0;
+  scroll-padding-block: 60px 28px;
   width: min(455px, calc(100vw - 24px));
   margin: auto;
   max-width: none;
@@ -637,11 +638,28 @@ dialog.wide {
 dialog::backdrop {
   background: #000b;
 }
+dialog[data-more]::after,
+.table-scroll[data-more]::after {
+  content: '';
+  display: block;
+  position: sticky;
+  bottom: 0;
+  left: 0;
+  z-index: 2;
+  height: 22px;
+  margin-top: -22px;
+  pointer-events: none;
+  background: linear-gradient(transparent, var(--panel));
+}
 .dialog-body {
   padding: 21px 23px 24px;
 }
 .dialog-body > header {
   display: flex;
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  background: var(--panel);
   justify-content: space-between;
   align-items: center;
   gap: 10px;
@@ -699,6 +717,10 @@ dialog::backdrop {
   gap: 12px;
   justify-items: center;
   margin-bottom: 18px;
+}
+.qr svg {
+  max-width: 100%;
+  height: auto;
 }
 .qr p {
   font-size: 0.93rem;

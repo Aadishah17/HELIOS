@@ -19,6 +19,7 @@ export const roads = [
   'tertiary_link',
 ]
 export const streetColor = '#465970'
+export const thermalOpacity = 0.42
 const font = ['Inter', 'Arial']
 export function parkLabels(network: Network) {
   const labels: GeoJSON.FeatureCollection<GeoJSON.Point, { name: string }> = {
@@ -203,7 +204,7 @@ export function cityStyle(network: Network, buildings: Buildings): StyleSpecific
         id: 'thermal',
         source: 'thermal',
         type: 'fill',
-        paint: { 'fill-color': ['get', 'color'], 'fill-opacity': 0.63 },
+        paint: { 'fill-color': ['get', 'color'], 'fill-opacity': thermalOpacity },
       },
       {
         id: 'shadow',

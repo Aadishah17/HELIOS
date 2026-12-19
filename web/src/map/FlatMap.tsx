@@ -10,7 +10,7 @@ import {
   flatProjector,
   type Pixel,
 } from './geometry'
-import { roads, streetColor } from './style'
+import { roads, streetColor, thermalOpacity } from './style'
 import Overlay from './Overlay'
 import type { SurfaceProps } from './types'
 
@@ -130,7 +130,7 @@ export default function FlatMap({ network, buildings, onPick, width, height }: S
       }
     }
     if (page === 'thermal' && grid.data) {
-      ctx.globalAlpha = 0.68
+      ctx.globalAlpha = thermalOpacity
       for (const tile of cellTiles(grid.data.data, thermal).features)
         polygon(tile.geometry.coordinates, tile.properties.color)
       ctx.globalAlpha = 1

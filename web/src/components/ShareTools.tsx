@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import { QRCodeSVG } from 'qrcode.react'
 import { Bookmark, Check, Copy, QrCode, RotateCcw, Trash2 } from 'lucide-react'
@@ -7,6 +7,7 @@ import { useData } from '../data'
 import { type LocalSave, useSpace, thermalLayers } from '../state'
 import type { Coord, Envelope, Share, Snapshot, SnapshotInput } from '../contracts'
 import {
+  identicalPoint,
   isDemo,
   localDay,
   placeName,
@@ -17,7 +18,6 @@ import {
   wallTime,
 } from '../format'
 import { Loading, Modal, Warning } from '../ui'
-import { remember } from '../vault'
 import { clamp } from '../map/geometry'
 import { validateSnapshot } from '../winter/validation'
 import { useOnline } from '../data'
@@ -60,6 +60,7 @@ function CopyField({ label, value }: { label: string; value: string }) {
 export default function ShareTools() {
   const dialog = useSpace((s) => s.dialog)
   const saved = useSpace((s) => s.saved)
+  const updateSaved = useSpace((s) => s.updateSaved)
   const area = useSpace((s) => s.area)
   const point = useSpace((s) => s.point)
   const online = useOnline()
@@ -75,7 +76,7 @@ export default function ShareTools() {
   const navigate = useNavigate()
   const [shared, setShared] = useState<Share>()
   const [current, setCurrent] = useState<LocalSave>()
-  const [include, consent] = useState(false)
+  const [approvedLocations, consent] = useState<string>()
   const [approvedCentre, setApprovedCentre] = useState<Coord>()
   const [ttl, expires] = useState(60)
   const [code, input] = useState(() =>
@@ -83,6 +84,8 @@ export default function ShareTools() {
   )
   const [error, fail] = useState<string>()
   const [busy, progress] = useState(false)
+  const active = useRef<AbortController | null>(null)
+  useLayoutEffect(() => () => active.current?.abort(), [])
   const [copy, choose] = useState<SnapshotInput>()
   const [confirm, setConfirm] = useState<string>()
   const [w, s, e, n] = area.bounds
@@ -97,62 +100,65 @@ export default function ShareTools() {
   const centre: Coord = copy
     ? copy.camera.center
     : [clamp(camera.center[0], w, e), clamp(camera.center[1], s, n)]
-  const customCentre = centre[0] !== area.center[0] || centre[1] !== area.center[1]
-  const includeCentre =
-    customCentre && approvedCentre?.[0] === centre[0] && approvedCentre[1] === centre[1]
+  const customCentre = !identicalPoint(centre, area.center)
+  const includeCentre = customCentre && !!approvedCentre && identicalPoint(approvedCentre, centre)
   const needsCopy = Boolean(copy && customCentre && !includeCentre)
   const scene: SnapshotInput = {
     ...source,
     camera: { ...source.camera, center: includeCentre ? centre : area.center },
   }
   const knownLensPoint = scene.lens && publicPoint(area, scene.lens.input.location)
+  const customBuildings = scene.walk.edits.filter(
+    (edit) => !identicalPoint(edit.center, area.parcel.center),
+  )
   const needsChoice =
     !isDemo(area, scene.walk) ||
-    !same(area.inspection, scene.point) ||
+    !identicalPoint(area.inspection, scene.point) ||
+    customBuildings.length > 0 ||
     Boolean(scene.lens && !knownLensPoint)
+  const locations = JSON.stringify([
+    scene.walk.origin,
+    scene.walk.destination,
+    scene.point,
+    scene.lens?.input.location,
+    customBuildings.map((edit) => edit.center),
+  ])
+  const include = needsChoice && approvedLocations === locations
   const [tokenReceived] = useState(Boolean(code))
   useEffect(() => {
     if (location.pathname === '/share' && location.hash) navigate('/share', { replace: true })
   }, [location.pathname, location.hash, navigate])
   function close() {
+    active.current?.abort()
     set({ dialog: null })
     fail(undefined)
     setShared(undefined)
     setCurrent(undefined)
     choose(undefined)
     input('')
-    consent(false)
+    consent(undefined)
     setApprovedCentre(undefined)
     expires(60)
     setConfirm(undefined)
     if (location.pathname === '/share') navigate('/route', { replace: true })
   }
-  async function run(operation: () => Promise<void>) {
+  async function run(operation: (signal: AbortSignal) => Promise<void>) {
+    if (active.current) return
     if (!online) {
       fail('Reconnect to manage saved walks and links.')
       return
     }
+    const controller = new AbortController()
+    active.current = controller
     fail(undefined)
     progress(true)
     try {
-      await operation()
+      await operation(controller.signal)
     } catch (e) {
-      fail(message(e))
+      if (!controller.signal.aborted) fail(message(e))
     } finally {
+      active.current = null
       progress(false)
-    }
-  }
-  async function update(list: LocalSave[]) {
-    set({ saved: list })
-    try {
-      await remember(list)
-    } catch {
-      set({
-        notice: {
-          text: 'Encrypted tab storage is unavailable. Keep this page open to manage the link.',
-          error: true,
-        },
-      })
     }
   }
   function restore(result: Envelope<Snapshot>) {
@@ -167,7 +173,8 @@ export default function ShareTools() {
       { replace: true },
     )
   }
-  async function save() {
+  async function save(signal: AbortSignal) {
+    if (dialog === 'share' && needsChoice && !include) return
     // A link always exposes the entire immutable record, including its camera.
     let record = needsCopy ? undefined : current
     if (!record) {
@@ -182,9 +189,12 @@ export default function ShareTools() {
         routeId: selected(snapshot.comparison)?.id ?? '',
         shares: [],
       }
+      // Finish recording ownership of writes already sent, even after dismissal.
+      const created = record
+      await updateSaved((records) => [created, ...records])
+      if (signal.aborted) return
       setCurrent(record)
       choose(snapshot.scenario)
-      await update([record, ...saved])
     }
     if (dialog === 'save') {
       set({ notice: { text: 'Saved to this tab. Open Saved to restore the walk.' } })
@@ -200,18 +210,28 @@ export default function ShareTools() {
     const link = webOrigin.replace(/\/$/, '') + '/share#' + data.token
     if (shareToken(link) !== data.token || !link.startsWith('https://'))
       throw new ServiceError('Check the configured HTTPS sharing domain.', 500)
-    const updated = {
-      ...record,
-      shares: [...record.shares, { shareId: data.shareId, expiresAt: data.expiresAt }],
+    const id = record.id
+    const share = { shareId: data.shareId, expiresAt: data.expiresAt }
+    const records = await updateSaved((rows) =>
+      rows.map((r) => (r.id === id ? { ...r, shares: [...r.shares, share] } : r)),
+    )
+    const updated = records.find((r) => r.id === id)
+    // Deleting the snapshot also revokes every link, including this one.
+    if (!updated) return
+    if (signal.aborted) {
+      set({ notice: { text: 'Link created. You can revoke it in Saved.' } })
+      return
     }
     setCurrent(updated)
-    await update([updated, ...saved.filter((r) => r.id !== record.id)])
     setShared({ ...data, url: link })
   }
   async function revoke(record: LocalSave, shareId: string) {
     await scenarios.revoke(shareId, record.ownerKey)
-    const updated = { ...record, shares: record.shares.filter((v) => v.shareId !== shareId) }
-    await update(saved.map((r) => (r.id === record.id ? updated : r)))
+    await updateSaved((rows) =>
+      rows.map((r) =>
+        r.id === record.id ? { ...r, shares: r.shares.filter((v) => v.shareId !== shareId) } : r,
+      ),
+    )
     set({ notice: { text: 'Share revoked.' } })
     if (shared) close()
   }
@@ -230,7 +250,10 @@ export default function ShareTools() {
           className="form"
           onSubmit={(e) => {
             e.preventDefault()
-            void run(async () => restore(await scenarios.resolve(code)))
+            void run(async (signal) => {
+              const result = await scenarios.resolve(code, signal)
+              if (!signal.aborted) restore(result)
+            })
           }}
         >
           {!tokenReceived || error ? (
@@ -238,6 +261,7 @@ export default function ShareTools() {
               Share code or link
               <input
                 type="password"
+                disabled={busy}
                 autoComplete="off"
                 maxLength={512}
                 value={code}
@@ -271,7 +295,7 @@ export default function ShareTools() {
           <>
             <div className="qr">
               <QRCodeSVG
-                size={220}
+                size={245}
                 value={shared.url}
                 marginSize={4}
                 level="M"
@@ -325,6 +349,12 @@ export default function ShareTools() {
               </dd>
               <dt>Virtual buildings</dt>
               <dd>{scene.walk.edits.length}</dd>
+              {customBuildings.map((building, index) => (
+                <Fragment key={building.id}>
+                  <dt>Custom building {index + 1}</dt>
+                  <dd>{pointString(building.center)}</dd>
+                </Fragment>
+              ))}
               {scene.winter && (
                 <>
                   <dt>Winterverse simulation</dt>
@@ -396,9 +426,10 @@ export default function ShareTools() {
                       type="checkbox"
                       checked={include}
                       disabled={busy}
-                      onChange={(e) => consent(e.currentTarget.checked)}
+                      onChange={(e) => consent(e.currentTarget.checked ? locations : undefined)}
                     />
-                    Include my selected locations in this link.
+                    Include my selected locations
+                    {customBuildings.length ? ' and custom building positions' : ''} in this link.
                   </label>
                 )}
                 <p className="note">
@@ -467,7 +498,10 @@ export default function ShareTools() {
               className="chip"
               disabled={busy}
               onClick={() =>
-                void run(async () => restore(await scenarios.open(record.id, record.ownerKey)))
+                void run(async (signal) => {
+                  const result = await scenarios.open(record.id, record.ownerKey, signal)
+                  if (!signal.aborted) restore(result)
+                })
               }
             >
               <RotateCcw size={15} />
@@ -477,8 +511,9 @@ export default function ShareTools() {
               className="chip"
               disabled={busy}
               onClick={() =>
-                void run(async () => {
-                  const result = await scenarios.open(record.id, record.ownerKey)
+                void run(async (signal) => {
+                  const result = await scenarios.open(record.id, record.ownerKey, signal)
+                  if (signal.aborted) return
                   validateSnapshot(result, area)
                   setCurrent(record)
                   choose(result.data.scenario)
@@ -498,7 +533,7 @@ export default function ShareTools() {
                 }
                 void run(async () => {
                   await scenarios.remove(record.id, record.ownerKey)
-                  await update(saved.filter((r) => r.id !== record.id))
+                  await updateSaved((rows) => rows.filter((r) => r.id !== record.id))
                   setConfirm(undefined)
                 })
               }}

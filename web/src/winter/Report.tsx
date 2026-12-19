@@ -1,12 +1,22 @@
-import { useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { ArrowUpRight, CloudFog, Flame, Home, Sun, Zap } from 'lucide-react'
 import { useNavigate } from 'react-router'
 import type { WinterReport, WinterTotals } from '../contracts'
-import { localDay, minutes, selected, wallTime } from '../format'
+import { duration, localDay, selected, wallTime } from '../format'
 import { Modal } from '../ui'
+import { watchOverflow } from '../scroll'
 import { useData } from '../data'
 import { useSpace } from '../state'
-import { difference, hourly, lineNames, present, series, totals, type HourMetric } from './model'
+import {
+  difference,
+  hourly,
+  lineNames,
+  present,
+  presentTotal,
+  series,
+  totals,
+  type HourMetric,
+} from './model'
 import Chart, { type ChartSelection } from './Chart'
 
 function Chain({ report, hour }: { report: WinterReport; hour: number }) {
@@ -84,21 +94,24 @@ function Chain({ report, hour }: { report: WinterReport; hour: number }) {
 
 function ResultsTable({ report, selection }: { report: WinterReport; selection: ChartSelection }) {
   const [view, setView] = useState<'total' | 'chosen' | 'day'>('total')
+  const scroller = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => watchOverflow(scroller.current!), [])
   const { metric, hour } = selection
   const row = (
     key: string,
     name: string,
     unit: string,
     [base = 0, weather = 0, edited = 0]: number[],
+    total?: keyof WinterTotals,
   ) => (
     <tr key={key}>
       <th scope="row">
         {name}
         <small>{unit}</small>
       </th>
-      <td>{present(base)}</td>
-      <td>{present(weather)}</td>
-      <td>{present(edited)}</td>
+      <td>{total ? presentTotal(total, base) : present(base)}</td>
+      <td>{total ? presentTotal(total, weather) : present(weather)}</td>
+      <td>{total ? presentTotal(total, edited) : present(edited)}</td>
       <td>{difference(base, weather)}</td>
       <td>{difference(weather, edited)}</td>
     </tr>
@@ -118,6 +131,7 @@ function ResultsTable({ report, selection }: { report: WinterReport; selection: 
       </div>
       <div
         className="table-scroll"
+        ref={scroller}
         role="region"
         aria-label="Simulation values by run"
         tabIndex={0}
@@ -165,14 +179,15 @@ function ResultsTable({ report, selection }: { report: WinterReport; selection: 
                       k,
                       ...totals[k],
                       series.map((s) => report[s].totals[k]),
+                      k,
                     ),
                   )}
           </tbody>
         </table>
       </div>
       <p className="note">
-        Weather Δ compares the same unedited skyline. Skyline Δ compares the same weather with and
-        without virtual buildings. In the absence of an effect the change is zero.
+        Weather Δ holds the skyline fixed. Skyline Δ holds the weather fixed. Changes use unrounded
+        values. Differences between percentages are in percentage points.
       </p>
     </section>
   )
@@ -237,11 +252,11 @@ export function UrbanEffects({ report }: { report: WinterReport }) {
         {active?.id === report.routeId && (
           <>
             <dt>Direct sun on walk</dt>
-            <dd>{minutes(active.sunSeconds)}</dd>
+            <dd>{duration(active.sunSeconds)}</dd>
           </>
         )}
         <dt>With cloud attenuation</dt>
-        <dd>{minutes(report.routeAdjustedSunSeconds)}</dd>
+        <dd>{duration(report.routeAdjustedSunSeconds)}</dd>
       </dl>
       <p className="note">
         Comfort is a relative index. Park sun uses five-minute samples on a 12 m grid. First-storey
@@ -291,9 +306,10 @@ export default function Report({ report, selection, select, close }: DetailProps
         </span>
       </div>
       <p className="note">
-        The reference uses {report.settings.baselineC} °C, clear skies, 1 m/s wind and 45% humidity.
-        Weather applies the selected conditions. The third line includes {walk.edits.length} skyline{' '}
-        {walk.edits.length === 1 ? 'edit' : 'edits'}.
+        Clear reference at {report.settings.baselineC} °C, 1 m/s wind and 45% humidity.{' '}
+        {walk.edits.length === 0
+          ? 'No skyline edits. The two weather runs match.'
+          : `The same weather applies before and after ${walk.edits.length} skyline ${walk.edits.length === 1 ? 'edit' : 'edits'}.`}
       </p>
       <div className="study-body">
         <Chart report={report} selection={selection} select={select} />

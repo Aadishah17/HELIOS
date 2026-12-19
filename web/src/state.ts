@@ -2,6 +2,7 @@ import { createContext, useContext } from 'react'
 import { createStore, useStore } from 'zustand'
 import { inside } from './map/geometry'
 import { publicPoint } from './format'
+import { remember } from './vault'
 import type {
   Area,
   Camera,
@@ -68,6 +69,7 @@ interface Session {
   privateLensFocus: boolean
   frozen: Envelope<Snapshot> | null
   saved: LocalSave[]
+  updateSaved: (edit: (current: LocalSave[]) => LocalSave[]) => Promise<LocalSave[]>
   camera: Camera
   command: Command
   layers: Record<Control, boolean>
@@ -136,10 +138,29 @@ function defaults(area: Area) {
 }
 
 export function makeSpace(area: Area) {
+  // A dismissed dialog can still finish a save. Persist changes in the same
+  // order as the workspace, even if a new dialog opens during a slow write.
+  let writing = Promise.resolve()
   return createStore<Session>((set, get) => ({
     ...defaults(area),
     area,
     saved: [],
+    updateSaved: async (edit) => {
+      const saved = edit(get().saved)
+      set({ saved })
+      writing = writing
+        .then(() => remember(saved))
+        .catch(() => {
+          set({
+            notice: {
+              text: 'Encrypted tab storage is unavailable. Keep this page open to manage the link.',
+              error: true,
+            },
+          })
+        })
+      await writing
+      return get().saved
+    },
     lowPower: false,
     set: (patch) => set(patch),
     change: (patch) =>
