@@ -83,7 +83,7 @@ Remove the tunnel with `adb -d reverse --remove tcp:8000` when finished. See [An
 | How do the clients share state? | [Architecture](docs/ARCHITECTURE.md) · [API guide](docs/API.md) · [Wire contract](contracts/WIRE.md) · [Web](docs/WEB.md) |
 | What was tested? | [Reproduction and release checks](docs/TESTING.md) · [Limitations](docs/LIMITATIONS.md) · [Security](docs/SECURITY.md) · [Work log](TASKS.md) |
 | Where does AWS fit? | [SAM setup](docs/AWS_SETUP.md) · [Local invocation evidence](docs/evidence/aws/sam-local.json) · [Deployment and removal](docs/DEPLOYMENT.md) · [Costs](docs/COSTS.md) |
-| How do I show the build? | [165-second script](docs/DEMO_SCRIPT.md) · [Write-up and AI disclosure](docs/SUBMISSION.md) |
+| How do I show the build? | [165-second script](docs/DEMO_SCRIPT.md) · [Project write-up](docs/SUBMISSION.md) |
 
 The deployed Lambda image matches the [completed ECR scan](docs/evidence/aws/ecr-verified.json). Verified Android App Links and physical handset testing remain open.
 

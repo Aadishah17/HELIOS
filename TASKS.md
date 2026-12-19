@@ -126,4 +126,5 @@ Working commands assume Python 3.12, backend and repository root on PYTHONPATH, 
 - [x] Local checks passed with 142 Python tests on Windows plus seven focused Ubuntu tests, 54 web tests, 18 Chromium journeys and 21 Android JVM tests. Built the production web client and both debug APKs. Recorded and decoded the local captioned walkthrough.
 - [x] Deployed the Mumbai Lambda image and Amplify web build. Verified all 25 hosted files against the release package and passed 53 infrastructure tests.
 - [x] Matched [seven live browser scenarios and three Android requests](docs/evidence/aws/winter-walk.json) to Lambda reports. Nine regular connected tests and the opt-in cloud test passed on an API 37 emulator. Rechecked the hosted cold-wave study and the original route.
+- [x] Consolidated the project disclosure in the write-up and checked the README and credits links locally.
 - [ ] Hackathon submission remains on hold for review.
