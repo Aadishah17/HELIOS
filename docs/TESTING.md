@@ -2,7 +2,9 @@
 
 ## Local follow-up, 19 December 2026
 
-The [verification log](../TASKS.md#local-verification-19-december-2026) distinguishes the local fixes from the published revision. The latest local web build passed 57 unit tests and 56 browser journeys across Chromium, Firefox and WebKit. The browser runs include keyboard focus after closing a dialog, partial date and time edits and recovery from an offline restart. The [additional browser configuration](../web/playwright.cross.config.ts) runs separately from the default Chromium job.
+The [verification log](../TASKS.md#local-verification-19-december-2026) distinguishes local builds from the published revision. The first local pass covered 57 unit tests and 56 browser journeys across Chromium, Firefox and WebKit. The browser runs include keyboard focus after closing a dialog, partial date and time edits and recovery from an offline restart. The [additional browser configuration](../web/playwright.cross.config.ts) runs separately from the default Chromium job.
+
+The follow-up added two [API client regression tests](../web/test/api.test.ts), bringing the suite to 59 passing tests. A separate loopback check served HTTP 200 headers before interrupting the response body. Chromium showed the connection warning for a dropped stream, the version warning for an invalid JSON payload and the timeout warning for a body that stalled past 27 seconds. Each manual retry issued one request. Caller cancellation still propagates to the query that initiated the request.
 
 ## Release baseline, 18 December 2026
 

@@ -89,6 +89,15 @@ async function request<T>(
   if (body !== undefined) headers.set('Content-Type', 'application/json')
   if (ownerKey) headers.set('Authorization', 'Bearer ' + ownerKey)
   const timeout = AbortSignal.timeout(27000)
+  function transportError(err: unknown): never {
+    if (signal?.aborted) throw err
+    throw new ServiceError(
+      timeout.aborted
+        ? 'Calculation timed out. Try again.'
+        : 'Cannot reach HELIOS. Check the connection or start the local API.',
+      0,
+    )
+  }
   const response = await fetch(endpoint(path), {
     method: remove ? 'DELETE' : body === undefined ? 'GET' : 'POST',
     headers,
@@ -98,17 +107,13 @@ async function request<T>(
     referrerPolicy: 'no-referrer',
     signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
     ...(body !== undefined && { body: JSON.stringify(body) }),
-  }).catch((err: unknown) => {
-    if (signal?.aborted) throw err
-    throw new ServiceError(
-      timeout.aborted
-        ? 'Calculation timed out. Try again.'
-        : 'Cannot reach HELIOS. Check the connection or start the local API.',
-      0,
-    )
-  })
+  }).catch(transportError)
   if (remove && response.status === 204) return undefined as never
-  const value = await response.json().catch(() => null)
+  const value = await response.json().catch((err: unknown) => {
+    // Fetch resolves at the headers. The body can still time out or disconnect.
+    if (signal?.aborted || timeout.aborted || err instanceof TypeError) return transportError(err)
+    return null
+  })
   if (!response.ok)
     throw new ServiceError(
       value?.error?.message || 'The request failed. Check the inputs and try again.',

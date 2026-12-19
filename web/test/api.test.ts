@@ -127,6 +127,51 @@ describe('OpenAPI v1 contract', () => {
 })
 
 describe('request validation and privacy', () => {
+  it('reports timeouts while reading the body and preserves caller cancellation', async () => {
+    const deadline = new AbortController()
+    const caller = new AbortController()
+    const timeout = vi.spyOn(AbortSignal, 'timeout').mockReturnValueOnce(deadline.signal)
+    const request = vi.fn<typeof fetch>()
+    vi.stubGlobal('fetch', request)
+    function interrupted(controller: AbortController) {
+      const response = json(areas)
+      vi.spyOn(response, 'json').mockImplementationOnce(async () => {
+        controller.abort()
+        throw controller.signal.reason
+      })
+      return response
+    }
+    try {
+      request
+        .mockResolvedValueOnce(interrupted(deadline))
+        .mockResolvedValueOnce(interrupted(caller))
+      await expect(read('locations')).rejects.toMatchObject({
+        status: 0,
+        message: 'Calculation timed out. Try again.',
+      })
+      const cancelled = read('locations', caller.signal)
+      await expect(cancelled).rejects.toHaveProperty('name', 'AbortError')
+      await expect(cancelled).rejects.toBe(caller.signal.reason)
+      expect(request).toHaveBeenCalledTimes(2)
+    } finally {
+      timeout.mockRestore()
+    }
+  })
+
+  it('distinguishes a dropped body stream from an incompatible successful response', async () => {
+    const interrupted = json(areas)
+    vi.spyOn(interrupted, 'json').mockRejectedValueOnce(new TypeError('private connection detail'))
+    const request = vi.fn<typeof fetch>()
+    vi.stubGlobal('fetch', request)
+    request.mockResolvedValueOnce(interrupted).mockResolvedValueOnce(new Response('not json'))
+    await expect(read('locations')).rejects.toMatchObject({
+      status: 0,
+      message: expect.stringContaining('Cannot reach'),
+    })
+    await expect(read('locations')).rejects.toMatchObject({ status: 502 })
+    expect(request).toHaveBeenCalledTimes(2)
+  })
+
   it('permits only the exact HTTPS share host, path and fragment or a raw code', () => {
     const t = token()
     expect(shareToken('  ' + t)).toBe(t)

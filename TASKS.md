@@ -143,3 +143,10 @@ Working commands assume Python 3.12, backend and repository root on PYTHONPATH, 
 
 - [x] Built the same 25-file Amplify package twice and checked SHA-256 `f9ca834a1c1c2795fba380229070a8959386338147a5a02463969848e0604fbb`. The isolated preview against the Mumbai API completed 12 requests without retries. Each Winter Walk recommendation matched its corresponding 24-hour simulation.
 - [x] Confirmed that the web release leaves the backend, Android app, infrastructure and API contract unchanged. See [the release workflow](https://github.com/Aadishah17/HELIOS/actions/workflows/verify.yml) for checks by commit.
+
+### Interrupted downloads, 19 December 2026
+
+- [x] Verified [all four GitHub jobs](https://github.com/Aadishah17/HELIOS/actions/runs/50468047417) for `7eb8983`. Compared all 25 published files with the previous hosting package and opened seven routes directly. The hosted app passed all seven Winter Walk cases after a period of connection failures.
+- [x] Reproduced a misleading version warning when a response stopped after its headers arrived. Fixed the [API client](web/src/api.ts) and checked timeout, disconnect, cancellation and malformed JSON handling in the [follow-up tests](docs/TESTING.md#local-follow-up-19-december-2026). The timeout remains 27 seconds.
+- [x] Built a new Amplify ZIP with SHA-256 `0254c8a19abac640542b30144df66dd78d7beadf900332283fa35455bf4adc70`. The isolated preview used the live Mumbai API for the seven walking cases, the 50-storey cold wave, Lens reconstruction, Thermal layers and a public-space walk. Help returned keyboard focus in the preview. The previous hosted build still lost focus.
+- [ ] Publish the tested ZIP with a non-root deployment profile and repeat the checks against the resulting public release. The hackathon submission remains on hold.
