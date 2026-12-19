@@ -1,9 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { onlineManager, QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import App from '../src/App'
+import { Modal } from '../src/ui'
 import { area, areas, fixture, normal, resources, snapshot, walks } from './fixtures'
 import { duration, selected } from '../src/format'
 import type { Change, Walk, LensResult, PublicSpace } from '../src/contracts'
@@ -49,6 +50,7 @@ beforeEach(() => {
   )
 })
 afterEach(() => {
+  onlineManager.setOnline(true)
   for (const client of pending) client.clear()
   pending.clear()
   vi.unstubAllGlobals()
@@ -74,6 +76,96 @@ const press = (name: string | RegExp) => fireEvent.click(button(name))
 const change = (input: HTMLElement, value: string) => fireEvent.change(input, { target: { value } })
 
 describe('HELIOS workspace', () => {
+  it('leaves a blank detour editable and restores the previous limit on blur', async () => {
+    workspace()
+    await screen.findByText('Best found')
+    const input = screen.getByLabelText('Extra walking time')
+    change(input, '')
+    expect(input).toHaveValue(null)
+    expect(screen.getByText('Best found')).toBeVisible()
+    fireEvent.blur(input)
+    expect(input).toHaveValue(3)
+    change(input, '0')
+    expect(input).toHaveValue(0)
+    change(input, '200')
+    fireEvent.blur(input)
+    expect(input).toHaveValue(15)
+    press('Use 25% instead')
+    expect(input).toHaveValue(25)
+    change(input, '')
+    fireEvent.keyDown(input, { key: 'Escape' })
+    expect(input).toHaveValue(25)
+  })
+
+  it('discards a partial text clock on an offline lock even without a blur event', async () => {
+    workspace()
+    await screen.findByText('Best found')
+    const time = screen.getByLabelText('Departure time') as HTMLInputElement
+    const previous = time.value
+    fireEvent.focus(time)
+    // Emulate a browser that exposes an unsupported time control as plain text.
+    time.type = 'text'
+    change(time, '08:7')
+    expect(time).toHaveAttribute('aria-invalid', 'true')
+    act(() => onlineManager.setOnline(false))
+    expect(screen.getByLabelText('Departure time')).toBeDisabled()
+    expect(screen.getByLabelText('Departure time')).toHaveValue(previous)
+    act(() => onlineManager.setOnline(true))
+    expect(screen.getByLabelText('Departure time')).toHaveValue(previous)
+  })
+
+  it('uses a distinct accessible title for each open dialog', () => {
+    render(
+      <>
+        <Modal title="First" close={vi.fn()}>
+          One
+        </Modal>
+        <Modal title="Second" close={vi.fn()}>
+          Two
+        </Modal>
+      </>,
+    )
+    const first = screen.getByRole('dialog', { name: 'First' })
+    const second = screen.getByRole('dialog', { name: 'Second' })
+    expect(first.getAttribute('aria-labelledby')).not.toEqual(
+      second.getAttribute('aria-labelledby'),
+    )
+  })
+
+  it('keeps map picking active when Escape belongs to Help', async () => {
+    workspace()
+    fireEvent.click(await findButton(/Choose origin/))
+    press('Set on map')
+    press('Help')
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' })
+    press('Close')
+    expect(button('Cancel selection')).toBeVisible()
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(screen.queryByRole('button', { name: 'Cancel selection' })).toBeNull()
+  })
+
+  it('uses minutes and seconds on the same walk card as the headline', async () => {
+    workspace()
+    await screen.findByText('Best found')
+    const chosen = selected(walks.data)!
+    const card = screen.getByTitle('View Sunniest route details')
+    expect(card).toHaveTextContent(duration(chosen.durationSeconds))
+    expect(card).toHaveTextContent(duration(chosen.sunSeconds) + ' sun')
+  })
+
+  it('marks the date or optional limit invalid before submitting a Lens request', async () => {
+    workspace('/lens')
+    const date = await screen.findByLabelText('Date (IST)')
+    const limit = screen.getByLabelText('Until (optional)')
+    change(limit, '2026-12-29')
+    expect(limit).toHaveAttribute('aria-invalid', 'true')
+    change(limit, '')
+    expect(limit).not.toHaveAttribute('aria-invalid', 'true')
+    change(date, '')
+    expect(date).toHaveAttribute('aria-invalid', 'true')
+    expect(called).not.toContain('/api/v1/lens/estimate')
+  })
+
   it('shows server exposure and the exact recommended path, then applies preference and detour edits', async () => {
     workspace()
     const chosen = selected(walks.data)!

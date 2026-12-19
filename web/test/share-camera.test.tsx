@@ -46,9 +46,14 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-function setup(dialog: 'share' | 'save' | null, custom = false, privateLensFocus = false) {
+function setup(
+  dialog: 'share' | 'save' | null,
+  custom = false,
+  privateLensFocus = false,
+  walkOverride?: typeof area.demo,
+) {
   const store = makeSpace(area)
-  const walk = custom ? { ...area.demo, origin: area.inspection } : area.demo
+  const walk = walkOverride ?? (custom ? { ...area.demo, origin: area.inspection } : area.demo)
   const data = { page: 'saved', walk, comparison: walks.data } as Queries
   store.setState({
     dialog,
@@ -76,6 +81,45 @@ function setup(dialog: 'share' | 'save' | null, custom = false, privateLensFocus
   )
   return store
 }
+
+it('previews a moved tower and requires location approval independently of camera consent', async () => {
+  const edit = { ...area.parcel, center: centre }
+  setup('share', false, false, { ...area.demo, edits: [edit] })
+  expect(screen.getByText(pointString(centre))).toBeVisible()
+  expect(create()).toBeDisabled()
+  fireEvent.click(toggle())
+  expect(create()).toBeDisabled()
+  fireEvent.click(screen.getByLabelText(/Include my selected locations/))
+  fireEvent.click(create())
+  await qr()
+  expect(scenarios.share).toHaveBeenCalledWith('copy', ownerKey, true, 60)
+})
+
+it('checks saved tower coordinates again when creating another link', async () => {
+  const moved = { ...area.parcel, center: centre }
+  const walk = { ...area.demo, edits: [moved] }
+  vi.mocked(scenarios.open).mockResolvedValueOnce({
+    ...snapshot,
+    data: { ...snapshot.data, scenario: { ...snapshot.data.scenario, walk } },
+  })
+  setup(null)
+  fireEvent.click(screen.getByRole('button', { name: 'Share' }))
+  const share = await screen.findByRole('button', { name: 'Create read-only link' })
+  expect(share).toBeDisabled()
+  expect(scenarios.share).not.toHaveBeenCalled()
+})
+
+it('allows the public 50-storey study yet requires renewed approval if the selected point changes', () => {
+  const edits = [{ ...area.parcel, heightM: 160 }]
+  const store = setup('share', false, false, { ...area.demo, edits })
+  expect(create()).toBeEnabled()
+  act(() => store.setState({ point: centre }))
+  expect(create()).toBeDisabled()
+  fireEvent.click(screen.getByLabelText(/Include my selected locations/))
+  expect(create()).toBeEnabled()
+  act(() => store.setState({ point: [centre[0] + 0.0001, centre[1]] }))
+  expect(create()).toBeDisabled()
+})
 
 it('shares the demo immediately with a public centre and the chosen zoom and orientation', async () => {
   const store = setup('share')
