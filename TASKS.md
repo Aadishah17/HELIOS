@@ -128,3 +128,18 @@ Working commands assume Python 3.12, backend and repository root on PYTHONPATH, 
 - [x] Matched [seven live browser scenarios and three Android requests](docs/evidence/aws/winter-walk.json) to Lambda reports. Nine regular connected tests and the opt-in cloud test passed on an API 37 emulator. Rechecked the hosted cold-wave study and the original route.
 - [x] Consolidated the project disclosure in the write-up and checked the README and credits links locally.
 - [ ] Hackathon submission remains on hold for review.
+
+### Local verification, 19 December 2026
+
+- [x] Rechecked [all four GitHub jobs](https://github.com/Aadishah17/HELIOS/actions/runs/50456303228) on public `83a50d6`. Tested the subsequent repairs and browser configuration in a clean local copy and compared the tested changes with this checkout.
+- [x] Fixed keyboard focus after dialog dismissal, partial clock and Lens date input, clipping in a narrow text date field and a missed reconnect event after an offline restart. [Web checks](docs/TESTING.md) passed 57 unit tests, 20 Chromium journeys, 17 Firefox journeys and 19 WebKit journeys. At 1440×900 the local software renderer submitted 59.9 frames/s across the test window, 60.0 while active. This browser test cannot measure physical display refresh.
+- [x] Ran the [service and numerical checks](docs/TESTING.md). Windows passed 142 tests at 95.30% combined coverage and skipped one POSIX-only test. Linux CI passed 143. Rechecked all 598 candidate walks and 14 Winterverse sensitivity scenarios. The pinned Python environments and web dependency audits returned no known advisories.
+- [x] Passed 53 infrastructure tests, SAM validation and 30 local Linux image requests covering 23 API operations. Compared 17 public read-only or calculation operations with local results. Exercised the hosted route, Winter Walk, Lens, Twin, 24-hour Winterverse and Thermal interaction. Used the [previously recorded deployment checks](docs/TESTING.md#live-aws-verification) for private AWS configuration and logs.
+- [x] Rebuilt the debug and test APKs. Passed Android lint, 21 JVM tests, nine regular API 37 emulator tests and five opt-in methods in separate runs. Repeated the [two-way handoff](docs/ANDROID.md) for the demo and cold wave. Checked the existing AWS debug APK, permission denial, approximate location, airplane-mode restart and recovery on the emulator.
+- [x] Reproduced the local 25-file hosting package twice and previewed it against the public API. Checked the four local delivery manifests, decoded seven videos and validated five caption files.
+- [ ] Production App Links, physical Android checks and fresh signed-out YouTube playback remain unverified in this pass. Hackathon submission stays on hold.
+
+### Web release candidate, 19 December 2026
+
+- [x] Built the same 25-file Amplify package twice and checked SHA-256 `f9ca834a1c1c2795fba380229070a8959386338147a5a02463969848e0604fbb`. The isolated preview against the Mumbai API completed 12 requests without retries. Each Winter Walk recommendation matched its corresponding 24-hour simulation.
+- [x] Confirmed that the web release leaves the backend, Android app, infrastructure and API contract unchanged. See [the release workflow](https://github.com/Aadishah17/HELIOS/actions/workflows/verify.yml) for checks by commit.

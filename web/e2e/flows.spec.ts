@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test'
-import { test, countRequests } from './budget'
+import { intercepted, test, countRequests } from './budget'
 import type { Envelope, LensInput, LensResult, Saved } from '../src/contracts'
 import {
   area,
@@ -86,14 +86,26 @@ test('manual measurement preserves ambiguity, rejects invalid ranges and support
   await open(page, 'lens')
   await page.getByLabel('Height (m)').fill('1.2')
   await page.getByLabel('Shadow length (m)').fill('2.49')
-  await page.getByLabel('Until (optional)').fill('2026-12-29')
+  const until = page.getByLabel('Until (optional)')
+  const estimates: string[] = []
+  page.on('request', (request) => {
+    if (request.url().endsWith('/lens/estimate')) estimates.push(request.method())
+  })
+  await until.fill('2026-12-29')
   await button(page, 'Estimate time').click()
-  expect(
-    await page
-      .getByLabel('Until (optional)')
-      .evaluate((e: HTMLInputElement) => e.validity.rangeOverflow),
-  ).toBe(true)
-  await page.getByLabel('Until (optional)').fill('')
+  if (await until.evaluate((e: HTMLInputElement) => e.type === 'date')) {
+    expect(await until.evaluate((e: HTMLInputElement) => e.validity.rangeOverflow)).toBe(true)
+  } else {
+    await expect(page.getByRole('alert')).toContainText('seven consecutive days')
+    const day = page.getByLabel('Date (IST)', { exact: true })
+    const previous = await day.inputValue()
+    await day.fill('2026-')
+    await button(page, 'Estimate time').click()
+    await expect(page.getByRole('alert')).toContainText('valid date')
+    await day.fill(previous)
+  }
+  expect(estimates).toHaveLength(0)
+  await until.fill('')
   await button(page, 'Estimate time').click()
   await expect(button(page, 'Reconstruct in Twin')).toHaveCount(2)
   await page.getByLabel('True bearing (°)').fill('180')
@@ -186,9 +198,7 @@ test('read-only transfer, encrypted reload, manual code, revocation and deletion
   }
 })
 
-test('explicit consent for a non-demo origin, malformed code, expired link and incompatible dataset', async ({
-  page,
-}) => {
+intercepted('check consent, expiry, invalid links and incompatible maps', async ({ page }) => {
   await open(page)
   await page.getByRole('button', { name: /Choose origin/ }).click()
   await page
@@ -268,8 +278,10 @@ test('public-only PWA caches the pristine demo, works after an offline reload an
   await shot(page, 'offline')
   await tab(page, 'Thermal')
   await page.getByText(/Grid readings/).waitFor()
+  const refreshed = response(page, 'thermal/grid')
   await context.setOffline(false)
   await page.locator('.network-warning').waitFor({ state: 'hidden' })
+  await refreshed
   await button(page, 'Settings').click()
   await button(page, 'Clear demo').click()
   await expect(button(page, 'Save public demo')).toBeVisible()

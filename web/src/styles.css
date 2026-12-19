@@ -322,6 +322,24 @@ main {
   opacity: 0;
   cursor: pointer;
 }
+.date-input .clock-text {
+  opacity: 1;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: var(--panel);
+  color: var(--copy);
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+  text-align: center;
+  cursor: text;
+}
+.date-input:has(.clock-text[type='date']) {
+  min-width: 6em;
+}
+.date-input .clock-text[aria-invalid='true'] {
+  color: var(--gold);
+}
 .date-input input::-webkit-calendar-picker-indicator {
   position: absolute;
   inset: 0;

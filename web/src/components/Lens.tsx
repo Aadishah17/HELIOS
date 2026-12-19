@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router'
 import { ArrowRight, Camera, Compass, ImagePlus, Ruler, Scan, Trash2 } from 'lucide-react'
 import { useSpace } from '../state'
 import type { Calibration, LensInput, LensResult } from '../contracts'
-import { datePart, localDay, wallTime } from '../format'
+import { datePart, isStudyDate, lastLensDay, localDay, wallTime } from '../format'
 import { calculate } from '../api'
 import { useOnline } from '../data'
 import { Loading, Warning } from '../ui'
@@ -163,15 +163,25 @@ export default function Lens() {
       }
     }
   }
+  const lastDay = lastLensDay(date)
   async function estimate(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     clear()
     const form = new FormData(e.currentTarget)
+    const endDate = String(form.get('endDate') || '') || null
+    if (!lastDay) {
+      fail('Enter a valid date between 2000 and 2100 in YYYY-MM-DD format.')
+      return
+    }
+    if (endDate && (!isStudyDate(endDate) || endDate < date || endDate > lastDay)) {
+      fail('Choose up to seven consecutive days between 2000 and 2100 in YYYY-MM-DD format.')
+      return
+    }
     const number = (key: string) => Number(form.get(key))
     const input: LensInput = {
       zone: 'Asia/Kolkata',
       date,
-      endDate: String(form.get('endDate') || '') || null,
+      endDate,
       location: [number('longitude'), number('latitude')],
       heightM: number('height'),
       uncertaintyM: number('uncertainty'),
@@ -192,9 +202,6 @@ export default function Lens() {
       if (!current.signal.aborted) progress(false)
     }
   }
-  const lastDay = date
-    ? new Date(new Date(date + 'T00:00:00Z').getTime() + 6 * 86400000).toISOString().slice(0, 10)
-    : ''
   const sample = mode === 'photo' && photo?.synthetic
   const location = sample ? example.location : (selection?.input.location ?? area.center)
   return (
@@ -416,6 +423,7 @@ export default function Lens() {
               required
               name="date"
               type="date"
+              placeholder="YYYY-MM-DD"
               min="2000-01-01"
               max="2100-12-31"
               value={date}
@@ -427,8 +435,9 @@ export default function Lens() {
             <input
               name="endDate"
               type="date"
-              min={date}
-              max={lastDay < '2100-12-31' ? lastDay : '2100-12-31'}
+              placeholder="YYYY-MM-DD"
+              min={lastDay ? date : '2000-01-01'}
+              max={lastDay || '2100-12-31'}
             />
           </label>
           <p className="note">

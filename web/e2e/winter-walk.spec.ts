@@ -1,5 +1,5 @@
 import { expect, type Page } from '@playwright/test'
-import { test } from './budget'
+import { intercepted, test } from './budget'
 import { area, audit, button, open, response, tab } from './helpers'
 import { duration } from '../src/format'
 import type { Comparison, Envelope } from '../src/contracts'
@@ -68,9 +68,7 @@ test('Winter Walk keeps clear-sky paths through fog, time changes, tower edits a
   await verifyPair(page, night.data)
 })
 
-test('Winter Walk labels pending results, ignores a late Twin response and surfaces server failure', async ({
-  page,
-}) => {
+intercepted('Winter Walk covers pending, stale and failed requests', async ({ page }) => {
   await open(page)
   await button(page, 'Winter Walk').click()
   await expect(page.locator('.ww-card')).toHaveCount(2)

@@ -24,8 +24,8 @@ import {
 } from 'lucide-react'
 import { read } from './api'
 import type { Area, Destination } from './contracts'
-import { DataContext, useData, useOnline, usePage, useQueriesForMap } from './data'
-import { datePart, localDay, placeName, wallTime } from './format'
+import { DataContext, useData, useLocked, useOnline, usePage, useQueriesForMap } from './data'
+import { datePart, isStudyDate, isStudyTime, localDay, placeName, wallTime } from './format'
 import { makeSpace, SpaceContext, useSpace } from './state'
 import { recall } from './vault'
 import { ErrorBoundary, IconButton, Loading, Warning } from './ui'
@@ -91,10 +91,48 @@ function Navigation() {
     </nav>
   )
 }
+function DepartureField({ type, departure }: { type: 'date' | 'time'; departure: string }) {
+  const locked = useLocked()
+  const change = useSpace((s) => s.change)
+  const set = useSpace((s) => s.set)
+  const date = type === 'date'
+  const value = date ? datePart(departure) : departure.slice(11, 16)
+  const valid = date ? isStudyDate : isStudyTime
+  // Browsers without a native picker send partial text as the user types.
+  const [draft, setDraft] = useState<string>()
+  return (
+    <input
+      type={type}
+      aria-label={date ? 'Local date' : 'Departure time'}
+      aria-invalid={draft !== undefined && !valid(draft)}
+      min={date ? '2000-01-01' : undefined}
+      max={date ? '2100-12-31' : undefined}
+      placeholder={date ? 'YYYY-MM-DD' : 'HH:MM'}
+      disabled={locked}
+      value={draft ?? value}
+      className={draft !== undefined ? 'clock-text' : undefined}
+      onFocus={(e) => {
+        if (e.currentTarget.type === 'text') setDraft(value)
+      }}
+      onBlur={() => setDraft(undefined)}
+      onChange={({ currentTarget }) => {
+        const next = currentTarget.value
+        if (currentTarget.type === 'text') setDraft(next)
+        if (!valid(next)) return
+        set({ playing: false })
+        change({
+          departure: date
+            ? next + departure.slice(10)
+            : datePart(departure) + 'T' + next + ':00+05:30',
+        })
+      }}
+    />
+  )
+}
+
 function Header() {
   const area = useSpace((s) => s.area)
   const set = useSpace((s) => s.set)
-  const change = useSpace((s) => s.change)
   const reset = useSpace((s) => s.reset)
   const frozen = useSpace((s) => s.frozen)
   const { walk, result, paths, network, study, page, grid } = useData()
@@ -134,38 +172,12 @@ function Header() {
         <label className="date-input">
           <CalendarDays size={17} />
           <span>{localDay(walk.departure)}</span>
-          <input
-            type="date"
-            min="2000-01-01"
-            max="2100-12-31"
-            disabled={Boolean(frozen) || !online}
-            value={datePart(walk.departure)}
-            aria-label="Local date"
-            onChange={(e) => {
-              if (e.currentTarget.value && e.currentTarget.validity.valid) {
-                set({ playing: false })
-                change({ departure: e.currentTarget.value + walk.departure.slice(10) })
-              }
-            }}
-          />
+          <DepartureField type="date" departure={walk.departure} />
         </label>
         <span className="date-separator" />
         <label className="date-input time-input">
           {wallTime(walk.departure)} IST
-          <input
-            aria-label="Departure time"
-            disabled={Boolean(frozen) || !online}
-            type="time"
-            value={walk.departure.slice(11, 16)}
-            onChange={(e) => {
-              if (e.currentTarget.value) {
-                set({ playing: false })
-                change({
-                  departure: datePart(walk.departure) + 'T' + e.currentTarget.value + ':00+05:30',
-                })
-              }
-            }}
-          />
+          <DepartureField type="time" departure={walk.departure} />
         </label>
       </div>
       <button

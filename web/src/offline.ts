@@ -98,6 +98,26 @@ export async function demoDate() {
   return (await load())?.storedAt
 }
 
+// After an offline reload some browsers update navigator.onLine without an event.
+// Check the flag only while offline. This never sends a network request.
+export function watchConnection(setOnline: (online: boolean) => void) {
+  let timer: number | undefined
+  function sync() {
+    window.clearTimeout(timer)
+    const online = navigator.onLine
+    if (!online) timer = window.setTimeout(sync, 2000)
+    setOnline(online)
+  }
+  window.addEventListener('online', sync)
+  window.addEventListener('offline', sync)
+  sync()
+  return () => {
+    window.clearTimeout(timer)
+    window.removeEventListener('online', sync)
+    window.removeEventListener('offline', sync)
+  }
+}
+
 export async function restoreDemo(client: QueryClient) {
   const pkg = await load()
   if (!pkg) return false

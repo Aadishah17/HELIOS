@@ -1,9 +1,33 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import { area, areas, fixture, normal, snapshot, walks } from './fixtures'
-import { checkDemo } from '../src/offline'
+import { checkDemo, watchConnection } from '../src/offline'
 import { matching } from '../src/data'
 import { weatherPreset } from '../src/winter/model'
 import { validateReport, validateSnapshot } from '../src/winter/validation'
+
+it('recovers a missed online event after an offline restart and stops checking', () => {
+  vi.useFakeTimers()
+  const status = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false)
+  const publish = vi.fn()
+  const stop = watchConnection(publish)
+  try {
+    expect(publish).toHaveBeenLastCalledWith(false)
+    status.mockReturnValue(true)
+    vi.advanceTimersByTime(2000)
+    expect(publish).toHaveBeenLastCalledWith(true)
+    expect(vi.getTimerCount()).toBe(0)
+    status.mockReturnValue(false)
+    window.dispatchEvent(new Event('offline'))
+    expect(publish).toHaveBeenLastCalledWith(false)
+    expect(vi.getTimerCount()).toBe(1)
+  } finally {
+    stop()
+    status.mockRestore()
+    vi.useRealTimers()
+  }
+  window.dispatchEvent(new Event('online'))
+  expect(publish).toHaveBeenCalledTimes(3)
+})
 
 const current = { walk: area.demo, winter: normal.data.settings, comparison: walks.data }
 describe('simulated results must match the current walk', () => {

@@ -1,4 +1,10 @@
-import { Component, useEffect, useRef, type ButtonHTMLAttributes, type ReactNode } from 'react'
+import {
+  Component,
+  useLayoutEffect,
+  useRef,
+  type ButtonHTMLAttributes,
+  type ReactNode,
+} from 'react'
 import { AlertTriangle, LoaderCircle, RefreshCw, X, type LucideIcon } from 'lucide-react'
 import { message } from './api'
 
@@ -66,7 +72,8 @@ export function Modal({
   wide?: boolean
 }) {
   const ref = useRef<HTMLDialogElement>(null)
-  useEffect(() => {
+  // Close before React detaches the dialog so the browser can refocus its opener.
+  useLayoutEffect(() => {
     const el = ref.current!
     el.showModal()
     return () => el.close()

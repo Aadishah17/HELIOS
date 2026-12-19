@@ -1,5 +1,11 @@
 # Release verification
 
+## Local follow-up, 19 December 2026
+
+The [verification log](../TASKS.md#local-verification-19-december-2026) distinguishes the local fixes from the published revision. The latest local web build passed 57 unit tests and 56 browser journeys across Chromium, Firefox and WebKit. The browser runs include keyboard focus after closing a dialog, partial date and time edits and recovery from an offline restart. The [additional browser configuration](../web/playwright.cross.config.ts) runs separately from the default Chromium job.
+
+## Release baseline, 18 December 2026
+
 Checked locally on 18 December 2026 with dataset `cp-20261217-22da7a62cc`, API schema 1.1.0, calculation model 1.1.1 and simulation `winterverse-1.0.0`. The public reference departs at 08:00 IST on 17 December. The calculation timestamp is a separate field.
 
 ## What ran
@@ -75,7 +81,18 @@ npm run e2e
 Set-Location ..
 ```
 
-Stop the API-only launcher and start `python -m scripts.serve --preview`. Use a dedicated local session for the next group. The rate budget is 240 requests per minute per address. Both simultaneous runners and a fast clean run exhausted it and returned HTTP 429. CI separates these groups and the browser fixture spaces cases according to recent request volume. The final run passed all 15 cases. The tests use only public demo coordinates.
+For Firefox and WebKit, keep the API running. Allow the previous run's one-minute request window to clear, then run the [additional browser tests](../web/playwright.cross.config.ts) from the checkout root.
+
+```powershell
+Set-Location web
+npx --no-install playwright install firefox webkit
+npm run e2e -- --config=playwright.cross.config.ts
+Set-Location ..
+```
+
+Chromium runs the rendering benchmark. WebKit runs both touch scenarios. Firefox runs the desktop journeys and the narrow Winter Walk test. The [serial fixture](../web/e2e/budget.ts) keeps the previous minute's request times in the ignored test output across browser workers. Only tests that inject responses disable the service worker. The offline test requires a real cache restore and a successful grid refresh after reconnecting.
+
+Stop the API-only launcher and start `python -m scripts.serve --preview`. Use a dedicated local session for the next group. The rate budget is 240 requests per minute per address. Both simultaneous runners and a fast clean run exhausted it and returned HTTP 429. Run each group separately and allow the previous request window to clear. The tests use only public demo coordinates.
 
 ```powershell
 node scripts/handoff.cjs --preview --browser-only

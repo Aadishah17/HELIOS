@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test'
-import { test } from './budget'
+import { intercepted, test } from './budget'
 import { assertRoute, audit, button, open, shot, tab } from './helpers'
 
 test.describe('narrow and touch screens', () => {
@@ -85,6 +85,14 @@ test.describe('narrow and touch screens', () => {
     ] as const) {
       await page.setViewportSize({ width, height })
       await page.waitForTimeout(120)
+      const date = page.getByLabel('Local date', { exact: true })
+      if (await date.evaluate((el: HTMLInputElement) => el.type === 'text')) {
+        await date.focus()
+        await expect(date).toHaveClass(/clock-text/)
+        const clipped = await date.evaluate((el) => el.scrollWidth > el.clientWidth + 1)
+        expect(clipped, 'editable date at ' + width + ' px').toBe(false)
+        await date.blur()
+      }
       await expect(button(page, 'Compare walks')).toBeInViewport({ ratio: 0.96, timeout: 1500 })
       if (width <= 880) {
         await expect(button(page, 'Adjust walk')).toBeInViewport({ ratio: 0.96, timeout: 1500 })
@@ -144,7 +152,7 @@ test('WebGL failure leaves an interactive 2D analytical map and keyboard control
   await audit(page)
 })
 
-test('restore after geography error and ignore a superseded timeline result', async ({ page }) => {
+intercepted('recover from a geography error and ignore a stale time change', async ({ page }) => {
   let failed = false
   await page.route('**/api/v1/geography/buildings', (route) => {
     if (failed) return route.continue()

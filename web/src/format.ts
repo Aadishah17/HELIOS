@@ -78,6 +78,23 @@ export function isDemo(area: Area, walk: Walk) {
 
 const pad = (n: number) => String(n).padStart(2, '0')
 export const datePart = (iso: string) => iso.slice(0, 10)
+export function isStudyDate(value: string) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || value < '2000-01-01' || value > '2100-12-31') {
+    return false
+  }
+  const day = new Date(value + 'T00:00:00Z')
+  return Number.isFinite(day.getTime()) && datePart(day.toISOString()) === value
+}
+export function lastLensDay(value: string) {
+  if (!isStudyDate(value)) return ''
+  const end = new Date(value + 'T00:00:00Z')
+  end.setUTCDate(end.getUTCDate() + 6)
+  const last = datePart(end.toISOString())
+  return last < '2100-12-31' ? last : '2100-12-31'
+}
+export function isStudyTime(value: string) {
+  return /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(value)
+}
 export const dayMinute = (iso: string) => Number(iso.slice(11, 13)) * 60 + Number(iso.slice(14, 16))
 export function localDay(iso: string) {
   return new Intl.DateTimeFormat('en-GB', {

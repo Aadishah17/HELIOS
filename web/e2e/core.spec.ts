@@ -17,6 +17,36 @@ import {
 import { duration } from '../src/format'
 import { present } from '../src/winter/model'
 
+test('closing a dialog restores keyboard focus to the opener', async ({ page }) => {
+  await open(page)
+  const help = button(page, 'Help')
+  await help.focus()
+  for (const key of ['Escape', 'Enter']) {
+    await page.keyboard.press('Enter')
+    await expect(button(page, 'Close')).toBeFocused()
+    await page.keyboard.press(key)
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+    await expect(help).toBeFocused()
+  }
+})
+
+test('incomplete clock edits preserve the last valid walk', async ({ page }) => {
+  await open(page)
+  for (const [label, draft] of [
+    ['Local date', '2026-02-31'],
+    ['Departure time', '08:7'],
+  ] as const) {
+    const input = page.getByLabel(label, { exact: true })
+    const previous = await input.inputValue()
+    const text = await input.evaluate((e: HTMLInputElement) => e.type === 'text')
+    await input.fill(text ? draft : '')
+    if (text) await expect(input).toHaveAttribute('aria-invalid', 'true')
+    await input.blur()
+    await expect(input).toHaveValue(previous)
+  }
+  await assertRoute(page)
+})
+
 test('live route, endpoint selection, budget, input updates, playback, nighttime and recovery', async ({
   page,
 }) => {

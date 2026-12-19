@@ -1,4 +1,4 @@
-import { useQuery, type UseQueryResult } from '@tanstack/react-query'
+import { onlineManager, useQuery, type UseQueryResult } from '@tanstack/react-query'
 import {
   createContext,
   useContext,
@@ -21,16 +21,8 @@ export function usePage(): Destination {
   return destinations.find((page) => pathname === '/' + page) ?? 'route'
 }
 
-function subscribe(notify: () => void) {
-  window.addEventListener('online', notify)
-  window.addEventListener('offline', notify)
-  return () => {
-    window.removeEventListener('online', notify)
-    window.removeEventListener('offline', notify)
-  }
-}
 export function useOnline() {
-  return useSyncExternalStore(subscribe, () => navigator.onLine)
+  return useSyncExternalStore(onlineManager.subscribe, () => onlineManager.isOnline())
 }
 
 export function useLocked() {
