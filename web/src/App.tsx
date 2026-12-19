@@ -329,14 +329,9 @@ function Workspace() {
           Skip to controls
         </a>
         <Header />
-        <main>
-          <Navigation />
-          <Panel />
-          <MapView />
-        </main>
         {!online && (
           <div className="network-warning" role="alert">
-            <WifiOff size={16} />
+            <WifiOff size={16} aria-hidden="true" />
             Offline.{' '}
             {queries.result
               ? 'Previous ' +
@@ -349,6 +344,11 @@ function Workspace() {
               : 'Reconnect before recalculating.'}
           </div>
         )}
+        <main>
+          <Navigation />
+          <Panel />
+          <MapView />
+        </main>
         {notice && (
           <div role={notice.error ? 'alert' : 'status'} className="toast">
             {notice.error ? <AlertCircle size={18} /> : <MapPin size={18} />}

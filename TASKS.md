@@ -149,4 +149,9 @@ Working commands assume Python 3.12, backend and repository root on PYTHONPATH, 
 - [x] Verified [all four GitHub jobs](https://github.com/Aadishah17/HELIOS/actions/runs/50468047417) for `7eb8983`. Compared all 25 published files with the previous hosting package and opened seven routes directly. The hosted app passed all seven Winter Walk cases after a period of connection failures.
 - [x] Reproduced a misleading version warning when a response stopped after its headers arrived. Fixed the [API client](web/src/api.ts) and checked timeout, disconnect, cancellation and malformed JSON handling in the [follow-up tests](docs/TESTING.md#local-follow-up-19-december-2026). The timeout remains 27 seconds.
 - [x] Built a new Amplify ZIP with SHA-256 `0254c8a19abac640542b30144df66dd78d7beadf900332283fa35455bf4adc70`. The isolated preview used the live Mumbai API for the seven walking cases, the 50-storey cold wave, Lens reconstruction, Thermal layers and a public-space walk. Help returned keyboard focus in the preview. The previous hosted build still lost focus.
-- [ ] Publish the tested ZIP with a non-root deployment profile and repeat the checks against the resulting public release. The hackathon submission remains on hold.
+
+### Offline map visibility, 19 December 2026
+
+- [x] Confirmed [all four GitHub jobs](https://github.com/Aadishah17/HELIOS/actions/runs/50488864462) for `249ba13`. Rechecked the 25 files of the existing deployment, seven direct links and 13 public API cases. In Chromium the live app saved the public demo, reloaded offline and refreshed the thermal grid after reconnecting.
+- [x] Reproduced the offline warning covering the solar compass. Gave the notice its own row below the header. The [offline browser test](web/e2e/flows.spec.ts) now checks that the warning stays above the workspace at 320 × 640, 390 × 844, 844 × 390 and 1440 × 900. It passed locally in Chromium, Firefox and WebKit.
+- [ ] Publish the updated web package with an existing non-root deployment profile and repeat the checks against the public release. The hackathon submission remains on hold.

@@ -215,6 +215,9 @@
   grid-template-rows: var(--top) minmax(0, 1fr);
   overflow: hidden;
 }
+.app:has(> .network-warning) {
+  grid-template-rows: var(--top) auto minmax(0, 1fr);
+}
 main {
   display: grid;
   grid-template-columns: var(--rail) var(--panel-size) minmax(0, 1fr);
@@ -584,8 +587,7 @@ a.link:hover {
   gap: 6px;
   flex-wrap: wrap;
 }
-.toast,
-.network-warning {
+.toast {
   position: fixed;
   z-index: 6;
   bottom: var(--inset);
@@ -607,10 +609,18 @@ a.link:hover {
   color: var(--gold);
 }
 .network-warning {
-  top: calc(var(--top) + 10px);
-  bottom: auto;
-  padding: 11px 15px;
-  color: #ffd580;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--line);
+  background: var(--raised);
+  color: var(--light);
+  font-size: 0.9rem;
+  line-height: 1.35;
+  text-align: center;
+  text-wrap: balance;
 }
 .warning,
 .frozen {
