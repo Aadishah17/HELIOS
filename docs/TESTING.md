@@ -1,5 +1,13 @@
 # Release verification
 
+## Offline and reconnect checks, 20 December 2026
+
+The public website returned HTTP 429 during both a demo download and a Thermal refresh. The [web client tests](../web/test/api.test.ts) cover pacing, a single retry after a short delay, cancellation, timeouts and the exclusion of private requests. The new [browser case](../web/e2e/flows.spec.ts) interrupts the first grid request. Chromium, Firefox and WebKit each recovered automatically. All 90 unit tests and 62 browser cases passed.
+
+The 26-file local package used the Mumbai API for seven Winter Walk cases, the 50-storey cold wave, Lens recovery at 09:40 IST and a Thermal grid with 468 outdoor cells. In a separate Chromium check a loopback relay forwarded public calculations to Mumbai. All 33 responses succeeded, the demo stored 12 datasets and offline reload sent no API requests. With both archives served locally, all three engines kept the prior installation after an interrupted update, then restored the saved demo after a successful update. The live website still matched the older 25-file package at the time of the check.
+
+The Android emulator also encountered a closed local connection when estimating the time after reconnecting. The [connection test](../android/app/src/test/kotlin/dev/helios/walk/ApiClientTest.kt) failed before the fix and passed afterwards. Both regular and cold-wave [QR transfers](../scripts/handoff.cjs) passed twice consecutively using public example inputs and the local API. These exercises used an emulator and imported QR images. Physical camera and GPS checks remain open.
+
 ## Web and Android follow-up, 19 December 2026
 
 The [updated browser tests](../web/e2e/flows.spec.ts) delay the first local save, dismiss its dialog, save a second walk and release the first response. Both walks must still be manageable after an encrypted reload. The earlier build lost one. The test deletes both temporary records. The [component tests](../web/test/share-camera.test.tsx) also cover a late link, independent revocation controls, a failed tab write and location choices when importing a custom building.

@@ -1,5 +1,5 @@
 import type { QueryClient } from '@tanstack/react-query'
-import { baseUrl, calculate, read, ServiceError } from './api'
+import { baseUrl, calculate, read, ServiceError, waitForCapacity } from './api'
 import { sceneOf, datePart, selected } from './format'
 import winter from './winter/defaults.json'
 import { validateReport } from './winter/validation'
@@ -10,30 +10,47 @@ const packageKey = '/public-neighbourhood.json'
 // Capture only a new GET /locations and the returned *public* defaults.
 // Deliberately independent of the workspace, query cache, saved records and device location.
 async function collect(signal: AbortSignal) {
+  // Keep the background download below the hosted five-request/second budget.
+  // Start at most two requests per half second, accounting for network time.
+  let next = performance.now() + 250
+  async function nextBatch() {
+    const wait = next - performance.now()
+    if (wait > 0) await waitForCapacity(wait, signal)
+    signal.throwIfAborted()
+    next = performance.now() + 500
+  }
   const locations = await read('locations', signal)
   const area = locations.data.areas[0]
   if (!area) throw new ServiceError('No public demo is available.', 404)
   const walk = area.demo,
     point = area.inspection,
     scene = sceneOf(walk)
-  const [network, buildings, profile, sun] = await Promise.all([
+  await nextBatch()
+  const [network, buildings] = await Promise.all([
     read('geography/network', signal),
     read('geography/buildings', signal),
+  ])
+  await nextBatch()
+  const [profile, sun] = await Promise.all([
     calculate('solar/day-profile', scene, signal),
     calculate('solar/position', scene, signal),
   ])
+  await nextBatch()
   const [shadows, routes] = await Promise.all([
     calculate('shadows/calculate', scene, signal),
     calculate('routes/compare', walk, signal),
   ])
+  await nextBatch()
   const [ground, study] = await Promise.all([
     calculate('thermal/point', { scene, point }, signal),
     calculate('simulation/winterverse', { walk, point, winter }, signal),
   ])
+  await nextBatch()
   const [grid, places] = await Promise.all([
     calculate('thermal/grid', { scene, resolution: 24 }, signal),
     calculate('thermal/discover', { scene, sort: 'next' }, signal),
   ])
+  await nextBatch()
   const daily = await calculate('thermal/discover', { scene, sort: 'daily' }, signal)
   const data = {
     locations,

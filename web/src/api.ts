@@ -80,10 +80,27 @@ type Options = {
   body?: unknown
   ownerKey?: string
   remove?: boolean
+  repeatable?: boolean
 }
+
+export function waitForCapacity(ms: number, signal: AbortSignal) {
+  return new Promise<void>((resolve, reject) => {
+    signal.throwIfAborted()
+    function cancel() {
+      clearTimeout(timer)
+      reject(signal.reason)
+    }
+    const timer = setTimeout(() => {
+      signal.removeEventListener('abort', cancel)
+      resolve()
+    }, ms)
+    signal.addEventListener('abort', cancel, { once: true })
+  })
+}
+
 async function request<T>(
   path: string,
-  { signal, body, ownerKey, remove }: Options = {},
+  { signal, body, ownerKey, remove, repeatable }: Options = {},
 ): Promise<Envelope<T>> {
   const headers = new Headers({ Accept: 'application/json' })
   if (body !== undefined) headers.set('Content-Type', 'application/json')
@@ -98,16 +115,30 @@ async function request<T>(
       0,
     )
   }
-  const response = await fetch(endpoint(path), {
+  const deadline = signal ? AbortSignal.any([signal, timeout]) : timeout
+  const url = endpoint(path)
+  const options: RequestInit = {
     method: remove ? 'DELETE' : body === undefined ? 'GET' : 'POST',
     headers,
     cache: 'no-store',
     credentials: 'omit',
     redirect: 'error',
     referrerPolicy: 'no-referrer',
-    signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
+    signal: deadline,
     ...(body !== undefined && { body: JSON.stringify(body) }),
-  }).catch(transportError)
+  }
+  const send = () => fetch(url, options).catch(transportError)
+  let response = await send()
+  // A gateway burst limit can clear quickly. Keep the original deadline and
+  // never replay a save, a capability request or an ambiguous network failure.
+  if (repeatable && response.status === 429) {
+    const seconds = Number(response.headers.get('Retry-After') ?? 1)
+    if (Number.isInteger(seconds) && seconds >= 0 && seconds <= 2) {
+      await response.body?.cancel().catch(() => undefined)
+      await waitForCapacity(Math.max(1, seconds) * 1000, deadline).catch(transportError)
+      response = await send()
+    }
+  }
   if (remove && response.status === 204) return undefined as never
   const value = await response.json().catch((err: unknown) => {
     // Fetch resolves at the headers. The body can still time out or disconnect.
@@ -116,7 +147,10 @@ async function request<T>(
   })
   if (!response.ok)
     throw new ServiceError(
-      value?.error?.message || 'The request failed. Check the inputs and try again.',
+      value?.error?.message ||
+        (response.status === 429
+          ? 'HELIOS is busy. Wait a moment before trying again.'
+          : 'The request failed. Check the inputs and try again.'),
       response.status,
       value?.error?.requestId,
     )
@@ -129,7 +163,7 @@ async function request<T>(
 }
 
 export function read<K extends keyof Read>(path: K, signal?: AbortSignal) {
-  return request<Read[K]>(path, { signal })
+  return request<Read[K]>(path, { signal, repeatable: true })
 }
 
 export function calculate<K extends keyof Calculation>(
@@ -137,7 +171,7 @@ export function calculate<K extends keyof Calculation>(
   body: Calculation[K][0],
   signal?: AbortSignal,
 ) {
-  return request<Calculation[K][1]>(path, { signal, body })
+  return request<Calculation[K][1]>(path, { signal, body, repeatable: true })
 }
 
 function id(value: string) {

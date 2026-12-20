@@ -31,6 +31,8 @@ On macOS or Linux, set `JAVA_HOME` and `ANDROID_HOME` in your current shell, put
 
 Origins are scheme and host with an optional API port. The build appends `/api/v1/`. Set Gradle properties or environment variables with the same name. Cleartext is limited to debug builds on 10.0.2.2, localhost and 127.0.0.1. Never send a private study over a public cleartext network. See Android's [local-network permission guide](https://developer.android.com/privacy-and-security/local-network-permission).
 
+The emulator can try to reuse a connection after a local server has closed it. The debug HTTP client closes idle sockets immediately. Hosted HTTPS connections still use the default pool. Neither configuration follows redirects or automatically replays failed requests. [ApiClientTest](../android/app/src/test/kotlin/dev/helios/walk/ApiClientTest.kt) compares the two configurations against a local test server.
+
 ### Signing and App Links
 
 Release builds require a separately managed signing key, an owned HTTPS web domain and a working HTTPS API. The defaults `helios.example` and `api.helios.example` are reserved placeholders. Set **`HELIOS_WEB_URL` on the server** and **`HELIOS_WEB_ORIGIN` for Android** to the same HTTPS web origin without a port or path. Android reads build-time environment variables or corresponding `-P` Gradle properties. The [example file](../android/.env.example) lists them. Copying it into the project does not load its values.
@@ -84,14 +86,14 @@ node scripts/handoff.cjs --preview --cold-wave
 
 ## Verified on the emulator
 
-| Build or check | Local result on 19 December 2026 |
+| Build or check | Local result on 20 December 2026 |
 |---|---|
 | Debug app and test APKs | Both assembled and installed on Android 17, API 37, x86_64 |
-| JVM unit tests | 22 passed across Journey, Lens and Winter |
+| JVM unit tests | 23 passed across Journey, Lens, Winter and the API client |
 | Android lint | No issues found |
 | Connected instrumentation | All 9 tests in NativeFlowTest and DeviceStorageTest passed |
 | Local service tests | `HandoffTest#localRoundTrip` and `LiveStudyTest#linkedStudy` passed separately |
-| Browser transfer and cleanup | The cross-device script ran browserRoundTrip and browserCleanup for both the edited skyline and 50-storey cold wave. Both transfers passed. |
+| Browser transfer and cleanup | Three runs of each scenario passed with the connection fix. The final pair used the updated web download and retry policy. |
 | APK checks | Build Tools 37.0.0 verified the debug APK v2 signature and 16 KiB alignment |
 
 The AMOLED theme uses black for the system bars, app header and navigation. Charcoal panels separate controls from the map. Gold and blue show sunlight and shade alongside the duration labels. The connected test checks black, 4.5:1 contrast for text colours and 3:1 for control outlines across four background levels. At [150% font scale](evidence/android/large-text.png) on a 360 dp wide emulator the header keeps the connection state visible, shortens the neighbourhood name and leaves room for the route start marker below the time. Map labels follow the camera while dragging. The route panel shows walk distance and duration before the detailed controls. Thermal markers scale with zoom, and layer controls use two columns.

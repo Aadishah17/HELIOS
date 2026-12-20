@@ -67,6 +67,10 @@ In the production preview, use **Settings → Save public demo** while connected
 
 The generated service worker uses a versioned allowlist of public shell assets and an explicit set of offline navigation paths. It skips share navigation, requests with parameters or authorization, all API paths and private responses. The opt-in data download fetches the public area and pristine defaults independently of the active scene. It validates model, source and dataset compatibility before caching and on restoration. The client checks the Winterverse version, simulation marker, recommended route, settings and 24 matching time samples in all three runs for live, cached and frozen reports.
 
+The download starts with one request for the public neighbourhood, then fetches up to two datasets every half second. Closing Settings cancels pending work. A new package replaces the previous copy only after all 12 datasets pass validation.
+
+For reads and calculations, the browser retries HTTP 429 once within the original 27-second deadline. It waits one second when the gateway omits the delay and honours a two-second delay when requested. Longer or unrecognised delays are left to the user. The browser never automatically retries a save, a deletion or a request that uses a private link.
+
 ## Reproduce browser verification
 
 From `web/` with the local Python service on port 8000, run these commands in PowerShell. Playwright starts its own production preview on 4174. Keep bulk API tests and Android runs separate from the browser suite. A combined run reached the server's per-IP limit of 240 requests in a minute and displayed the expected retry prompt. Allow a minute after such a run.
@@ -90,11 +94,11 @@ Remove-Item Env:HELIOS_FULL_CHROMIUM, Env:HELIOS_EVIDENCE
 
 The evidence flag refreshes the [screenshots and measurements](evidence/web/). Omit it to avoid writing new captures. The tests use public demo inputs. Transfer tests disable screenshots, traces and video. Comparisons to stored fixtures tolerate platform variation under 0.00000005 on fractional outputs. Integer counts, IDs, timestamps and sequence order remain exact. The read-only handoff compares the complete snapshot exactly.
 
-On 19 December 2026, the Windows x64 build passed formatting, lint, type checking, npm audit and production compilation. Regenerating the API declarations produced no changes. Vitest passed 84 tests. Its jsdom run measured 63.97% statement coverage overall and 92.55% in Winterverse. Browser tests exercise WebGL, service workers, encrypted sessions and canvas interactions separately.
+On 20 December 2026, the Windows x64 build passed formatting, lint, type checking, npm audit and production compilation. Vitest passed 90 tests. Its jsdom run measured 65.03% statement coverage overall and 92.55% in Winterverse. Browser tests exercise WebGL, service workers, encrypted sessions and canvas interactions separately.
 
-The build budget script measured 121.9 KiB of gzipped initial JavaScript, 3.2–11.5 KiB per deferred feature and 421.3 KiB for the separate 3D map module. Vite still warns about the map chunk over 500 kB uncompressed. These script budgets exclude the separate map worker, fonts, styles and API payloads.
+The build budget script measured 122.2 KiB of gzipped initial JavaScript, 3.2–11.5 KiB per deferred feature and 421.3 KiB for the separate 3D map module. Vite still warns about the map chunk over 500 kB uncompressed. These script budgets exclude the separate map worker, fonts, styles and API payloads.
 
-The production preview passed 21 tests in Chromium, 18 in Firefox and 20 in WebKit. The [test fixture](../web/e2e/budget.ts) delays cases at high request volume to keep the service limits in force. The suite checks keyboard focus, selected axe rules, the offline notice, access to map controls and scenario changes. The mobile tests include 320 × 568 and 390 × 844 viewports. Manual screen reader testing, physical device performance and field web vitals remain open.
+The production preview passed 22 tests in Chromium, 19 in Firefox and 21 in WebKit. The [test fixture](../web/e2e/budget.ts) delays cases at high request volume to keep the service limits in force. The suite checks keyboard focus, selected axe rules, the offline notice, automatic recovery from a brief rate limit, access to map controls and scenario changes. The mobile tests include 320 × 568 and 390 × 844 viewports. Manual screen reader testing, physical device performance and field web vitals remain open.
 
 At the public outdoor probe the API changed from sunlight to shade after adding the 52 m tower. The [render check](evidence/web/shadow-probe.json) measured brightness falling from 102.635 to 36.014 in 3D and from 91.476 to 40.163 in 2D. Disabling shadows restored brightness to 101.547 and 102.609 respectively. These samples verify a visual change at one point. Route exposure still comes from the geometric model.
 

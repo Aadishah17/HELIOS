@@ -3,6 +3,7 @@ package dev.helios.walk.data
 import dev.helios.walk.BuildConfig
 import dev.helios.walk.domain.*
 import kotlinx.serialization.json.JsonObject
+import okhttp3.ConnectionPool
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import retrofit2.Response
@@ -12,18 +13,27 @@ import retrofit2.http.*
 import java.util.concurrent.TimeUnit
 
 /** Redirects are disabled so a deployment cannot redirect capability bodies to another host. */
-fun newApi(): Api {
-    val http = OkHttpClient.Builder()
+internal fun apiClient(baseUrl: String): OkHttpClient =
+    OkHttpClient.Builder()
         .connectTimeout(6, TimeUnit.SECONDS)
         .readTimeout(25, TimeUnit.SECONDS)
         .callTimeout(30, TimeUnit.SECONDS)
         .retryOnConnectionFailure(false)
         .followRedirects(false)
         .followSslRedirects(false)
+        .apply {
+            // Only debug loopback allows HTTP. The emulator can miss a local server's
+            // idle close, so retire each socket instead of replaying a failed POST.
+            if (baseUrl.startsWith("http://")) {
+                connectionPool(ConnectionPool(0, 1, TimeUnit.SECONDS))
+            }
+        }
         .build()
+
+fun newApi(): Api {
     return Retrofit.Builder()
         .baseUrl(BuildConfig.API_BASE_URL)
-        .client(http)
+        .client(apiClient(BuildConfig.API_BASE_URL))
         .addConverterFactory(wire.asConverterFactory("application/json".toMediaType()))
         .build()
         .create(Api::class.java)

@@ -296,6 +296,26 @@ intercepted('check consent, expiry, invalid links and incompatible maps', async 
   await button(page, 'Close').click()
 })
 
+intercepted(
+  'Thermal recovers from one short gateway limit without a manual refresh',
+  async ({ page }) => {
+    const attempts: number[] = []
+    await page.route('**/api/v1/thermal/grid', async (route) => {
+      attempts.push(Date.now())
+      if (attempts.length === 1) {
+        await route.fulfill({ status: 429, json: { message: 'Too Many Requests' } })
+      } else {
+        await route.continue()
+      }
+    })
+    await open(page)
+    await tab(page, 'Thermal')
+    await page.getByText(/Grid readings/).waitFor()
+    expect(attempts).toHaveLength(2)
+    expect(attempts[1]! - attempts[0]!).toBeGreaterThanOrEqual(900)
+  },
+)
+
 test('public-only PWA caches the pristine demo, works after an offline reload and can be cleared', async ({
   page,
   context,

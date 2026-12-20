@@ -1,4 +1,4 @@
-import { afterEach, describe, it, expect, vi } from 'vitest'
+import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest'
 import { readFileSync } from 'node:fs'
 import {
   calculate,
@@ -11,6 +11,7 @@ import {
 } from '../src/api'
 import { matching } from '../src/data'
 import { selected } from '../src/format'
+import { storeDemo } from '../src/offline'
 import { area, areas, cold, fixture, normal, resources, snapshot, walks } from './fixtures'
 import type { WinterRun } from '../src/contracts'
 
@@ -123,6 +124,143 @@ describe('OpenAPI v1 contract', () => {
     )
     expect(cold.data.scenario.totals.peakWaiting).toBeGreaterThanOrEqual(0)
     expect(normal.data.simulated).toBe(true)
+  })
+})
+
+describe('rate limited requests', () => {
+  beforeEach(() => {
+    vi.useFakeTimers()
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  it('waits once after a gateway limit and preserves the exact calculation', async () => {
+    const send = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(json({}, 429))
+      .mockResolvedValueOnce(json(walks))
+    vi.stubGlobal('fetch', send)
+    const result = expect(calculate('routes/compare', area.demo)).resolves.toEqual(walks)
+    await vi.advanceTimersByTimeAsync(999)
+    expect(send).toHaveBeenCalledTimes(1)
+    await vi.advanceTimersByTimeAsync(1)
+    await result
+    expect(send).toHaveBeenCalledTimes(2)
+    expect(send.mock.calls[1]?.[1]?.body).toEqual(send.mock.calls[0]?.[1]?.body)
+  })
+
+  it('honours a short Retry-After, stops at the second 429 and leaves a long cooldown alone', async () => {
+    const limited = (seconds: string) =>
+      new Response('{}', { status: 429, headers: { 'Retry-After': seconds } })
+    const send = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(limited('2'))
+      .mockResolvedValueOnce(json({}, 429))
+      .mockResolvedValueOnce(limited('60'))
+    vi.stubGlobal('fetch', send)
+    const failed = expect(read('locations')).rejects.toMatchObject({
+      status: 429,
+      message: expect.stringContaining('busy'),
+    })
+    await vi.advanceTimersByTimeAsync(1999)
+    expect(send).toHaveBeenCalledTimes(1)
+    await vi.advanceTimersByTimeAsync(1)
+    await failed
+    await expect(read('locations')).rejects.toMatchObject({ status: 429 })
+    expect(send).toHaveBeenCalledTimes(3)
+  })
+
+  it('keeps the original calculation deadline during a delay', async () => {
+    const deadline = new AbortController()
+    const timeout = vi.spyOn(AbortSignal, 'timeout').mockReturnValueOnce(deadline.signal)
+    const send = vi.fn<typeof fetch>().mockResolvedValueOnce(json({}, 429))
+    vi.stubGlobal('fetch', send)
+    try {
+      const stopped = expect(read('locations')).rejects.toMatchObject({
+        status: 0,
+        message: expect.stringContaining('timed out'),
+      })
+      await vi.advanceTimersByTimeAsync(200)
+      deadline.abort()
+      await stopped
+      await vi.advanceTimersByTimeAsync(2000)
+      expect(send).toHaveBeenCalledTimes(1)
+    } finally {
+      timeout.mockRestore()
+    }
+  })
+
+  it('cancels during the wait and never retries scenario writes or share links', async () => {
+    const send = vi.fn<typeof fetch>().mockImplementation(async () => json({}, 429))
+    vi.stubGlobal('fetch', send)
+    const controller = new AbortController()
+    const stopped = expect(read('locations', controller.signal)).rejects.toMatchObject({
+      name: 'AbortError',
+    })
+    await vi.advanceTimersByTimeAsync(500)
+    controller.abort()
+    await stopped
+    await expect(scenarios.save(snapshot.data.scenario)).rejects.toMatchObject({ status: 429 })
+    await expect(scenarios.share('id', token(), true)).rejects.toMatchObject({ status: 429 })
+    await expect(scenarios.resolve(token())).rejects.toMatchObject({ status: 429 })
+    await expect(scenarios.remove('id', token())).rejects.toMatchObject({ status: 429 })
+    await vi.advanceTimersByTimeAsync(3000)
+    expect(send).toHaveBeenCalledTimes(5)
+  })
+
+  it('finishes the public package after a short limit without restarting earlier batches', async () => {
+    const put = vi.fn()
+    vi.stubGlobal('caches', { open: async () => ({ put }) })
+    const results = [
+      areas,
+      fixture('network'),
+      fixture('buildings'),
+      { meta: areas.meta, data: { samples: [] } },
+      fixture('solar'),
+      fixture('shadows'),
+      walks,
+      fixture('point'),
+      normal,
+      fixture('thermal'),
+      fixture('discover'),
+      fixture('discover'),
+    ]
+    const send = vi.fn<typeof fetch>()
+    for (const [index, value] of results.entries()) {
+      if (index === 10) send.mockResolvedValueOnce(json({}, 429))
+      send.mockResolvedValueOnce(json(value))
+    }
+    vi.stubGlobal('fetch', send)
+    const saved = storeDemo(new AbortController().signal)
+    await vi.advanceTimersByTimeAsync(3000)
+    expect(put).not.toHaveBeenCalled()
+    await vi.advanceTimersByTimeAsync(1000)
+    const storedAt = await saved
+    expect(send).toHaveBeenCalledTimes(13)
+    expect(send.mock.calls[10]?.[1]?.body).toEqual(send.mock.calls[11]?.[1]?.body)
+    expect(put).toHaveBeenCalledTimes(1)
+    const demo = await put.mock.calls[0]![1].json()
+    expect(demo.storedAt).toBe(storedAt)
+    expect(Object.keys(demo.data)).toHaveLength(12)
+    expect(demo.data.study).toEqual(normal)
+  })
+
+  it('spaces out demo downloads, then stops pending batches when Settings closes', async () => {
+    const controller = new AbortController()
+    const send = vi.fn<typeof fetch>().mockImplementation(async () => json(areas))
+    vi.stubGlobal('fetch', send)
+    const stopped = expect(storeDemo(controller.signal)).rejects.toMatchObject({
+      name: 'AbortError',
+    })
+    await vi.advanceTimersByTimeAsync(249)
+    expect(send).toHaveBeenCalledTimes(1)
+    await vi.advanceTimersByTimeAsync(500)
+    expect(send).toHaveBeenCalledTimes(3)
+    controller.abort()
+    await stopped
+    await vi.advanceTimersByTimeAsync(3000)
+    expect(send).toHaveBeenCalledTimes(3)
   })
 })
 
