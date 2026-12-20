@@ -87,7 +87,12 @@
 }
 @media (max-height: 753px) {
   .panel[data-tool='route'] .compact-info {
-    display: none;
+    margin-block: 0;
+    font-size: 0.8rem;
+  }
+  .panel[data-tool='route'] .compact-info .city-walk-link {
+    min-height: 28px;
+    padding-block: 2px;
   }
   .panel[data-tool='route'] .walk-notes {
     margin-top: 3px;
@@ -133,8 +138,8 @@
     width: clamp(185px, 20vw, 233px);
     gap: 8px;
   }
-  .city-name {
-    display: none;
+  .delhi-label {
+    padding-right: 6px;
   }
   .timeline {
     gap: 17px;

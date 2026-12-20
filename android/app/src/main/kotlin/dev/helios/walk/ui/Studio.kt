@@ -16,7 +16,7 @@ import java.time.ZoneId
 
 enum class Tab(val title: String) { Explore("Explore"), Route("Route"), Lens("Lens"), Thermal("Thermal") }
 enum class Target { Inspect, Start, Finish }
-enum class Work { Load, Map, Compare, Shadow, Grid, Places, Point, Lens, Share, Winter }
+enum class Work { Load, Map, Compare, Shadow, Grid, Places, Point, Lens, Share, Winter, Directory, Area, Preview }
 data class Reading(val input: LensInput, val result: Envelope<LensResult>)
 
 data class StudioState(
@@ -52,6 +52,8 @@ data class StudioState(
     val canUndo: Boolean = false,
     val canRedo: Boolean = false,
     val winterPanel: Boolean = false,
+    val directory: Delhi? = null,
+    val locator: DelhiSelection? = null,
 ) {
     val area get() = locations?.data?.areas?.firstOrNull()
     val comparison get() = study?.takeIf { it.scene.walk == scenario?.walk }?.comparison
@@ -118,16 +120,9 @@ class Studio(
     }
 
     private fun load() = launch(Work.Load) {
-        val previous = safely { repo.cache.read<Study>("study") }
-        val offlineAreas = if (previous != null) safely { repo.cache.read<Envelope<Areas>>("locations") } else null
-        val choices = if (offlineAreas != null && previous != null &&
-            previous.scene.matches(offlineAreas.data.areas.first()) &&
-            previous.meta.modelVersion == offlineAreas.meta.modelVersion &&
-            previous.meta.datasetVersion == offlineAreas.meta.datasetVersion &&
-            previous.meta.scenarioVersion == offlineAreas.meta.scenarioVersion &&
-            (previous.winterverse == null || previous.winterverse.matches(previous.scene, previous.comparison))
-        ) {
-            Triple(offlineAreas, previous, Origin.Cache)
+        val previous = safely { repo.lastWalk() }
+        val choices = if (previous != null) {
+            Triple(previous.catalog, previous.study, Origin.Cache)
         } else {
             safely { repo.demo() }?.let { Triple(it.first, it.second, Origin.Example) }
         }
@@ -142,7 +137,7 @@ class Studio(
     }
 
     private suspend fun connect(initial: Boolean) {
-        val live = repo.api.areas()
+        val live = repo.catalog(current.value.area?.areaId ?: DEMO_AREA_ID)
         val area = live.data.areas.first()
         val previous = current.value
         if (previous.study != null &&
@@ -156,8 +151,8 @@ class Studio(
         current.update {
             it.copy(locations = live, scenario = retained ?: area.initialScenario(), online = true)
         }
-        safely { repo.cache.write("locations", live) }
         drawMap()
+        if (current.value.locator != null) loadDirectory()
         val incoming = pendingToken
         when {
             incoming != null -> {
@@ -183,6 +178,7 @@ class Studio(
     }
 
     fun offline() {
+        closeLocator()
         cancel(Work.Load, Work.Compare, Work.Shadow, Work.Point, Work.Places, Work.Grid, Work.Lens, Work.Map, Work.Winter)
         pendingToken = null
         saved["storedOnly"] = true
@@ -198,12 +194,107 @@ class Studio(
         current.update { it.copy(online = false, origin = if (it.origin == Origin.Live) Origin.Cache else it.origin) }
     }
 
+    fun openLocator(acrossCity: Boolean = false) {
+        val area = current.value.area ?: return
+        val pin = CityPin(area.center, area.name)
+        val picker = DelhiSelection(
+            pin, target = if (acrossCity) Target.Finish else Target.Inspect,
+            speedMps = current.value.walk?.speedMps ?: 1.35,
+        )
+        current.update { it.copy(locator = picker) }
+        loadDirectory()
+    }
+
+    fun closeLocator() {
+        cancel(Work.Directory, Work.Area, Work.Preview)
+        current.update { it.copy(locator = null) }
+    }
+
+    fun loadDirectory() {
+        if (!current.value.available || current.value.directory != null) return
+        launch(Work.Directory) {
+            val index = repo.api.delhi()
+            if (index.data.version != index.meta.datasetVersion) throw VersionMismatch()
+            currentCoroutineContext().ensureActive()
+            current.update { it.copy(directory = index.data) }
+        }
+    }
+
+    fun updateLocator(selection: DelhiSelection) {
+        if (current.value.locator == null) return
+        cancel(Work.Area, Work.Preview)
+        current.update { it.copy(locator = selection) }
+    }
+
+    fun pickCityPin(pin: CityPin) {
+        val selection = current.value.locator ?: return
+        val city = current.value.directory ?: return
+        if (!city.contains(pin.point)) {
+            updateLocator(selection.copy(error = "Choose a point inside the Delhi NCT outline."))
+        } else updateLocator(selection.pick(pin))
+    }
+
+    fun previewCityWalk() {
+        val request = current.value.locator?.request() ?: return
+        val city = current.value.directory ?: return
+        if (!current.value.available || !city.contains(request.origin) || !city.contains(request.destination)) return
+        launch(Work.Preview) {
+            val response = repo.api.cityWalk(request)
+            currentCoroutineContext().ensureActive()
+            if (response.meta.datasetVersion != city.version) throw VersionMismatch()
+            current.update { state ->
+                val picker = state.locator
+                if (picker?.request() != request) state
+                else state.copy(locator = picker.copy(preview = response.data, error = null))
+            }
+        }
+    }
+
+    fun openNeighbourhood() {
+        val point = current.value.locator?.origin?.point ?: return
+        if (!current.value.available || current.value.directory?.contains(point) != true) return
+        launch(Work.Area) {
+            // Preserve the current study and map until the replacement catalogue has been validated.
+            val catalog = repo.catalog(point.delhiAreaId())
+            currentCoroutineContext().ensureActive()
+            val area = catalog.data.areas.single()
+            switchCatalog(catalog)
+            requestTab(Tab.Explore)
+            drawMap()
+            calculate()
+            // Use the service's outdoor study point. A tapped roof cannot support a winter study.
+            inspect(area.inspection)
+        }
+    }
+
+    private fun switchCatalog(catalog: Envelope<Areas>) {
+        cancel(Work.Load, Work.Map, Work.Compare, Work.Winter, Work.Lens, Work.Directory, Work.Preview)
+        clearOverlays()
+        clearHistory()
+        clearOutgoing()
+        saved.remove<Int>("step")
+        saved.remove<String>("focus")
+        saved.remove<String>("routeId")
+        camera = null
+        val area = catalog.data.areas.single()
+        current.update {
+            it.copy(
+                locations = catalog, scenario = area.initialScenario(), study = null, origin = Origin.Live,
+                geography = it.geography?.takeIf { map -> map.version == area.datasetVersion },
+                locator = null, progress = 0, focus = null, target = Target.Inspect, winterPanel = false,
+                reading = null, resetKey = it.resetKey + 1, cameraRevision = it.cameraRevision + 1,
+                zoomRoute = true, notice = null, showShadow = true, heat = Heat.Direct, overlay = true, longest = false,
+            )
+        }
+    }
+
     private fun drawMap() {
-        val scene = current.value.scenario ?: return
-        if (current.value.geography?.version == scene.walk.datasetVersion || Work.Map in current.value.busy) return
+        val area = current.value.area ?: return
+        if (current.value.geography?.version == area.datasetVersion || Work.Map in current.value.busy) return
         launch(Work.Map) {
-            val map = repo.geography(scene.walk.datasetVersion, current.value.available)
-            current.update { it.copy(geography = map) }
+            val map = repo.geography(area, current.value.available)
+            currentCoroutineContext().ensureActive()
+            current.update { if (it.area?.datasetVersion == map.version) it.copy(geography = map) else it }
         }
     }
 
@@ -227,7 +318,8 @@ class Studio(
     }
 
     private suspend fun persist(study: Study) {
-        if (safely { repo.cache.write("study", study) } == null) {
+        val catalog = current.value.locations ?: return
+        if (safely { repo.rememberWalk(catalog, study) } == null) {
             note("This phone could not store the walk. Keep the app open to view this result.")
         }
     }
@@ -259,6 +351,10 @@ class Studio(
         val scene = current.value.scenario ?: return
         if (current.value.shared) return
         cancel(Work.Winter)
+        if (current.value.area?.canRoute == false) {
+            overlays(delayMs)
+            return
+        }
         launch(Work.Compare) {
             delay(delayMs)
             if (!current.value.available) throw OfflineOnly()
@@ -399,25 +495,25 @@ class Studio(
         val state = current.value
         val scene = state.walk?.scene() ?: return
         val meta = state.locations?.meta ?: return
-        val useExample = !state.available && scene == state.area?.demo?.scene()
+        val useExample = !state.available && scene.areaId == DEMO_AREA_ID && scene == state.area?.demo?.scene()
         if (state.showShadow && state.shadows == null) launch(Work.Shadow) {
             delay(delayMs)
             val result = if (useExample) exampleOverlay<Shadows>("shadows", meta)
-            else repo.overlay("shadow", scene, meta, state.available, repo.api::shadows)
+            else repo.overlay(cacheSlot(scene.areaId, "shadow"), scene, meta, state.available, repo.api::shadows)
             current.update { it.copy(shadows = result) }
         }
         if (state.tab == Tab.Thermal) {
             if (state.grid == null && state.overlay) launch(Work.Grid) {
                 delay(delayMs)
                 val result = if (useExample) exampleOverlay<Grid>("thermal", meta)
-                else repo.overlay("grid", GridRequest(scene, 16), meta, state.available, repo.api::grid)
+                else repo.overlay(cacheSlot(scene.areaId, "grid"), GridRequest(scene, 16), meta, state.available, repo.api::grid)
                 current.update { it.copy(grid = result) }
             }
             if (state.discovery == null) launch(Work.Places) {
                 delay(delayMs)
                 val request = DiscoverRequest(scene, if (state.longest) "daily" else "next")
                 val result = if (useExample && !state.longest) exampleOverlay<Discovery>("discover", meta)
-                else repo.overlay("places", request, meta, state.available, repo.api::discover)
+                else repo.overlay(cacheSlot(scene.areaId, "places"), request, meta, state.available, repo.api::discover)
                 current.update { it.copy(discovery = result) }
             }
             if (state.point == null) state.scenario?.point?.let { inspect(it, delayMs) }
@@ -431,9 +527,10 @@ class Studio(
         current.update { it.copy(point = null) }
         launch(Work.Point) {
             delay(delayMs)
-            val result = if (!state.available && input.scene == state.area?.demo?.scene() && input.point == state.area?.inspection) {
+            val result = if (!state.available && input.scene.areaId == DEMO_AREA_ID &&
+                input.scene == state.area?.demo?.scene() && input.point == state.area?.inspection) {
                 exampleOverlay<PointResult>("point", meta)
-            } else repo.overlay("point", input, meta, state.available, repo.api::point)
+            } else repo.overlay(cacheSlot(input.scene.areaId, "point"), input, meta, state.available, repo.api::point)
             val changed = !state.shared && state.scenario?.point != point && state.available
             current.update { latest ->
                 latest.copy(
@@ -556,15 +653,16 @@ class Studio(
     private fun resolve(token: String) = launch(Work.Share) {
         val response = repo.api.resolve(Token(token))
         val snapshot = response.data
-        val catalog = requireNotNull(current.value.locations)
+        val areaId = snapshot.scenario.walk.areaId
+        val catalog = current.value.locations?.takeIf { it.data.areas.singleOrNull()?.areaId == areaId }
+            ?: repo.catalog(areaId)
+        currentCoroutineContext().ensureActive()
         if (!snapshot.compatible(catalog.data.areas.first(), catalog.meta)) throw VersionMismatch()
-        cancel(Work.Compare, Work.Winter, Work.Lens)
-        clearHistory()
-        current.update { it.copy(reading = null, resetKey = it.resetKey + 1) }
-        clearOverlays()
+        cancel(Work.Area)
+        switchCatalog(catalog)
         val study = Study(snapshot.scenario, snapshot.comparison, response.meta, snapshot.id, snapshot.winterverse, response.meta, snapshot.createdAt)
-        showWinter(false)
         setStudy(study, Origin.Live)
+        drawMap()
         requestTab(
             when (snapshot.scenario.layer) {
                 "route" -> Tab.Route
@@ -587,6 +685,7 @@ class Studio(
     }
 
     fun reset(erase: Boolean = false) {
+        closeLocator()
         cancel(Work.Load, Work.Compare, Work.Lens, Work.Map, Work.Winter)
         clearHistory()
         clearOverlays()
@@ -597,6 +696,8 @@ class Studio(
         current.update {
             it.copy(
                 issues = emptyMap(), reading = null, resetKey = it.resetKey + 1, winterPanel = false,
+                directory = if (erase) null else it.directory,
+                geography = if (it.area?.areaId == DEMO_AREA_ID) it.geography else null,
                 heat = Heat.Direct, longest = false, overlay = true, showShadow = true, notice = null,
             )
         }
@@ -610,11 +711,16 @@ class Studio(
             if (demo != null) {
                 current.update { it.copy(locations = demo.first) }
                 setStudy(demo.second, Origin.Example)
+                if (!erase) safely { repo.cache.write("latest-is-delhi", false) }
+                drawMap()
             } else {
                 val area = current.value.area ?: throw OfflineOnly()
                 current.update { it.copy(study = null, scenario = area.initialScenario()) }
             }
-            if (!current.value.storedOnly && !erase && mayConnect()) connect(initial = false)
+            if (!current.value.storedOnly && !erase && mayConnect()) {
+                if (!current.value.online) overlays()
+                connect(initial = false)
+            }
             else {
                 drawMap()
                 overlays()

@@ -16,6 +16,10 @@ Winterverse runs three matched 24-hour experiments. Start with a clear 15 °C re
 
 I expected a large building to make a large difference. It took about 25 seconds of sun from the original recommended path, but added only 1.13 kWh of heat demand across this simulated service area. Weather alone added over 13,000 kWh. Keeping the original walk and also showing the new recommendation helped separate the shadow effect from the choice to take a different street.
 
+## Explore the wider city
+
+The hosted site and video follow the Connaught Place walk. The [source release](../README.md#explore-delhi-locally) also lets you search 3,268 places across Delhi, open a local sunlight study or preview a longer walk. For example, the [Khan Market to Lodhi Gardens preview](evidence/web/delhi-walk.png) estimates 1.30 km and marks the gaps between the pins and the mapped path. Sunlight comparisons stay within a neighbourhood. Both the web client and Android app have been tested against the local service.
+
 ## AWS evidence
 
 I used the AWS SAM CLI to invoke the packaged Lambda handler locally on Linux x86-64. The [local runtime report](evidence/aws/sam-local-runtime.txt) and [calculation](evidence/aws/sam-local.json) share an invocation ID. The image reproduced the 598-candidate comparison. A separate [isolated run](evidence/aws/image-suite.json) exercised all 23 API operations and returned 13 grid-constrained hours in the cold wave.

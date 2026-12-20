@@ -125,6 +125,17 @@ export default function Options() {
       <Modal title="Find a sunnier walk" close={close}>
         <ul className="guide">
           <li>
+            <Compass />
+            <div>
+              <strong>Explore Delhi</strong>
+              <p>
+                Use the header search to open a neighbourhood, choose a point on the Delhi map or
+                find nearby places. City walk estimates distance and time across neighbourhoods.
+                Launch Demo returns to Connaught Place.
+              </p>
+            </div>
+          </li>
+          <li>
             <Footprints />
             <div>
               <strong>Route</strong>

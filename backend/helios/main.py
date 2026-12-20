@@ -3,9 +3,9 @@
 import asyncio
 import logging
 from datetime import datetime, time
-from typing import Any
+from typing import Annotated, Any
 
-from fastapi import APIRouter, FastAPI
+from fastapi import APIRouter, FastAPI, Query
 from mangum import Mangum
 
 from . import SCHEMA_VERSION
@@ -16,6 +16,9 @@ from .models import (
     LOCAL,
     Buildings,
     Comparison,
+    DelhiIndex,
+    DelhiRoute,
+    DelhiWalk,
     Discover,
     Error,
     Grid,
@@ -53,7 +56,7 @@ app = FastAPI(
     title="HELIOS",
     version=SCHEMA_VERSION,
     description=(
-        "Plan a sunlit walk with the versioned Connaught Place model. Points are longitude, latitude. "
+        "Explore Delhi NCT with a local sunlight model. Points are longitude, latitude. "
         "Times require an explicit offset. Angles use degrees clockwise from true north. "
         "Every response includes a trace ID. No photographs are accepted."
     ),
@@ -79,6 +82,14 @@ errors: dict[int | str, dict[str, Any]] = {
     }.items()
 }
 api = APIRouter(prefix="/api/v1", responses=errors)
+AreaQuery = Annotated[
+    str,
+    Query(
+        alias="areaId",
+        pattern=r"^(connaught-place|delhi-[0-9]{5}-[0-9]{5})$",
+        description="Default Connaught Place, or delhi-LON-LAT rounded to thousandths of a degree.",
+    ),
+]
 
 
 @api.get("/health", tags=["System"])
@@ -88,21 +99,44 @@ def health() -> Reply[Health]:
 
 
 @api.get("/locations", tags=["Geography"])
-def locations() -> Reply[Locations]:
-    """Return the supported area, searchable places and repeatable demo inputs."""
+def locations(area_id: AreaQuery = "connaught-place") -> Reply[Locations]:
+    """Return the selected study window, searchable places and repeatable walk inputs."""
     return envelope(Locations(areas=[district().area]))
 
 
 @api.get("/geography/buildings", tags=["Geography"])
-def buildings() -> Reply[Buildings]:
+def buildings(area_id: AreaQuery = "connaught-place") -> Reply[Buildings]:
     """Get all licensed building footprints including the solar buffer."""
     return envelope(district().buildings)
 
 
 @api.get("/geography/network", tags=["Geography"])
-def network() -> Reply[Network]:
+def network(area_id: AreaQuery = "connaught-place") -> Reply[Network]:
     """Get bounded street context, walkable paths, crossings, public seats and parks."""
     return envelope(district().network)
+
+
+@api.get("/geography/delhi", tags=["Geography"])
+def delhi_index() -> Reply[DelhiIndex]:
+    """Return the NCT outline and local place index for citywide search."""
+    from .delhi import city_index
+
+    index = city_index()
+    return envelope(index, dataset_version=index.version)
+
+
+@api.post("/routes/delhi", tags=["Routes"])
+def delhi_walk(request: DelhiWalk) -> Reply[DelhiRoute]:
+    """Follow connected mapped streets. Exposure estimates apply only inside a local study."""
+    from .delhi import city_index, city_route
+
+    return envelope(
+        city_route(request),
+        dataset_version=city_index().version,
+        warnings=[
+            "Estimated walking time on mapped streets. Sidewalks, crossings and bridge access may be unverified."
+        ],
+    )
 
 
 @api.post("/solar/position", tags=["Sunlight"])

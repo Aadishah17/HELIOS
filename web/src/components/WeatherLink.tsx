@@ -8,6 +8,8 @@ export default function WeatherLink() {
   const { report, walk, comparison, page } = useData()
   const set = useSpace((s) => s.set)
   const nav = useNavigate()
+  const available = useSpace((s) => s.area.routingAvailable !== false)
+  if (!available) return null
   const { airC, fogPct, cloudPct } = walk.weather
   const route = selected(comparison)
   const matched = route && report?.routeId === route.id

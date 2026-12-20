@@ -44,7 +44,10 @@ private fun Context.hasPermission(name: String) = checkSelfPermission(name) == P
 
 /** A fix is requested once, with a time limit. Only an explicitly confirmed origin can leave this device. */
 @Composable
-fun LocationAction(state: StudioState, studio: Studio, start: Boolean) {
+fun LocationAction(
+    state: StudioState, studio: Studio, start: Boolean,
+    onCityPoint: ((CityPin) -> Unit)? = null,
+) {
     val area = state.area ?: return
     val walk = state.walk ?: return
     val context = LocalContext.current
@@ -57,7 +60,9 @@ fun LocationAction(state: StudioState, studio: Studio, start: Boolean) {
     val permissions = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
         if (context.hasPermission(ACCESS_COARSE_LOCATION)) pending = true else error = denial
     }
-    val active = life == Lifecycle.State.RESUMED && state.tab == Tab.Route
+    val city = onCityPoint != null
+    val active = life == Lifecycle.State.RESUMED && if (city) state.locator != null
+        else state.tab == Tab.Route && state.locator == null
     if (pending && active) {
         DisposableEffect(Unit) {
             val manager = context.getSystemService(LocationManager::class.java)
@@ -120,25 +125,33 @@ fun LocationAction(state: StudioState, studio: Studio, start: Boolean) {
     }) {
         Mark(Glyph.Location)
         Spacer(Modifier.width(6.dp))
-        Text(if (pending) "Stop locating" else if (start) "Start here" else "Find my step")
+        Text(when {
+            pending -> "Stop locating"
+            city -> "Use my location"
+            start -> "Start here"
+            else -> "Find my step"
+        })
     }
 
     val current = fix
     if (current != null || error != null) {
-        val inside = current != null && area.contains(current.coord)
+        val inside = current != null && if (city) state.directory?.contains(current.coord) == true
+            else area.contains(current.coord)
         val index = if (current != null && !start && inside) {
             state.route?.steps()?.locate(current.coord, current.accuracyM, state.progress)
         } else null
         val close: () -> Unit = { fix = null; error = null }
         AlertDialog(
             onDismissRequest = close,
-            title = { Text(if (start) "Choose your start" else "Check walk progress") },
+            title = { Text(if (city) "Place your pin" else if (start) "Choose your start" else "Check walk progress") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (current != null) {
                         val kind = if (!current.precise || current.accuracyM > 40) "Approximate" else "Device location"
                         Note("$kind · ±${current.accuracyM.fixed(0)} m · ${current.ageSeconds} s old", color = Dawn)
                         Note(when {
+                            city && !inside -> "Outside Delhi NCT. Choose a place inside the boundary."
+                            city -> "Use ${current.coord.label()}? Opening an area sends the rounded location to HELIOS. A walk preview sends both exact points."
                             !inside -> "Outside ${area.name}. Choose the demo entrance or another place."
                             start -> "Use ${current.coord.label()} as the origin? Calculating this walk sends this point to the HELIOS API."
                             index == null -> "The fix is too far away or too coarse to match a step. Choose a step manually."
@@ -149,6 +162,12 @@ fun LocationAction(state: StudioState, studio: Studio, start: Boolean) {
             },
             confirmButton = {
                 when {
+                    onCityPoint != null -> if (inside) {
+                        TextButton(onClick = {
+                            close()
+                            onCityPoint(CityPin(current.coord, "My location", deviceFix = true))
+                        }) { Text("Use this point") }
+                    }
                     start && inside -> TextButton(onClick = {
                         close()
                         studio.change(walk.copy(origin = current.coord))

@@ -1,8 +1,14 @@
 # HELIOS HTTP API
 
-Use [the annotated reference](evidence/api/reference.json) for examples, field meanings and HTTP headers. Generate clients from [the service contract](../contracts/openapi.json). Both describe 23 operations on 22 paths. [WIRE.md](../contracts/WIRE.md) has compact TypeScript shapes. The API supports one versioned Delhi neighbourhood. Winterverse and comfort results are **simulations**. The API receives numeric Lens measurements only.
+Use [the annotated reference](evidence/api/reference.json) for examples, field meanings and HTTP headers. Generate clients from [the service contract](../contracts/openapi.json). Both describe 25 operations on 24 paths. [WIRE.md](../contracts/WIRE.md) has compact TypeScript shapes. The API supports a versioned neighbourhood per calculation and a separate Delhi walking preview. Winterverse and comfort results are **simulations**. The API receives numeric Lens measurements only.
 
 With the [development dependencies](../README.md) installed, run `python -m scripts.serve --api-only` from the project root. Open [interactive docs](http://127.0.0.1:8000/docs) with public inputs or fetch [the raw schema](http://127.0.0.1:8000/openapi.json). The interactive page loads third-party assets and requires internet access. The calculations and checked-in examples work offline. Use HTTPS for a remote deployment.
+
+## Delhi search and city walks
+
+Use the local service for these additions. `GET /api/v1/geography/delhi` returns the NCT boundary and a searchable list of places. Search text stays on the client. The neighbourhood selector forms `delhi-LON-LAT` with longitude and latitude rounded to thousandths of a degree, for example `delhi-77239-28612`. Pass the same `areaId` query to `/locations`, `/geography/buildings` and `/geography/network`. Omission selects the pinned Connaught Place demo. Retain the resulting area's dataset version for calculations and shares.
+
+For a longer walk, post `origin`, `destination` and `speedMps` (0.6–2.5) to `/api/v1/routes/delhi`. Each endpoint is a longitude/latitude pair. The response includes an ordered line, distance in metres, duration in seconds and both endpoint gaps. The walk excludes those gaps. The preview leaves the active sunlight study unchanged.
 
 ## A single scene across four modules
 
@@ -69,6 +75,8 @@ All paths below are relative to `/api/v1`. The public calculations do not create
 | Method and path | Payload or purpose | Example result |
 |---|---|---|
 | GET `/health` | Service and map readiness | [Health](evidence/api/responses/health.json) |
+| GET `/geography/delhi` | NCT ring coordinates and places | [Directory contract](../contracts/openapi.json) |
+| POST `/routes/delhi` | Walking estimate with path access gaps | [City walk](evidence/web/delhi-walk.png) |
 | GET `/locations` | District, public walk and parcel | [Area](../contracts/fixtures/locations.json) |
 | GET `/geography/buildings` | Footprints, heights and provenance | [Buildings](../contracts/fixtures/buildings.json) |
 | GET `/geography/network` | Paths, streets, crossings and parks | [Network](../contracts/fixtures/network.json) |

@@ -190,10 +190,33 @@ class Area(Wire):
     inspection: Coord
     attribution: str
     estimated_pct: float
+    routing_available: bool | None = Field(default=None, exclude_if=lambda value: value is None)
+    coverage_note: str | None = Field(default=None, exclude_if=lambda value: value is None)
 
 
 class Locations(Wire):
     areas: list[Area]
+
+
+class DelhiIndex(Wire):
+    version: str
+    bounds: BBox
+    boundary: list[list[Coord]]
+    places: list[Place]
+
+
+class DelhiWalk(Wire):
+    origin: Coord
+    destination: Coord
+    speed_mps: StrictFloat = Field(ge=0.6, le=2.5)
+
+
+class DelhiRoute(Wire):
+    line: list[Coord]
+    distance_m: float
+    duration_seconds: float
+    origin_snap_m: float
+    destination_snap_m: float
 
 
 class Line(Wire):

@@ -29,7 +29,6 @@ import { makeSpace, SpaceContext, useSpace } from './state'
 import { recall } from './vault'
 import { ErrorBoundary, IconButton, Loading, Warning } from './ui'
 import MapView from './map/Map'
-import { PlacePicker } from './components/Places'
 import Options from './components/Options'
 import RoutePanel, { WalkSummary } from './components/RoutePanel'
 
@@ -53,6 +52,7 @@ const ShareTools = lazy(() => import('./components/ShareTools'))
 const Twin = lazy(() => import('./components/Twin'))
 const Lens = lazy(() => import('./components/Lens'))
 const Thermal = lazy(() => import('./components/Thermal'))
+const Delhi = lazy(() => import('./delhi/Delhi'))
 
 const Navigation = memo(function Navigation() {
   const page = usePage()
@@ -154,14 +154,14 @@ function Header() {
       </Link>
       <button
         className="search-place"
-        onClick={() => set({ dialog: 'search' })}
-        aria-label={'Search places in ' + area.name + ', ' + area.city}
+        onClick={() => set({ dialog: 'search', playing: false })}
+        aria-haspopup="dialog"
+        aria-label={'Delhi ' + area.name + '. Search Delhi and nearby places'}
+        title="Search Delhi, plan a city walk or find nearby places"
       >
         <Search size={18} />
-        <span className="truncate">
-          {area.name}
-          <span className="city-name">, {area.city}</span>
-        </span>
+        <span className="delhi-label">Delhi </span>
+        <span className="truncate">{area.name}</span>
         <ChevronDown size={16} />
       </button>
       <div className="date-group" key={locked ? 'locked' : 'editable'}>
@@ -259,16 +259,21 @@ function Panel() {
       </div>
       <div className="sheet-summary">
         <button className="sheet-title" onClick={() => set({ panel: 'expanded' })}>
-          {page === 'route'
+          {page === 'route' && area.routingAvailable !== false
             ? placeName(area.places, walk.origin) +
               ' to ' +
               placeName(area.places, walk.destination)
             : titles[page]}
         </button>
-        {page === 'route' && <WalkSummary inline />}
+        {page === 'route' && area.routingAvailable !== false && <WalkSummary inline />}
       </div>
       <div className="panel-body" key={page} ref={scroller}>
         <ReadOnly />
+        {area.coverageNote && !['route', 'saved', 'lens'].includes(page) && (
+          <p className="coverage-note" role="status">
+            {area.coverageNote}
+          </p>
+        )}
         <ErrorBoundary>
           <Suspense fallback={<Loading>Opening {titles[page]}…</Loading>}>
             {page === 'route' ? (
@@ -284,12 +289,17 @@ function Panel() {
             )}
           </Suspense>
         </ErrorBoundary>
-        {page !== 'route' && page !== 'saved' && page !== 'lens' && online && !frozen && (
-          <button className="secondary wide-action" onClick={() => set({ dialog: 'share' })}>
-            <Share2 size={17} />
-            {lens ? 'Share result back' : 'Share scenario'}
-          </button>
-        )}
+        {page !== 'route' &&
+          page !== 'saved' &&
+          page !== 'lens' &&
+          online &&
+          !frozen &&
+          area.routingAvailable !== false && (
+            <button className="secondary wide-action" onClick={() => set({ dialog: 'share' })}>
+              <Share2 size={17} />
+              {lens ? 'Share result back' : 'Share scenario'}
+            </button>
+          )}
       </div>
       {page !== 'saved' && (dialog === 'save' || dialog === 'share' || dialog === 'receive') && (
         <Suspense fallback={<Loading>Preparing sharing…</Loading>}>
@@ -307,7 +317,18 @@ function WorkspaceDialogs() {
   useEffect(() => {
     if (location.pathname === '/share') set({ dialog: 'receive' })
   }, [location.pathname, set])
-  return dialog === 'search' ? <PlacePicker close={() => set({ dialog: null })} /> : <Options />
+  if (dialog !== 'search' && dialog !== 'city-walk') return <Options />
+  return (
+    <Suspense
+      fallback={
+        <div className="toast">
+          <Loading>Opening Delhi…</Loading>
+        </div>
+      }
+    >
+      <Delhi startWalk={dialog === 'city-walk'} close={() => set({ dialog: null })} />
+    </Suspense>
+  )
 }
 
 function Notice() {
@@ -357,7 +378,7 @@ function Workspace() {
               : 'Reconnect before recalculating.'}
           </div>
         )}
-        <main>
+        <main key={queries.walk.datasetVersion}>
           <Navigation />
           <Panel />
           <MapView />

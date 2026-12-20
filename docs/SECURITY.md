@@ -1,5 +1,7 @@
 # Security and privacy
 
+Delhi search filters the downloaded index on the device. Opening a neighbourhood sends a rounded centre as the area ID. A city walk request sends both selected coordinates and walking speed to the configured service. Avoid logging request bodies or query strings. Use public example locations in demonstrations. The read-only [city map](../data/delhi/manifest.json) is the only SQLite file allowed in source control. Private saves stay outside it.
+
 **Treat a scenario QR code like a temporary read key.** Anyone who sees or copies it can open the full snapshot while the link works. Use the public demo when recording. Keep the QR code, browser address bar, clipboard, device notifications and private request payloads out of screenshots, logs and support messages.
 
 This is a source review of model 1.1.1. The [architecture](ARCHITECTURE.md) covers the local and proposed AWS environments. The cloud controls below describe templates. Live enforcement, release signing, domain association and physical-device behaviour still require verification.

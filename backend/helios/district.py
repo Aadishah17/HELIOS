@@ -1,4 +1,4 @@
-"""Load one bounded dataset. No URLs, file names or AWS keys come from a request."""
+"""Load the pinned demo or a bounded NCT study from verified local geometry."""
 
 from __future__ import annotations
 
@@ -8,6 +8,7 @@ import io
 import json
 import math
 import os
+import threading
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
@@ -17,7 +18,7 @@ import networkx as nx
 import shapely as sg
 from shapely.geometry import shape
 
-from .geo import PROJECT, Coord, in_area, xy
+from .geo import AREA_ID, Coord, Geo, get_geo, in_area, xy
 from .models import Area, Buildings, Network, Place, Problem, Scene
 
 DATA = Path(__file__).resolve().parents[2] / "data"
@@ -87,6 +88,10 @@ class District:
 
     def snap(self, point: Coord) -> int:
         validate_point(point)
+        if not self.ids or self.area.routing_available is False:
+            raise Problem(
+                "NO_NEARBY_PATH", "No connected walk is mapped here. Choose another centre."
+            )
         p = sg.Point(xy(point))
         nearest = int(self.vertex_tree.nearest(p))
         if p.distance(self.vertex_tree.geometries[nearest]) > 40:
@@ -97,7 +102,7 @@ class District:
 
     def check(self, scene: Scene) -> None:
         if scene.area_id != self.area.area_id:
-            raise Problem("UNSUPPORTED_AREA", "Open the mapped Connaught Place neighbourhood.")
+            raise Problem("UNSUPPORTED_AREA", "Reopen the matching Delhi neighbourhood.")
         if scene.dataset_version != self.area.dataset_version:
             raise Problem(
                 "DATASET_MISMATCH",
@@ -109,10 +114,15 @@ class District:
 def validate_point(point: Coord) -> None:
     if not in_area(point):
         raise Problem("OUTSIDE_AREA", "Select a point inside the study area or use the demo entry.")
+    if get_geo().area_id != AREA_ID:
+        from .delhi import source
+
+        if not sg.contains_xy(source().region, *point):
+            raise Problem("OUTSIDE_DELHI", "Choose a point inside Delhi NCT.")
 
 
 def project(geometry: sg.Geometry) -> sg.Geometry:
-    return sg.transform(geometry, PROJECT.transform, interleaved=False)
+    return sg.transform(geometry, get_geo().project.transform, interleaved=False)
 
 
 def from_data(data: dict[str, Any]) -> District:
@@ -134,7 +144,9 @@ def from_data(data: dict[str, Any]) -> District:
     network = Network.model_validate(data["network"])
     footprints = tuple(project(shape(f["geometry"])) for f in data["buildings"]["features"])
     heights = tuple(f.properties.height_m for f in buildings.features)
-    if not footprints or not all(p.is_valid and p.area > 0 for p in footprints):
+    if (not footprints and get_geo().area_id == AREA_ID) or not all(
+        p.is_valid and p.area > 0 for p in footprints
+    ):
         raise ValueError("Invalid building geometry")
     if not all(0 < h <= 300 and math.isfinite(h) for h in heights):
         raise ValueError("Invalid building height")
@@ -148,6 +160,11 @@ def from_data(data: dict[str, Any]) -> District:
         for f in data["network"]["features"]
         if f["properties"]["kind"] in ("park", "bench")
     ]
+    cover = sg.box(*data["coverage"])
+    if get_geo().area_id != AREA_ID:
+        from .delhi import source
+
+        cover = cover.intersection(source().region)
     return District(
         Area.model_validate(data["area"]),
         buildings,
@@ -163,15 +180,33 @@ def from_data(data: dict[str, Any]) -> District:
         sg.STRtree(footprints),
         sg.STRtree(lines),
         sg.STRtree(public_spaces),
-        project(sg.box(*data["coverage"])),
+        project(cover),
     )
 
 
-@lru_cache(maxsize=1)
-def district() -> District:
+_build_lock = threading.RLock()
+
+
+@lru_cache(maxsize=4)
+def _load(geo: Geo) -> District:
     try:
+        if geo.area_id != AREA_ID:
+            from .delhi import area_data
+
+            return from_data(area_data())
         return from_data(load_data())
+    except Problem:
+        raise
     except Exception:
         raise Problem(
             "DATA_UNAVAILABLE", "The versioned map is unavailable. Retry or open a saved demo.", 503
         ) from None
+
+
+def district() -> District:
+    # Several parallel requests can open the same uncached study on page load.
+    with _build_lock:
+        return _load(get_geo())
+
+
+district.cache_clear = _load.cache_clear  # type: ignore[attr-defined]

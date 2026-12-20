@@ -85,6 +85,8 @@ data class Area(
     val inspection: Coord,
     val attribution: String,
     val estimatedPct: Double,
+    val routingAvailable: Boolean? = null,
+    val coverageNote: String? = null,
 ) {
     init {
         require(bounds.size == 4 && bounds.all(Double::isFinite))
@@ -96,6 +98,8 @@ data class Area(
         point.x in bounds[0]..bounds[2] && point.y in bounds[1]..bounds[3]
 
     fun placeName(point: Coord) = places.firstOrNull { it.point == point }?.name
+
+    val canRoute get() = routingAvailable != false
 }
 
 @Serializable

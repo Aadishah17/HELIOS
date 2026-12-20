@@ -4,6 +4,18 @@
 
 The demo uses Connaught Place, New Delhi, version `cp-20261217-22da7a62cc`. At 08:00 IST on 17 December 2026, its modelled sunnier walk gains **234.737 seconds of direct sun for 86.830 seconds of extra walking**. Only one of the 440 core building polygons has a recorded height. These results compare simulated routes under the same assumptions. Field conditions, gate access and actual sunlight remain unverified.
 
+## Delhi NCT index
+
+The [Delhi NCT database](../data/delhi/city.sqlite3) and [manifest](../data/delhi/manifest.json) accompany the original demonstration area. Both databases use [ODbL 1.0](../data/LICENSE.md). The [importer](../scripts/build_delhi.py) reads the 19 December 2026 00:27:21 UTC OpenStreetMap France extract. It clips the study to relation 1942586, indexes geometry in tiles, filters walking access, and builds the searchable place list and bidirectional walking graph. The snapshot contains 250,065 buildings, 640,075 pedestrian edges and 3,268 places. Of those buildings, 1,076 have recorded heights and 232,825 use a fallback height. The rest use levels or building categories. The manifest also records unresolved ways and unusable areas.
+
+The app reads the checked-in database without downloading map tiles. To repeat the import, use the [pinned source digest and location](../data/delhi/manifest.json). The upstream URL changes over time. The importer rejects a different extract. In a Python 3.12 development environment with the backend dependencies installed, add `osmium==4.4.0` for the importer only, then run the following from the repository root with the matching PBF.
+
+```sh
+python -m scripts.build_delhi /path/to/delhi.osm.pbf --dest .local/rebuilt-delhi
+```
+
+Compare both output files with `data/delhi/`. A second build on Windows with Python 3.12.10 and SQLite 3.49.1 reproduced both files byte for byte. Database layout can vary by SQLite version. Use the distributed file and manifest together to preserve the version embedded in a saved walk.
+
 ## Reproduce the checks offline
 
 Start at the repository root in an activated Python 3.12 environment with the [locked development dependencies](../backend/requirements-dev.txt) installed. Use local mode with `HELIOS_DATA_PATH` unset. These checks use packaged files and require no running server, map tiles, credentials or live queries.

@@ -21,6 +21,7 @@ from urllib.parse import urlsplit
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
+from starlette.concurrency import run_in_threadpool
 from starlette.exceptions import HTTPException
 from starlette.middleware.gzip import GZipMiddleware
 from starlette.responses import JSONResponse
@@ -28,7 +29,7 @@ from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from . import MODEL_VERSION, SCHEMA_VERSION
 from .district import cloud, district
-from .geo import ZONE
+from .geo import AREA_ID, ZONE, get_geo, using_geo
 from .models import Error, ErrorDetail, Meta, Problem, Reply, Scene
 from .results import observe
 
@@ -63,11 +64,14 @@ def envelope[T](
     when: datetime | None = None,
     warnings: list[str] | None = None,
     scene: Scene | None = None,
+    dataset_version: str | None = None,
 ) -> Reply[T]:
     trace = context.get()
     now = datetime.now(UTC)
     instant = (scene.departure if scene else when) or now
     notes = list(warnings or [])
+    if get_geo().area_id != AREA_ID and (note := district().area.coverage_note):
+        notes.append(note)
     if scene:
         from .solar import angles
 
@@ -82,7 +86,8 @@ def envelope[T](
     meta = Meta(
         schema_version=SCHEMA_VERSION,
         scenario_version=1,
-        dataset_version=district().area.dataset_version,
+        dataset_version=dataset_version
+        or (scene.dataset_version if scene else district().area.dataset_version),
         model_version=MODEL_VERSION,
         units={
             "distance": "m",
@@ -132,7 +137,7 @@ def finite(value: str) -> float:
     return number
 
 
-def validate_json(payload: bytearray) -> None:
+def validate_json(payload: bytearray) -> dict[str, Any]:
     """Accept one UTF-8 object. FastAPI subsequently validates its typed fields."""
     root = json.loads(
         payload.decode("utf-8"),
@@ -149,6 +154,31 @@ def validate_json(payload: bytearray) -> None:
             raise ValueError("Nested too deeply")
         values = item.values() if isinstance(item, dict) else item
         pending.extend((v, depth + 1) for v in values if isinstance(v, (dict, list)))
+    return root
+
+
+def requested_area(scope: Scope, document: dict[str, Any]) -> str:
+    """Scope geometry by the scene used by this operation, never by a global selection."""
+    path = scope["path"].removeprefix("/api/v1/").rstrip("/")
+    if scope["method"] == "GET" and path in {
+        "locations",
+        "geography/buildings",
+        "geography/network",
+    }:
+        values = Request(scope).query_params.getlist("areaId")
+        if len(values) > 1:
+            raise Problem("UNSUPPORTED_AREA", "Choose one Delhi neighbourhood.")
+        return values[0] if values else AREA_ID
+    if scope["method"] == "POST" and (
+        path.startswith(("thermal/", "simulation/", "solar/", "shadows/", "routes/"))
+        or path == "scenarios"
+    ):
+        scene = document.get("scene", document.get("walk", document))
+        if isinstance(scene, dict):
+            area = scene.get("areaId", scene.get("area_id", AREA_ID))
+            if isinstance(area, str):
+                return area
+    return AREA_ID
 
 
 def valid_origin(value: str, *, https_only: bool) -> bool:
@@ -265,9 +295,10 @@ class Limits:
                     raise Problem("REQUEST_TOO_LARGE", "Send measurements only, up to 64 KiB.", 413)
                 if not event.get("more_body", False):
                     break
+            document: dict[str, Any] = {}
             if payload:
                 try:
-                    validate_json(payload)
+                    document = validate_json(payload)
                 except (ValueError, RecursionError, UnicodeError):
                     raise Problem("INVALID_JSON", "Use a bounded JSON object.", 400) from None
             replayed = False
@@ -279,7 +310,15 @@ class Limits:
                 replayed = True
                 return {"type": "http.request", "body": bytes(payload), "more_body": False}
 
-            await self.app(scope, replay, safe_send)
+            area_id = requested_area(scope, document)
+            if area_id == AREA_ID:
+                await self.app(scope, replay, safe_send)
+            else:
+                from .delhi import study_context
+
+                geometry = await run_in_threadpool(study_context, area_id)
+                with using_geo(geometry):
+                    await self.app(scope, replay, safe_send)
 
         try:
             try:

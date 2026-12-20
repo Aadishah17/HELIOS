@@ -1,5 +1,11 @@
 # Reading HELIOS results
 
+## Delhi coverage
+
+City walk estimates distance and time on a bidirectional graph of mapped paths. Both endpoints must be within 200 metres of a mapped path and connect to a common component. The distance excludes the gaps to the pins. Mapped ways can omit a gate, a crossing restriction, or an inaccessible section of a bridge. Check the route before relying on it.
+
+Local studies calculate sunlight within a window around the selected centre. The service reduces the radius from 660 m to as little as 150 m in dense neighbourhoods. It rejects a request if the geometry is still too large. Boundary coverage, unmapped buildings and inferred heights all affect the shadows. The map is a dated snapshot.
+
 ## What the map can establish
 
 The [frozen Connaught Place study](DATA_SOURCES.md) covers 1.7424 km² with additional surrounding data. The route network is pedestrian-only and has disconnected components. A path in these data may be closed, inaccessible or unsafe in the field. The example passes steps at Gate 3. There is no step-free routing guarantee. A bench or park marker describes a mapped location, with no information about current seating, access or occupancy.

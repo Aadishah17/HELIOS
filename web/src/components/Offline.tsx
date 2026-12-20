@@ -55,8 +55,8 @@ export default function Offline() {
     <section className="panel-section">
       <h3>Public demo offline</h3>
       <p className="note">
-        Save only the original neighbourhood, demo walk and simulated conditions. Photos, private
-        scenarios and links stay out of this download.
+        Save only Connaught Place, its demo walk and simulated conditions. Photos, private scenarios
+        and links stay out of this download.
       </p>
       {date && (
         <p className="note" role="status">

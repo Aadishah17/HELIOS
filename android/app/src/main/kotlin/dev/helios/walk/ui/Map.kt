@@ -178,7 +178,7 @@ fun CityMap(state: StudioState, studio: Studio, modifier: Modifier) {
         val fastest = state.comparison?.routes?.firstOrNull()?.takeIf { route != null && it.id != route.id }
         Source(ready, "route", route, fastest) { routeGeometry(route, fastest) }
         Source(ready, "edits", state.walk?.edits) { editGeometry(state.walk?.edits.orEmpty()) }
-        val inspected = state.point?.value?.data?.point
+        val inspected = state.point?.value?.data?.point ?: state.scenario?.point?.takeUnless { area.canRoute }
         val progress = state.progress.takeIf { state.tab == Tab.Route && it > 0 }
         val tracking = route.takeIf { progress != null }
         Source(ready, "points", spots, inspected, tracking, progress) {
@@ -259,7 +259,12 @@ private fun MapNames(
             } else emptyList()
         }.getOrDefault(emptyList())
         val priority = listOf("park", "street", "subway_entrance", "museum", "cinema")
-        (parks + area.places).filter { it.kind in priority }.distinctBy { it.name }.sortedBy { priority.indexOf(it.kind) }.map { place ->
+        val streetNames = if (area.areaId == DEMO_AREA_ID) emptyList() else area.places.mapNotNull { place ->
+            val name = place.name.substringBeforeLast(" · ")
+            if (name == place.name || name.equals(place.kind.replace('_', ' '), ignoreCase = true)) null
+            else place.copy(name = name, kind = "street")
+        }
+        (parks + area.places + streetNames).filter { it.kind in priority }.distinctBy { it.name }.sortedBy { priority.indexOf(it.kind) }.map { place ->
             val gate = "Rajiv Chowk Metro Gate No "
             if (place.name.startsWith(gate)) place.copy(name = "Gate ${place.name.removePrefix(gate)}")
             else if (place.name == "Rajiv Chowk Central Park") place.copy(name = "Central Park")
@@ -304,7 +309,7 @@ private fun MapNames(
             canvas.drawText(letter, p.x, y - (pen.ascent() + pen.descent()) / 2f, pen)
             occupied += RectF(p.x - radius, y - radius, p.x + radius, p.y)
         }
-        if (!thermal) {
+        if (!thermal && area.canRoute) {
             pin(start, "A", White)
             pin(finish, "B", Gold)
         }

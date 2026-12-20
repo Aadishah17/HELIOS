@@ -4,14 +4,13 @@ from __future__ import annotations
 
 import math
 from datetime import datetime, timedelta
-from functools import lru_cache
 
 import numpy as np
 import shapely as sg
 from numpy.typing import NDArray
 
 from .district import district, validate_point
-from .geo import BOUNDS, Coord, in_area, lnglat, xy
+from .geo import Coord, get_geo, in_area, lnglat, xy
 from .models import (
     Cell,
     Discover,
@@ -30,7 +29,7 @@ from .models import (
     Study,
     Weather,
 )
-from .results import result_cache
+from .results import geo_cache, result_cache
 from .routes import compare, fixed_change, recommended
 from .shadows import SHADE, STATES, SUN, Array, Sky, checked_sky, shadows
 from .solar import angles
@@ -49,9 +48,11 @@ ASSUMPTIONS = [
 def outdoors(sky: Sky, points: list[Coord]) -> list[Coord]:
     if not points:
         return []
-    covered, _ = sky.index.query(sg.points([xy(p) for p in points]), predicate="intersects")
+    coords = np.asarray([xy(p) for p in points])
+    inside = sg.contains_xy([sky.coverage], coords[:, 0], coords[:, 1])
+    covered, _ = sky.index.query(sg.points(coords), predicate="intersects")
     invalid = set(covered)
-    return [p for i, p in enumerate(points) if i not in invalid]
+    return [p for i, p in enumerate(points) if inside[i] and i not in invalid]
 
 
 def comfort(weather: Weather, adjusted_minutes: float) -> float:
@@ -66,6 +67,9 @@ def comfort(weather: Weather, adjusted_minutes: float) -> float:
 def sample(sky: Sky, points: Array, times: tuple[datetime, ...]) -> States:
     # Keep batches small at sunrise when one ray can intersect many footprints.
     result = np.empty((len(times), len(points)), dtype=np.int8)
+    if not len(points):
+        result.flags.writeable = False
+        return result
     size = max(1, 4000 // len(points))
     for i in range(0, len(times), size):
         directions = np.array([angles(t) for t in times[i : i + size]])
@@ -81,7 +85,7 @@ def day_bins(start: datetime) -> tuple[datetime, ...]:
     return tuple(start + timedelta(minutes=i + DAY_MIN / 2) for i in range(0, 1440, DAY_MIN))
 
 
-@lru_cache(maxsize=16)
+@geo_cache(maxsize=16)
 def day_states(version: str, sky: Sky, points: tuple[Coord, ...], midnight: datetime) -> States:
     return sample(sky, np.asarray([xy(p) for p in points]), day_bins(midnight))
 
@@ -160,7 +164,8 @@ def exposures(scene: Scene, locations: list[Coord]) -> tuple[list[Cell], list[Po
 def grid(request: GridRequest) -> Grid:
     sky = checked_sky(request.scene)
     size = request.resolution
-    west, south, east, north = BOUNDS
+    bounds = get_geo().bounds
+    west, south, east, north = bounds
     positions = [
         (
             round(west + (x + 0.5) * (east - west) / size, 7),
@@ -170,7 +175,7 @@ def grid(request: GridRequest) -> Grid:
         for x in range(size)
     ]
     cells, _ = exposures(request.scene, outdoors(sky, positions))
-    return Grid(cells=cells, bounds=BOUNDS, resolution=size)
+    return Grid(cells=cells, bounds=bounds, resolution=size)
 
 
 @result_cache(maxsize=32)

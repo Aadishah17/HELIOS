@@ -46,6 +46,12 @@ FIXTURES = {
 }
 
 NOTES = {
+    "GET geography/delhi": "Search the named features and display the Delhi NCT boundary. "
+    "To study a point, round longitude and latitude individually to thousandths of a degree "
+    "and pass areaId=delhi-LON-LAT to locations, geography/network and geography/buildings.",
+    "POST routes/delhi": "Plan a distance-only preview on connected streets within the territory. "
+    "The snap offsets are excluded from distance. Verify real foot access, especially at crossings "
+    "and bridges. Open a local window for shadow and comfort calculations.",
     "GET health": "Check data readiness first. A 503 can indicate a missing or invalid map.",
     "GET locations": "Start with data.areas[0].demo. Preserve its datasetVersion and zone. "
     "Use parcel and inspection from the same area for the skyline study.",
@@ -103,6 +109,9 @@ NOTES = {
 }
 
 SCHEMAS = {
+    "DelhiIndex": "Delhi NCT place index and simplified display boundary with closed outer rings.",
+    "DelhiWalk": "Two territory points and walking speed for a citywide preview.",
+    "DelhiRoute": "Mapped street preview with estimated walk time and uncounted endpoint gaps.",
     "WeatherScenario": "Clear-sky comparison or simulated fog. Neither is a forecast.",
     "WinterWalk": "Opt in to a maximum three-minute detour. Omitted weatherScenario means clear.",
     "WinterDecision": "Weather policy for the fastest and highest-ranked sunny paths. Exposure remains clear-sky.",
@@ -178,6 +187,13 @@ SCHEMAS = {
 }
 
 FIELDS = {
+    "line": "Ordered longitude and latitude coordinates along the connected street network.",
+    "routingAvailable": "False when a local walk cannot be established. Omitted on the pinned demo.",
+    "coverageNote": "Coverage limits for the current window, including estimated heights.",
+    "version": "City index release. Each detailed window has a separate datasetVersion.",
+    "boundary": "Closed exterior rings of the Delhi NCT in longitude, latitude order.",
+    "originSnapM": "Distance in metres from the chosen start to the mapped street.",
+    "destinationSnapM": "Distance in metres from the chosen end to the mapped street.",
     "winterWalk": "Optional Winter Walk inputs or the matching decision in a comparison.",
     "weatherScenario": "Only the recommendation changes in simulated fog.",
     "fastestRouteId": "Baseline ID in routes.",
@@ -472,6 +488,13 @@ def requests() -> dict[str, dict[str, Json]]:
         "winter": settings,
     }
     return {
+        "POST routes/delhi": {
+            "city-walk": {
+                "origin": [77.2245, 28.6299],
+                "destination": [77.2341, 28.6259],
+                "speedMps": 1.25,
+            },
+        },
         "POST solar/position": {"solar": scene},
         "POST solar/day-profile": {"profile": scene},
         "POST shadows/calculate": {"shadows": scene},

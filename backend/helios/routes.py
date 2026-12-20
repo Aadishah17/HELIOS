@@ -15,7 +15,7 @@ import shapely as sg
 
 from . import ROUTE_ID_VERSION
 from .district import District, district
-from .geo import Coord, lnglat
+from .geo import AREA_ID, Coord, get_geo, lnglat
 from .models import (
     Comparison,
     Line,
@@ -38,6 +38,7 @@ MAX_EXACT_PATHS = 768
 MAX_CANDIDATES = MAX_EXACT_PATHS + MAX_DIVERSE_PATHS
 MAX_SEARCH_STATES = 24_000
 MAX_SAMPLE_VISITS = 240_000
+MAX_PROPOSAL_LINKS = 240_000
 MAX_WALK_M = 3500.0
 MAX_SAMPLES = 3000
 WINTER_LIMIT_SECONDS = 180.0
@@ -45,7 +46,10 @@ PREFERENCES: tuple[Preference, ...] = ("fastest", "sunniest", "shaded", "balance
 
 
 def route_id(version: str, nodes: Path) -> str:
-    key = f"{ROUTE_ID_VERSION}|{version}|" + ",".join(map(str, nodes))
+    area_id = get_geo().area_id
+    # Keep original Connaught Place identifiers in saved scenarios and fixtures.
+    scope = version if area_id == AREA_ID else f"{area_id}|{version}"
+    key = f"{ROUTE_ID_VERSION}|{scope}|" + ",".join(map(str, nodes))
     return "walk-" + hashlib.sha256(key.encode()).hexdigest()[:16]
 
 
@@ -99,14 +103,21 @@ def options(city: District, walk: Walk) -> tuple[list[Path], float, bool]:
     if a == b:
         raise Problem("SAME_ENDPOINT", "Select distinct start and end junctions.")
     graph = city.graph
-    da, pa = nx.single_source_dijkstra(graph, a, cutoff=MAX_WALK_M, weight="distance")
-    if b not in da:
+    if a not in graph or b not in graph:
+        raise Problem("NO_ROUTE", "Choose endpoints connected to mapped walking paths.")
+    # The two Dijkstra passes can accumulate the same links in opposite orders.
+    # Check the precise summed length after allowing for machine roundoff.
+    search_limit = MAX_WALK_M + 1e-7
+    da, pa = nx.single_source_dijkstra(graph, a, cutoff=search_limit, weight="distance")
+    fastest = tuple(pa.get(b, ()))
+    best_distance = distance(graph, fastest)
+    if not fastest or best_distance > MAX_WALK_M:
         raise Problem(
             "NO_ROUTE",
             "No connected walking route within 3.5 km. Choose another destination or reset the demo.",
         )
-    fastest = tuple(pa[b])
-    best_distance = distance(graph, fastest)
+    if best_distance <= 0:
+        raise Problem("SAME_ENDPOINT", "Select distinct start and end junctions.")
     limit = walk.detour
     added = (
         limit.value * 60
@@ -117,41 +128,47 @@ def options(city: District, walk: Walk) -> tuple[list[Path], float, bool]:
         added = min(added, WINTER_LIMIT_SECONDS)
     # Allow for metre conversion noise during enumeration only. The unrounded
     # time subtraction below is authoritative, including exactly 180 seconds.
-    slack = 1e-7 if walk.winter_walk else 0.0
-    cap = min(MAX_WALK_M, best_distance + added * walk.speed_mps + slack)
+    cap = min(MAX_WALK_M, best_distance + added * walk.speed_mps + 1e-7)
 
     def eligible(paths: list[Path]) -> list[Path]:
-        ordered = sorted(paths, key=lambda p: (distance(graph, p), p))
-        if not walk.winter_walk:
-            return ordered
-        baseline = distance(graph, ordered[0]) / walk.speed_mps
-        return [p for p in ordered if distance(graph, p) / walk.speed_mps - baseline <= added]
+        ordered = sorted((distance(graph, p), p) for p in paths)
+        baseline = ordered[0][0] / walk.speed_mps
+        return [p for d, p in ordered if d / walk.speed_mps - baseline <= added]
 
     if angles(walk.departure)[1] <= 0:
         return [fastest], added, False
-    db, pb = nx.single_source_dijkstra(graph, b, cutoff=MAX_WALK_M, weight="distance")
+    db, pb = nx.single_source_dijkstra(graph, b, cutoff=search_limit, weight="distance")
     prefix, exhaustive = enumerate_within(graph, a, b, db, cap, walk.spacing_m)
     if exhaustive and prefix:
         return eligible(prefix), added, True
     # Select diversity against a fixed horizon first, then apply the budget.
     # This keeps a larger allowance from evicting a previous diverse winner.
     results: dict[Path, float] = {fastest: best_distance}
+    links = len(fastest) - 1
 
     def add(path: Path) -> bool:
+        nonlocal links
         if path in results or len(set(path)) != len(path):
             return False
         d = distance(graph, path)
         if d > MAX_WALK_M:
             return False
         results[path] = d
+        links += len(path) - 1
         return True
 
-    for u in sorted(da):
-        if u not in db or da[u] + db[u] > MAX_WALK_M + 1e-7:
-            continue
+    # Bound memory and greedy scoring work even in tightly gridded districts.
+    # Visit short via paths first, independently of this request's time allowance.
+    for u in sorted(da.keys() & db.keys(), key=lambda v: (da[v] + db[v], v)):
+        if links >= MAX_PROPOSAL_LINKS:
+            break
+        if da[u] + db[u] > search_limit:
+            break
         add((*pa[u], *reversed(pb[u][:-1])))
         for v, attrs in graph[u].items():
-            if v in db and da[u] + attrs["distance"] + db[v] <= MAX_WALK_M + 1e-7:
+            if links >= MAX_PROPOSAL_LINKS:
+                break
+            if v in db and da[u] + attrs["distance"] + db[v] <= search_limit:
                 add((*pa[u], *reversed(pb[v])))
 
     # Penalize used links in both directions to find different combinations
@@ -337,7 +354,13 @@ def select(measurements: list[Measured], pref: Preference, summer: bool) -> Meas
 
 
 def winter_decision(
-    mode: WinterWalk, routes: list[Route], count: int, exhaustive: bool, budget: float
+    mode: WinterWalk,
+    routes: list[Route],
+    count: int,
+    exhaustive: bool,
+    budget: float,
+    *,
+    mapped_buildings: bool = True,
 ) -> WinterDecision:
     """Apply the weather policy after ranking. Never modify measured routes."""
     fast = routes[0]
@@ -346,7 +369,9 @@ def winter_decision(
     if sun and not exhaustive:
         warnings.append("Search was bounded. A better walk may exist.")
     incomplete = fast.unknown_seconds > 0 or (sun is not None and sun.unknown_seconds > 0)
-    if incomplete:
+    if incomplete and not mapped_buildings:
+        warnings.append("No buildings are mapped here. Unknown time earns no sun credit.")
+    elif incomplete:
         warnings.append("Some shadow rays leave the mapped area. Unknown time earns no sun credit.")
     alternative = None
     selected_id = fast.id
@@ -354,6 +379,11 @@ def winter_decision(
         code, reason = (
             "NIGHT",
             "The sun is below the horizon at departure, so take the fastest walk.",
+        )
+    elif not mapped_buildings:
+        code, reason = (
+            "INCOMPLETE",
+            "The map cannot establish direct sunlight here, so take the fastest walk.",
         )
     elif count == 1 or sun.duration_seconds - fast.duration_seconds > min(
         budget, WINTER_LIMIT_SECONDS
@@ -411,11 +441,21 @@ def compare(walk: Walk) -> Comparison:
     same = next(r for r in routes if r.preference == rec).id == routes[0].id
     decision = None
     if walk.winter_walk:
-        decision = winter_decision(walk.winter_walk, routes, len(data), exhaustive, added)
+        decision = winter_decision(
+            walk.winter_walk,
+            routes,
+            len(data),
+            exhaustive,
+            added,
+            mapped_buildings=sky.boundary_height > 0,
+        )
         rec = "sunniest" if decision.recommended_route_id != routes[0].id else "fastest"
         reason = decision.reason
     elif not daylight:
         reason = "Nighttime. Only the fastest walk is available while the sun is below the horizon."
+    elif not sky.boundary_height and rec == "sunniest":
+        rec = "fastest"
+        reason = "Take the fastest walk because sunlight cannot be compared here."
     elif len(paths) == 1:
         reason = "Only one walk was found within budget. Sun percentage uses the full walk time."
     elif same:
@@ -426,6 +466,8 @@ def compare(walk: Walk) -> Comparison:
         reason = "Best found within budget. Sun percentage uses the full walk time. Extra sun includes time spent walking farther."
     if daylight and not exhaustive:
         reason += " This bounded search may miss better walks."
+    if daylight and not sky.boundary_height:
+        reason += " No buildings are mapped here. Direct sunlight is unverified."
     if any(city.graph[a][b]["kind"] == "steps" for m in chosen for a, b in pairwise(m.path)):
         reason += " Mapped steps on at least one route. Step-free access is unverified."
     for path in {m.path for m in chosen}:

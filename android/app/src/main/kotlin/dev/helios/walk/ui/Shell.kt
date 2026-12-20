@@ -111,46 +111,50 @@ fun Shell(studio: Studio) {
     Scaffold(
         topBar = {
             Column(Modifier.background(Ink).statusBarsPadding()) {
-                Row(
-                    Modifier.fillMaxWidth().heightIn(min = 60.dp).padding(start = 14.dp, end = 2.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    if (LocalDensity.current.fontScale < 1.5f) {
-                        Image(painterResource(R.drawable.mark), null, Modifier.size(36.dp))
-                        Spacer(Modifier.width(9.dp))
-                    }
-                    Column(Modifier.weight(1f)) {
-                        Text(
-                            "HELIOS", fontFamily = Heading, fontSize = 21.sp, fontWeight = FontWeight.Bold,
-                            lineHeight = 24.sp, maxLines = 1,
-                        )
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                            val origin = if (tab == Tab.Thermal) {
-                                state.grid?.takeIf { state.overlay }?.origin ?: state.discovery?.origin ?: state.origin
-                            } else state.origin
-                            val status = when {
-                                state.storedOnly -> "Offline"
-                                !state.available && Work.Load in state.busy -> "Connecting"
-                                !state.available -> "Offline"
-                                origin == Origin.Cache -> "Cached"
-                                origin == Origin.Example && state.study != null -> "Demo"
-                                state.locations?.meta?.source == "aws" -> "AWS"
-                                else -> "Local"
-                            }
-                            val accent = if (state.available && origin == Origin.Live) Mint else Gold
-                            Dot(accent)
-                            Text(status, color = accent, style = MaterialTheme.typography.bodySmall, maxLines = 1)
-                            state.area?.let {
-                                Text(
-                                    "· ${it.name}", Modifier.weight(1f), color = Muted,
-                                    style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                                )
+                BoxWithConstraints(Modifier.fillMaxWidth()) {
+                    val showMark = maxWidth >= 384.dp && LocalDensity.current.fontScale < 1.3f
+                    Row(
+                        Modifier.fillMaxWidth().heightIn(min = 60.dp).padding(start = 14.dp, end = 2.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        if (showMark) {
+                            Image(painterResource(R.drawable.mark), null, Modifier.size(36.dp))
+                            Spacer(Modifier.width(9.dp))
+                        }
+                        Column(Modifier.weight(1f)) {
+                            Text(
+                                "HELIOS", fontFamily = Heading, fontSize = 21.sp, fontWeight = FontWeight.Bold,
+                                lineHeight = 24.sp, maxLines = 1,
+                            )
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                                val origin = if (tab == Tab.Thermal) {
+                                    state.grid?.takeIf { state.overlay }?.origin ?: state.discovery?.origin ?: state.origin
+                                } else state.origin
+                                val status = when {
+                                    state.storedOnly -> "Offline"
+                                    !state.available && Work.Load in state.busy -> "Connecting"
+                                    !state.available -> "Offline"
+                                    origin == Origin.Cache -> "Cached"
+                                    origin == Origin.Example && state.study != null -> "Demo"
+                                    state.locations?.meta?.source == "aws" -> "AWS"
+                                    else -> "Local"
+                                }
+                                val accent = if (state.available && origin == Origin.Live) Mint else Gold
+                                Dot(accent)
+                                Text(status, color = accent, style = MaterialTheme.typography.bodySmall, maxLines = 1)
+                                state.area?.let {
+                                    Text(
+                                        "· ${it.name}", Modifier.weight(1f), color = Muted,
+                                        style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                    )
+                                }
                             }
                         }
+                        Tool(Glyph.Search, "Search Delhi", color = Gold) { studio.openLocator() }
+                        Tool(Glyph.Qr, "Open shared snapshot") { sheet = Sheet.Receive }
+                        Tool(Glyph.Share, "Share this walk", color = Dawn) { sheet = Sheet.Share }
+                        Tool(Glyph.Menu, "Settings and diagnostics") { sheet = Sheet.Info }
                     }
-                    Tool(Glyph.Qr, "Open shared snapshot") { sheet = Sheet.Receive }
-                    Tool(Glyph.Share, "Share this walk", color = Dawn) { sheet = Sheet.Share }
-                    Tool(Glyph.Menu, "Settings and diagnostics") { sheet = Sheet.Info }
                 }
                 if (!state.available && Work.Load !in state.busy) {
                     Row(
@@ -248,6 +252,7 @@ fun Shell(studio: Studio) {
         }
     }
 
+    if (state.locator != null) DelhiLocator(state, studio, connect)
     if (sheet != null) {
         val close: () -> Unit = { sheet = null; studio.clearOutgoing() }
         ModalBottomSheet(
@@ -292,6 +297,7 @@ private fun SharedBanner(state: StudioState, studio: Studio) {
 @Composable
 private fun Issues(state: StudioState, studio: Studio, retry: () -> Unit) {
     val problem = state.issues.entries.firstOrNull { entry ->
+        if (entry.key in setOf(Work.Directory, Work.Area, Work.Preview)) return@firstOrNull false
         entry.key !in setOf(Work.Point, Work.Grid, Work.Places, Work.Shadow, Work.Lens, Work.Winter) ||
             (state.tab == Tab.Thermal && entry.key != Work.Lens) ||
             (state.tab == Tab.Explore && entry.key in setOf(Work.Point, Work.Shadow))

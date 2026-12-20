@@ -11,6 +11,8 @@ export function ToPoint({ point, label = 'Walk here' }: { point: Coord; label?: 
   const change = useSpace((s) => s.change)
   const navigate = useNavigate()
   const set = useSpace((s) => s.set)
+  const available = useSpace((s) => s.area.routingAvailable !== false)
+  if (!available) return null
   return (
     <button
       className="link"
@@ -92,11 +94,10 @@ export default function PointView() {
   const inspect = useSpace((s) => s.inspect)
   const area = useSpace((s) => s.area)
   const locked = useLocked()
-  const current = page === 'twin' && walk.edits.length && !frozen ? change : ground
-  const result =
-    change.data && page === 'twin' && walk.edits.length && !frozen
-      ? change.data.data.after.point
-      : ground.data?.data
+  const compare =
+    page === 'twin' && walk.edits.length > 0 && !frozen && area.routingAvailable !== false
+  const current = compare ? change : ground
+  const result = compare ? change.data?.data.after.point : ground.data?.data
   return (
     <section className="point-view">
       <div className="panel-heading">

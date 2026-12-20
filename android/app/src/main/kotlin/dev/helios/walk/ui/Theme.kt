@@ -103,6 +103,7 @@ fun HeliosTheme(content: @Composable () -> Unit) {
 }
 
 enum class Glyph(val path: String) {
+    Search("M10 3A7 7 0 1 1 9.99 3M15 15L21 21"),
     Explore("M12 2A10 10 0 1 1 11.99 2 M16 8L13.8 13.8L8 16L10.2 10.2Z"),
     Route("M5 4A3 3 0 1 1 4.99 4 M19 14A3 3 0 1 1 18.99 14 M8 7H18Q22 7 22 10Q22 13 18 13H6Q2 13 2 16Q2 19 6 19H15"),
     Lens("M3 7V4Q3 3 4 3H8M16 3H20Q21 3 21 4V8M21 16V20Q21 21 20 21H16M8 21H4Q3 21 3 20V16M12 7A5 5 0 1 1 11.99 7"),

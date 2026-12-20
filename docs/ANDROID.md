@@ -1,5 +1,7 @@
 # HELIOS for Android
 
+On the current local API, open **Search Delhi** and choose **Across Delhi** to preview a walk. Swap your endpoints or switch to **Local study** to open a neighbourhood. When offline, a stored study retains its own geometry and results. See the [emulator regression](../android/app/src/androidTest/kotlin/dev/helios/walk/DelhiFlowTest.kt). The deployed walkthrough uses the original Connaught Place study.
+
 The phone app is in `android/`. It shares a FastAPI service and versioned study with the web client. All geography is bundled or supplied by that service. The map works without downloading third-party map tiles.
 
 ## Build and install

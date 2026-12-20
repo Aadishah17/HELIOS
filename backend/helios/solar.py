@@ -1,20 +1,21 @@
 """Geometric sunlight. Astral's official rise/set times include refraction."""
 
 from datetime import UTC, date, datetime, time, timedelta
-from functools import lru_cache
 from math import atan2, cos, degrees, radians, sin, tan
 
 from astral import Observer
 from astral.julian import julianday, julianday_to_juliancentury
 from astral.sun import eq_of_time, noon, sun_declination, sunrise, sunset, zenith_and_azimuth
 
-from .geo import CENTER, Coord
+from .geo import Coord, get_geo
 from .models import LOCAL, Profile, Sample, Sun
-from .results import result_cache
+from .results import geo_cache, result_cache
 
 
-@lru_cache(maxsize=256)
-def day_times(day: date, location: Coord = CENTER) -> tuple[datetime, datetime, datetime]:
+@geo_cache(maxsize=256)
+def day_times(day: date, location: Coord | None = None) -> tuple[datetime, datetime, datetime]:
+    if location is None:
+        location = get_geo().center
     site = Observer(latitude=location[1], longitude=location[0])
     return (
         sunrise(site, day, tzinfo=LOCAL).replace(microsecond=0),
@@ -23,9 +24,9 @@ def day_times(day: date, location: Coord = CENTER) -> tuple[datetime, datetime, 
     )
 
 
-@lru_cache(maxsize=16384)
-def angles(when: datetime, location: Coord = CENTER) -> tuple[float, float]:
-    return geometric_angles(when, location)
+@geo_cache(maxsize=16384)
+def angles(when: datetime, location: Coord | None = None) -> tuple[float, float]:
+    return geometric_angles(when, get_geo().center if location is None else location)
 
 
 def geometric_angles(when: datetime, location: Coord) -> tuple[float, float]:
@@ -47,7 +48,7 @@ def geometric_angles(when: datetime, location: Coord) -> tuple[float, float]:
     return azimuth, 90 - zenith
 
 
-def position(when: datetime, location: Coord = CENTER) -> Sun:
+def position(when: datetime, location: Coord | None = None) -> Sun:
     instant = when.astimezone(LOCAL)
     az, alt = angles(instant, location)
     a, h = radians(az), radians(alt)

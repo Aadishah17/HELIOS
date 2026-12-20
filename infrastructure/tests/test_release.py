@@ -125,15 +125,20 @@ class Packaging(unittest.TestCase):
             if p.is_file()
         }
         self.assertIn("helios/main.py", files)
-        self.assertSetEqual(
-            {f for f in files if not (f.startswith("helios/") and f.endswith(".py"))},
-            {
-                "Dockerfile",
-                "requirements.txt",
-                "data/processed/area.json.gz",
-                "data/manifest.json",
-            },
+        expected = {
+            "Dockerfile",
+            "requirements.txt",
+            "data/processed/area.json.gz",
+            "data/manifest.json",
+        }
+        if (release.ROOT / "data/delhi").exists():
+            expected.update({"data/delhi/manifest.json", "data/delhi/city.sqlite3"})
+        backend = release.ROOT / "backend"
+        expected.update(
+            p.relative_to(backend).as_posix()
+            for p in (backend / "helios").rglob("*.py")
         )
+        self.assertSetEqual(files, expected)
 
     def test_build_discards_host_paths(self):
         def fake_sam(*args):

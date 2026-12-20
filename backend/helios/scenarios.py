@@ -16,6 +16,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from . import MODEL_VERSION
 from .district import district, validate_point
+from .geo import AREA_ID
 from .http import envelope, valid_origin
 from .lens import estimate
 from .models import (
@@ -125,6 +126,12 @@ def decode(row: Record) -> Snapshot:
         snapshot = Snapshot.model_validate_json(raw)
         if SCENARIO + snapshot.id != row.pk or row.parent:
             raise ValueError("Snapshot key mismatch")
+    from .delhi import dataset_id
+
+    saved_area = snapshot.scenario.walk.area_id
+    current_version = (
+        district().area.dataset_version if saved_area == AREA_ID else dataset_id(saved_area)
+    )
     if (
         snapshot.scenario_version != REVISION
         or (
@@ -133,7 +140,7 @@ def decode(row: Record) -> Snapshot:
         )
         or (snapshot.scenario.winter is None) != (snapshot.winterverse is None)
         or snapshot.model_version != MODEL_VERSION
-        or snapshot.dataset_version != district().area.dataset_version
+        or snapshot.dataset_version != current_version
         or snapshot.scenario.walk.dataset_version != snapshot.dataset_version
     ):
         raise Problem(
@@ -178,6 +185,8 @@ def canonical(request: SnapshotInput) -> SnapshotInput:
 
 
 def demo_points(request: SnapshotInput) -> bool:
+    if request.walk.area_id != AREA_ID:
+        return False
     area = district().area
     demo = area.demo
     endpoints = {demo.origin, demo.destination}

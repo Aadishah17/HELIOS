@@ -1,0 +1,35 @@
+{
+  "file": "city.sqlite3",
+  "bytes": 76541952,
+  "sha256": "e89c400a657df96dc887495d2b2a31d25e870f42751c4ce8f7922926f59d9277",
+  "version": "dl-261219-e89c400a6",
+  "source": "https://download.openstreetmap.fr/extracts/asia/india/national_capital_territory_of_delhi.osm.pbf",
+  "sourceSha256": "817af12794ae4f1e0337399e9e11d5466947f7a923efb39302fee1e18ebf1ab8",
+  "osmTimestamp": "2026-12-19T00:27:21Z",
+  "boundaryRelation": 1942586,
+  "attribution": "© OpenStreetMap contributors, ODbL 1.0",
+  "license": "https://opendatacommons.org/licenses/odbl/1-0/",
+  "bounds": [
+    76.8388351,
+    28.4046285,
+    77.3453379,
+    28.8834464
+  ],
+  "areaKm2": 1482.0435,
+  "stats": {
+    "seat": 1825,
+    "building": 250065,
+    "park": 3408,
+    "unresolvedWays": 27,
+    "unusableAreas": 3,
+    "road": 175867,
+    "pedestrianEdges": 640075,
+    "searchPlaces": 3268
+  },
+  "heights": {
+    "fallback": 232825,
+    "levels": 7504,
+    "recorded": 1076,
+    "category": 8660
+  }
+}

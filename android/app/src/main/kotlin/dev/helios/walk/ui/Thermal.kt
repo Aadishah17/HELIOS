@@ -67,7 +67,7 @@ fun ThermalPanel(state: StudioState, studio: Studio) {
     }
     HorizontalDivider(color = Edge)
     Section {
-        WinterLink(state, studio)
+        state.area?.let { if (it.canRoute) WinterLink(state, studio) else CoverageMessage(it) }
         Heading("Public spaces")
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Choice("Next 30 minutes", !state.longest) { studio.sortDaily(false) }
@@ -84,7 +84,7 @@ fun ThermalPanel(state: StudioState, studio: Studio) {
                         Note("${spot.state.title} now · ${spot.nextSunMinutes.fixed(0)} min sun ahead · ${spot.dailySunMinutes.fixed(0)} min today")
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             TextButton(onClick = { studio.inspect(spot.point) }, enabled = state.available) { Text("Inspect") }
-                            OutlinedButton(
+                            if (state.area?.canRoute == true) OutlinedButton(
                                 onClick = { studio.goTo(spot) }, enabled = state.available,
                                 modifier = Modifier.heightIn(min = 48.dp),
                             ) {

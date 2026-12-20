@@ -129,6 +129,7 @@ export default function Overlay({
   const occupied: Pixel[] = []
   const endpoints =
     layers.routes &&
+    area.routingAvailable !== false &&
     (['origin', 'destination'] as const).map((key, i) => {
       const p = project(walk[key])
       if (p.x < 15 || p.x > width - 15 || p.y < 25 || p.y > height + 4) return null

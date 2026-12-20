@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "HELIOS",
-    "description": "Plan a sunlit walk with the versioned Connaught Place model. Points are longitude, latitude. Times require an explicit offset. Angles use degrees clockwise from true north. Every response includes a trace ID. No photographs are accepted.\n\nUse http://127.0.0.1:8000 during local development or the configured HTTPS origin when deployed. All paths already include /api/v1. Start with GET /api/v1/locations. Examples use the public Delhi study, including map data © OpenStreetMap contributors (https://www.openstreetmap.org/copyright). Responses use Cache-Control: no-store. The shared error catalogue includes statuses that apply only to some operations.",
+    "description": "Explore Delhi NCT with a local sunlight model. Points are longitude, latitude. Times require an explicit offset. Angles use degrees clockwise from true north. Every response includes a trace ID. No photographs are accepted.\n\nUse http://127.0.0.1:8000 during local development or the configured HTTPS origin when deployed. All paths already include /api/v1. Start with GET /api/v1/locations. Examples use the public Delhi study, including map data © OpenStreetMap contributors (https://www.openstreetmap.org/copyright). Responses use Cache-Control: no-store. The shared error catalogue includes statuses that apply only to some operations.",
     "version": "1.1.0"
   },
   "servers": [
@@ -381,8 +381,23 @@
           "Geography"
         ],
         "summary": "Locations",
-        "description": "Return the supported area, searchable places and repeatable demo inputs.\n\nStart with data.areas[0].demo. Preserve its datasetVersion and zone. Use parcel and inspection from the same area for the skyline study.",
+        "description": "Return the selected study window, searchable places and repeatable walk inputs.\n\nStart with data.areas[0].demo. Preserve its datasetVersion and zone. Use parcel and inspection from the same area for the skyline study.",
         "operationId": "locations_api_v1_locations_get",
+        "parameters": [
+          {
+            "name": "areaId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^(connaught-place|delhi-[0-9]{5}-[0-9]{5})$",
+              "description": "Default Connaught Place, or delhi-LON-LAT rounded to thousandths of a degree.",
+              "default": "connaught-place",
+              "title": "Areaid"
+            },
+            "description": "Default Connaught Place, or delhi-LON-LAT rounded to thousandths of a degree."
+          }
+        ],
         "responses": {
           "200": {
             "description": "Locations and request metadata. Available areas and their public walk, parcel, inspection point and place list.",
@@ -753,6 +768,21 @@
         "summary": "Buildings",
         "description": "Get all licensed building footprints including the solar buffer.\n\nRead data.features as WGS84 polygons. Keep inner rings. Render heightM in metres and show source and attribution. Buffer buildings can cast shadows into the core.",
         "operationId": "buildings_api_v1_geography_buildings_get",
+        "parameters": [
+          {
+            "name": "areaId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^(connaught-place|delhi-[0-9]{5}-[0-9]{5})$",
+              "description": "Default Connaught Place, or delhi-LON-LAT rounded to thousandths of a degree.",
+              "default": "connaught-place",
+              "title": "Areaid"
+            },
+            "description": "Default Connaught Place, or delhi-LON-LAT rounded to thousandths of a degree."
+          }
+        ],
         "responses": {
           "200": {
             "description": "Buildings and request metadata. Attributed GeoJSON footprints including the shadow buffer.",
@@ -1116,6 +1146,21 @@
         "summary": "Network",
         "description": "Get bounded street context, walkable paths, crossings, public seats and parks.\n\nInspect geometry.type and properties.kind before rendering. A mapped street may be context only. Request a route to establish connectivity.",
         "operationId": "network_api_v1_geography_network_get",
+        "parameters": [
+          {
+            "name": "areaId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^(connaught-place|delhi-[0-9]{5}-[0-9]{5})$",
+              "description": "Default Connaught Place, or delhi-LON-LAT rounded to thousandths of a degree.",
+              "default": "connaught-place",
+              "title": "Areaid"
+            },
+            "description": "Default Connaught Place, or delhi-LON-LAT rounded to thousandths of a degree."
+          }
+        ],
         "responses": {
           "200": {
             "description": "Network and request metadata. Bounded street and park context, including features unavailable to walkers.",
@@ -1129,6 +1174,747 @@
                     "summary": "Local network response",
                     "externalValue": "../../../contracts/fixtures/network.json"
                   }
+                }
+              }
+            },
+            "headers": {
+              "X-Calculation-ID": {
+                "$ref": "#/components/headers/X-Calculation-ID"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/Cache-Control"
+              },
+              "X-Content-Type-Options": {
+                "$ref": "#/components/headers/X-Content-Type-Options"
+              },
+              "Referrer-Policy": {
+                "$ref": "#/components/headers/Referrer-Policy"
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_JSON. Send one finite UTF-8 JSON object, with unique keys and nesting up to 16.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "X-Calculation-ID": {
+                "$ref": "#/components/headers/X-Calculation-ID"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/Cache-Control"
+              },
+              "X-Content-Type-Options": {
+                "$ref": "#/components/headers/X-Content-Type-Options"
+              },
+              "Referrer-Policy": {
+                "$ref": "#/components/headers/Referrer-Policy"
+              }
+            }
+          },
+          "401": {
+            "description": "OWNER_REQUIRED. Supply the original owner bearer credential on protected operations.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "X-Calculation-ID": {
+                "$ref": "#/components/headers/X-Calculation-ID"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/Cache-Control"
+              },
+              "X-Content-Type-Options": {
+                "$ref": "#/components/headers/X-Content-Type-Options"
+              },
+              "Referrer-Policy": {
+                "$ref": "#/components/headers/Referrer-Policy"
+              },
+              "WWW-Authenticate": {
+                "$ref": "#/components/headers/WWW-Authenticate"
+              }
+            }
+          },
+          "403": {
+            "description": "NOT_OWNER. Use the credential issued for the parent snapshot.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "X-Calculation-ID": {
+                "$ref": "#/components/headers/X-Calculation-ID"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/Cache-Control"
+              },
+              "X-Content-Type-Options": {
+                "$ref": "#/components/headers/X-Content-Type-Options"
+              },
+              "Referrer-Policy": {
+                "$ref": "#/components/headers/Referrer-Policy"
+              }
+            }
+          },
+          "404": {
+            "description": "MISSING_RECORD or HTTP_ERROR. Confirm the path and obtain a fresh link if needed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "X-Calculation-ID": {
+                "$ref": "#/components/headers/X-Calculation-ID"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/Cache-Control"
+              },
+              "X-Content-Type-Options": {
+                "$ref": "#/components/headers/X-Content-Type-Options"
+              },
+              "Referrer-Policy": {
+                "$ref": "#/components/headers/Referrer-Policy"
+              }
+            }
+          },
+          "409": {
+            "description": "DATASET_MISMATCH, VERSION_MISMATCH or REVISION_MISMATCH. Reload current inputs and ask before recalculating. RECORD_CHANGED, INVALID_LINK and SNAPSHOT_MISMATCH need a fresh copy.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "X-Calculation-ID": {
+                "$ref": "#/components/headers/X-Calculation-ID"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/Cache-Control"
+              },
+              "X-Content-Type-Options": {
+                "$ref": "#/components/headers/X-Content-Type-Options"
+              },
+              "Referrer-Policy": {
+                "$ref": "#/components/headers/Referrer-Policy"
+              }
+            }
+          },
+          "410": {
+            "description": "EXPIRED. Ask the owner for a new link or a new save.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "X-Calculation-ID": {
+                "$ref": "#/components/headers/X-Calculation-ID"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/Cache-Control"
+              },
+              "X-Content-Type-Options": {
+                "$ref": "#/components/headers/X-Content-Type-Options"
+              },
+              "Referrer-Policy": {
+                "$ref": "#/components/headers/Referrer-Policy"
+              }
+            }
+          },
+          "413": {
+            "description": "REQUEST_TOO_LARGE, RESPONSE_TOO_LARGE or SAVE_TOO_LARGE. Limit the body to 64 KiB, reduce grid size, shorten a walk or increase sample spacing.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "X-Calculation-ID": {
+                "$ref": "#/components/headers/X-Calculation-ID"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/Cache-Control"
+              },
+              "X-Content-Type-Options": {
+                "$ref": "#/components/headers/X-Content-Type-Options"
+              },
+              "Referrer-Policy": {
+                "$ref": "#/components/headers/Referrer-Policy"
+              }
+            }
+          },
+          "415": {
+            "description": "UNSUPPORTED_MEDIA. POST accepts application/json. Keep photos on the device.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "X-Calculation-ID": {
+                "$ref": "#/components/headers/X-Calculation-ID"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/Cache-Control"
+              },
+              "X-Content-Type-Options": {
+                "$ref": "#/components/headers/X-Content-Type-Options"
+              },
+              "Referrer-Policy": {
+                "$ref": "#/components/headers/Referrer-Policy"
+              }
+            }
+          },
+          "422": {
+            "description": "INVALID_INPUT or a domain error. Check the error code and correct the inputs before retrying.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "X-Calculation-ID": {
+                "$ref": "#/components/headers/X-Calculation-ID"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/Cache-Control"
+              },
+              "X-Content-Type-Options": {
+                "$ref": "#/components/headers/X-Content-Type-Options"
+              },
+              "Referrer-Policy": {
+                "$ref": "#/components/headers/Referrer-Policy"
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMIT. Pause and respect Retry-After.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "X-Calculation-ID": {
+                "$ref": "#/components/headers/X-Calculation-ID"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/Cache-Control"
+              },
+              "X-Content-Type-Options": {
+                "$ref": "#/components/headers/X-Content-Type-Options"
+              },
+              "Referrer-Policy": {
+                "$ref": "#/components/headers/Referrer-Policy"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            }
+          },
+          "500": {
+            "description": "UNAVAILABLE. Record the request ID and check service readiness.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "X-Calculation-ID": {
+                "$ref": "#/components/headers/X-Calculation-ID"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/Cache-Control"
+              },
+              "X-Content-Type-Options": {
+                "$ref": "#/components/headers/X-Content-Type-Options"
+              },
+              "Referrer-Policy": {
+                "$ref": "#/components/headers/Referrer-Policy"
+              }
+            }
+          },
+          "503": {
+            "description": "DATA_UNAVAILABLE, STORAGE_UNAVAILABLE, DATABASE_VERSION or LINK_CONFIGURATION. Respect Retry-After and check service configuration if failures persist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "X-Calculation-ID": {
+                "$ref": "#/components/headers/X-Calculation-ID"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/Cache-Control"
+              },
+              "X-Content-Type-Options": {
+                "$ref": "#/components/headers/X-Content-Type-Options"
+              },
+              "Referrer-Policy": {
+                "$ref": "#/components/headers/Referrer-Policy"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            }
+          },
+          "504": {
+            "description": "TIMEOUT. Simplify the calculation before retrying. Check for prior writes first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "X-Calculation-ID": {
+                "$ref": "#/components/headers/X-Calculation-ID"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/Cache-Control"
+              },
+              "X-Content-Type-Options": {
+                "$ref": "#/components/headers/X-Content-Type-Options"
+              },
+              "Referrer-Policy": {
+                "$ref": "#/components/headers/Referrer-Policy"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/geography/delhi": {
+      "get": {
+        "tags": [
+          "Geography"
+        ],
+        "summary": "Delhi Index",
+        "description": "Return the NCT outline and local place index for citywide search.\n\nSearch the named features and display the Delhi NCT boundary. To study a point, round longitude and latitude individually to thousandths of a degree and pass areaId=delhi-LON-LAT to locations, geography/network and geography/buildings.",
+        "operationId": "delhi_index_api_v1_geography_delhi_get",
+        "responses": {
+          "200": {
+            "description": "DelhiIndex and request metadata. Delhi NCT place index and simplified display boundary with closed outer rings.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reply_DelhiIndex_"
+                }
+              }
+            },
+            "headers": {
+              "X-Calculation-ID": {
+                "$ref": "#/components/headers/X-Calculation-ID"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/Cache-Control"
+              },
+              "X-Content-Type-Options": {
+                "$ref": "#/components/headers/X-Content-Type-Options"
+              },
+              "Referrer-Policy": {
+                "$ref": "#/components/headers/Referrer-Policy"
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_JSON. Send one finite UTF-8 JSON object, with unique keys and nesting up to 16.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "X-Calculation-ID": {
+                "$ref": "#/components/headers/X-Calculation-ID"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/Cache-Control"
+              },
+              "X-Content-Type-Options": {
+                "$ref": "#/components/headers/X-Content-Type-Options"
+              },
+              "Referrer-Policy": {
+                "$ref": "#/components/headers/Referrer-Policy"
+              }
+            }
+          },
+          "401": {
+            "description": "OWNER_REQUIRED. Supply the original owner bearer credential on protected operations.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "X-Calculation-ID": {
+                "$ref": "#/components/headers/X-Calculation-ID"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/Cache-Control"
+              },
+              "X-Content-Type-Options": {
+                "$ref": "#/components/headers/X-Content-Type-Options"
+              },
+              "Referrer-Policy": {
+                "$ref": "#/components/headers/Referrer-Policy"
+              },
+              "WWW-Authenticate": {
+                "$ref": "#/components/headers/WWW-Authenticate"
+              }
+            }
+          },
+          "403": {
+            "description": "NOT_OWNER. Use the credential issued for the parent snapshot.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "X-Calculation-ID": {
+                "$ref": "#/components/headers/X-Calculation-ID"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/Cache-Control"
+              },
+              "X-Content-Type-Options": {
+                "$ref": "#/components/headers/X-Content-Type-Options"
+              },
+              "Referrer-Policy": {
+                "$ref": "#/components/headers/Referrer-Policy"
+              }
+            }
+          },
+          "404": {
+            "description": "MISSING_RECORD or HTTP_ERROR. Confirm the path and obtain a fresh link if needed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "X-Calculation-ID": {
+                "$ref": "#/components/headers/X-Calculation-ID"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/Cache-Control"
+              },
+              "X-Content-Type-Options": {
+                "$ref": "#/components/headers/X-Content-Type-Options"
+              },
+              "Referrer-Policy": {
+                "$ref": "#/components/headers/Referrer-Policy"
+              }
+            }
+          },
+          "409": {
+            "description": "DATASET_MISMATCH, VERSION_MISMATCH or REVISION_MISMATCH. Reload current inputs and ask before recalculating. RECORD_CHANGED, INVALID_LINK and SNAPSHOT_MISMATCH need a fresh copy.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "X-Calculation-ID": {
+                "$ref": "#/components/headers/X-Calculation-ID"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/Cache-Control"
+              },
+              "X-Content-Type-Options": {
+                "$ref": "#/components/headers/X-Content-Type-Options"
+              },
+              "Referrer-Policy": {
+                "$ref": "#/components/headers/Referrer-Policy"
+              }
+            }
+          },
+          "410": {
+            "description": "EXPIRED. Ask the owner for a new link or a new save.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "X-Calculation-ID": {
+                "$ref": "#/components/headers/X-Calculation-ID"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/Cache-Control"
+              },
+              "X-Content-Type-Options": {
+                "$ref": "#/components/headers/X-Content-Type-Options"
+              },
+              "Referrer-Policy": {
+                "$ref": "#/components/headers/Referrer-Policy"
+              }
+            }
+          },
+          "413": {
+            "description": "REQUEST_TOO_LARGE, RESPONSE_TOO_LARGE or SAVE_TOO_LARGE. Limit the body to 64 KiB, reduce grid size, shorten a walk or increase sample spacing.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "X-Calculation-ID": {
+                "$ref": "#/components/headers/X-Calculation-ID"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/Cache-Control"
+              },
+              "X-Content-Type-Options": {
+                "$ref": "#/components/headers/X-Content-Type-Options"
+              },
+              "Referrer-Policy": {
+                "$ref": "#/components/headers/Referrer-Policy"
+              }
+            }
+          },
+          "415": {
+            "description": "UNSUPPORTED_MEDIA. POST accepts application/json. Keep photos on the device.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "X-Calculation-ID": {
+                "$ref": "#/components/headers/X-Calculation-ID"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/Cache-Control"
+              },
+              "X-Content-Type-Options": {
+                "$ref": "#/components/headers/X-Content-Type-Options"
+              },
+              "Referrer-Policy": {
+                "$ref": "#/components/headers/Referrer-Policy"
+              }
+            }
+          },
+          "422": {
+            "description": "INVALID_INPUT or a domain error. Check the error code and correct the inputs before retrying.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "X-Calculation-ID": {
+                "$ref": "#/components/headers/X-Calculation-ID"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/Cache-Control"
+              },
+              "X-Content-Type-Options": {
+                "$ref": "#/components/headers/X-Content-Type-Options"
+              },
+              "Referrer-Policy": {
+                "$ref": "#/components/headers/Referrer-Policy"
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMIT. Pause and respect Retry-After.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "X-Calculation-ID": {
+                "$ref": "#/components/headers/X-Calculation-ID"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/Cache-Control"
+              },
+              "X-Content-Type-Options": {
+                "$ref": "#/components/headers/X-Content-Type-Options"
+              },
+              "Referrer-Policy": {
+                "$ref": "#/components/headers/Referrer-Policy"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            }
+          },
+          "500": {
+            "description": "UNAVAILABLE. Record the request ID and check service readiness.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "X-Calculation-ID": {
+                "$ref": "#/components/headers/X-Calculation-ID"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/Cache-Control"
+              },
+              "X-Content-Type-Options": {
+                "$ref": "#/components/headers/X-Content-Type-Options"
+              },
+              "Referrer-Policy": {
+                "$ref": "#/components/headers/Referrer-Policy"
+              }
+            }
+          },
+          "503": {
+            "description": "DATA_UNAVAILABLE, STORAGE_UNAVAILABLE, DATABASE_VERSION or LINK_CONFIGURATION. Respect Retry-After and check service configuration if failures persist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "X-Calculation-ID": {
+                "$ref": "#/components/headers/X-Calculation-ID"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/Cache-Control"
+              },
+              "X-Content-Type-Options": {
+                "$ref": "#/components/headers/X-Content-Type-Options"
+              },
+              "Referrer-Policy": {
+                "$ref": "#/components/headers/Referrer-Policy"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            }
+          },
+          "504": {
+            "description": "TIMEOUT. Simplify the calculation before retrying. Check for prior writes first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "X-Calculation-ID": {
+                "$ref": "#/components/headers/X-Calculation-ID"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/Cache-Control"
+              },
+              "X-Content-Type-Options": {
+                "$ref": "#/components/headers/X-Content-Type-Options"
+              },
+              "Referrer-Policy": {
+                "$ref": "#/components/headers/Referrer-Policy"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/routes/delhi": {
+      "post": {
+        "tags": [
+          "Routes"
+        ],
+        "summary": "Delhi Walk",
+        "description": "Follow connected mapped streets. Exposure estimates apply only inside a local study.\n\nPlan a distance-only preview on connected streets within the territory. The snap offsets are excluded from distance. Verify real foot access, especially at crossings and bridges. Open a local window for shadow and comfort calculations.",
+        "operationId": "delhi_walk_api_v1_routes_delhi_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DelhiWalk"
+              },
+              "examples": {
+                "city-walk": {
+                  "summary": "Delhi demo · city-walk",
+                  "value": {
+                    "origin": [
+                      77.2245,
+                      28.6299
+                    ],
+                    "destination": [
+                      77.2341,
+                      28.6259
+                    ],
+                    "speedMps": 1.25
+                  }
+                }
+              }
+            }
+          },
+          "required": true,
+          "description": "Two territory points and walking speed for a citywide preview."
+        },
+        "responses": {
+          "200": {
+            "description": "DelhiRoute and request metadata. Mapped street preview with estimated walk time and uncounted endpoint gaps.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reply_DelhiRoute_"
                 }
               }
             },
@@ -9315,6 +10101,30 @@
             "type": "number",
             "title": "Estimatedpct",
             "description": "Percentage of core footprints without a recorded height."
+          },
+          "routingAvailable": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Routingavailable",
+            "description": "False when a local walk cannot be established. Omitted on the pinned demo."
+          },
+          "coverageNote": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Coveragenote",
+            "description": "Coverage limits for the current window, including estimated heights."
           }
         },
         "additionalProperties": false,
@@ -9917,6 +10727,119 @@
             28.6336414
           ]
         ]
+      },
+      "DelhiIndex": {
+        "properties": {
+          "version": {
+            "type": "string",
+            "title": "Version",
+            "description": "City index release. Each detailed window has a separate datasetVersion."
+          },
+          "bounds": {
+            "$ref": "#/components/schemas/BBox",
+            "description": "Core rectangle in west, south, east, north order."
+          },
+          "boundary": {
+            "items": {
+              "items": {
+                "$ref": "#/components/schemas/Coord"
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Boundary",
+            "description": "Closed exterior rings of the Delhi NCT in longitude, latitude order."
+          },
+          "places": {
+            "items": {
+              "$ref": "#/components/schemas/Place"
+            },
+            "type": "array",
+            "title": "Places",
+            "description": "Search or display these points locally, preserving their IDs."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "version",
+          "bounds",
+          "boundary",
+          "places"
+        ],
+        "title": "DelhiIndex",
+        "description": "Delhi NCT place index and simplified display boundary with closed outer rings."
+      },
+      "DelhiRoute": {
+        "properties": {
+          "line": {
+            "items": {
+              "$ref": "#/components/schemas/Coord"
+            },
+            "type": "array",
+            "title": "Line",
+            "description": "Ordered longitude and latitude coordinates along the connected street network."
+          },
+          "distanceM": {
+            "type": "number",
+            "title": "Distancem",
+            "description": "Projected walking distance in metres."
+          },
+          "durationSeconds": {
+            "type": "number",
+            "title": "Durationseconds",
+            "description": "Walking duration at the requested speed."
+          },
+          "originSnapM": {
+            "type": "number",
+            "title": "Originsnapm",
+            "description": "Distance in metres from the chosen start to the mapped street."
+          },
+          "destinationSnapM": {
+            "type": "number",
+            "title": "Destinationsnapm",
+            "description": "Distance in metres from the chosen end to the mapped street."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "line",
+          "distanceM",
+          "durationSeconds",
+          "originSnapM",
+          "destinationSnapM"
+        ],
+        "title": "DelhiRoute",
+        "description": "Mapped street preview with estimated walk time and uncounted endpoint gaps."
+      },
+      "DelhiWalk": {
+        "properties": {
+          "origin": {
+            "$ref": "#/components/schemas/Coord",
+            "description": "Start within 40 m of a walking node."
+          },
+          "destination": {
+            "$ref": "#/components/schemas/Coord",
+            "description": "End near a distinct connected walking node."
+          },
+          "speedMps": {
+            "type": "number",
+            "maximum": 2.5,
+            "minimum": 0.6,
+            "title": "Speedmps",
+            "description": "Constant walking speed in metres per second."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "origin",
+          "destination",
+          "speedMps"
+        ],
+        "title": "DelhiWalk",
+        "description": "Two territory points and walking speed for a citywide preview."
       },
       "Detour": {
         "properties": {
@@ -11132,6 +12055,46 @@
         ],
         "title": "Reply[Comparison]",
         "description": "Successful Comparison result and per-request metadata."
+      },
+      "Reply_DelhiIndex_": {
+        "properties": {
+          "meta": {
+            "$ref": "#/components/schemas/Meta",
+            "description": "Version, time, source, units and diagnostics for this response."
+          },
+          "data": {
+            "$ref": "#/components/schemas/DelhiIndex",
+            "description": "Typed result for this operation."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "meta",
+          "data"
+        ],
+        "title": "Reply[DelhiIndex]",
+        "description": "Successful DelhiIndex result and per-request metadata."
+      },
+      "Reply_DelhiRoute_": {
+        "properties": {
+          "meta": {
+            "$ref": "#/components/schemas/Meta",
+            "description": "Version, time, source, units and diagnostics for this response."
+          },
+          "data": {
+            "$ref": "#/components/schemas/DelhiRoute",
+            "description": "Typed result for this operation."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "meta",
+          "data"
+        ],
+        "title": "Reply[DelhiRoute]",
+        "description": "Successful DelhiRoute result and per-request metadata."
       },
       "Reply_Grid_": {
         "properties": {

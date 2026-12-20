@@ -39,6 +39,12 @@ def test_all_reads_and_compute_operations(client, walk, lens_reference):
         "locations": None,
         "geography/buildings": None,
         "geography/network": None,
+        "geography/delhi": None,
+        "routes/delhi": {
+            "origin": [77.2245, 28.6299],
+            "destination": [77.2341, 28.6259],
+            "speedMps": 1.25,
+        },
         "solar/position": scene,
         "solar/day-profile": scene,
         "shadows/calculate": scene,
@@ -66,7 +72,15 @@ def test_all_reads_and_compute_operations(client, walk, lens_reference):
         assert set(payload) == {"meta", "data"}
         meta = payload["meta"]
         assert meta["scenarioVersion"] == 1
-        assert meta["datasetVersion"] == walk["datasetVersion"]
+        if path == "geography/delhi":
+            city_version = payload["data"]["version"]
+            assert city_version.startswith("dl-")
+            assert meta["datasetVersion"] == city_version
+        elif path == "routes/delhi":
+            assert meta["datasetVersion"] == city_version
+            assert len(payload["data"]["line"]) > 2
+        else:
+            assert meta["datasetVersion"] == walk["datasetVersion"]
         assert meta["zone"] == walk["zone"] and meta["source"] == "local"
         assert meta["modelVersion"] == MODEL_VERSION and meta["schemaVersion"] == SCHEMA_VERSION
         assert datetime.fromisoformat(meta["instantUtc"]).tzinfo == UTC

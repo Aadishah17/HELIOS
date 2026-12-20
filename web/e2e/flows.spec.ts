@@ -274,23 +274,27 @@ intercepted('check consent, expiry, invalid links and incompatible maps', async 
   await page.getByLabel('Share code or link').fill('https://invalid.example/share#wrong')
   await submit()
   await expect(dialog).toContainText('43-character')
-  let expired = true
-  await page.route('**/api/v1/shares/resolve', (route) =>
-    route.fulfill(
-      expired
-        ? { status: 410, json: { error: { message: 'This share expired.' } } }
-        : {
-            json: {
-              meta: { source: 'local', scenarioVersion: 1, calculationId: 'mock' },
-              data: { datasetVersion: area.datasetVersion + '-mismatch' },
-            },
-          },
-    ),
-  )
+  let reply: 'expired' | 'missingArea' | 'differentMap' = 'expired'
+  const datasetVersion = area.datasetVersion + '-mismatch'
+  await page.route('**/api/v1/shares/resolve', (route) => {
+    if (reply === 'expired') {
+      return route.fulfill({ status: 410, json: { error: { message: 'This share expired.' } } })
+    }
+    const walk = reply === 'missingArea' ? {} : { ...area.demo, datasetVersion }
+    return route.fulfill({
+      json: {
+        meta: { source: 'local', scenarioVersion: 1, calculationId: 'mock', datasetVersion },
+        data: { datasetVersion, scenario: { walk } },
+      },
+    })
+  })
   await page.getByLabel('Share code or link').fill('x'.repeat(43))
   await submit()
   await expect(dialog).toContainText('expired')
-  expired = false
+  reply = 'missingArea'
+  await submit()
+  await expect(dialog).toContainText('no neighbourhood')
+  reply = 'differentMap'
   await submit()
   await expect(dialog).toContainText('different map')
   await button(page, 'Close').click()

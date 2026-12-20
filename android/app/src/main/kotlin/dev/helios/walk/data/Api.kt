@@ -30,19 +30,23 @@ internal fun apiClient(baseUrl: String): OkHttpClient =
         }
         .build()
 
-fun newApi(): Api {
+fun newApi(): Api = apiAt(BuildConfig.API_BASE_URL)
+
+internal fun apiAt(baseUrl: String): Api {
     return Retrofit.Builder()
-        .baseUrl(BuildConfig.API_BASE_URL)
-        .client(apiClient(BuildConfig.API_BASE_URL))
+        .baseUrl(baseUrl)
+        .client(apiClient(baseUrl))
         .addConverterFactory(wire.asConverterFactory("application/json".toMediaType()))
         .build()
         .create(Api::class.java)
 }
 
 interface Api {
-    @GET("locations") suspend fun areas(): Envelope<Areas>
-    @GET("geography/buildings") suspend fun buildings(): Envelope<JsonObject>
-    @GET("geography/network") suspend fun network(): Envelope<JsonObject>
+    @GET("locations") suspend fun areas(@Query("areaId") areaId: String? = null): Envelope<Areas>
+    @GET("geography/buildings") suspend fun buildings(@Query("areaId") areaId: String? = null): Envelope<JsonObject>
+    @GET("geography/network") suspend fun network(@Query("areaId") areaId: String? = null): Envelope<JsonObject>
+    @GET("geography/delhi") suspend fun delhi(): Envelope<Delhi>
+    @POST("routes/delhi") suspend fun cityWalk(@Body request: CityWalkRequest): Envelope<CityWalk>
     @POST("routes/compare") suspend fun compare(@Body walk: Walk): Envelope<Comparison>
     @POST("shadows/calculate") suspend fun shadows(@Body scene: Scene): Envelope<Shadows>
     @POST("thermal/point") suspend fun point(@Body request: PointRequest): Envelope<PointResult>

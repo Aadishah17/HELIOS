@@ -9,14 +9,13 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 from datetime import datetime, timedelta
-from functools import lru_cache
 
 import numpy as np
 import shapely as sg
 from shapely.geometry import shape
 
 from .district import district, project
-from .geo import RADIUS_M
+from .geo import get_geo
 from .models import (
     ParkExposure,
     PointRequest,
@@ -28,7 +27,7 @@ from .models import (
     WinterRun,
     WinterTotals,
 )
-from .results import result_cache
+from .results import geo_cache, result_cache
 from .routes import compare, recommended
 from .shadows import SUN, Array, Edits, skyline
 from .solar import angles
@@ -55,11 +54,12 @@ class Receivers:
     park_groups: tuple[tuple[str, int, int], ...]
 
 
-@lru_cache(maxsize=2)
+@geo_cache(maxsize=2)
 def receivers(version: str) -> Receivers:
     """One exterior sample per nontrivial wall and a ground lattice inside each public park."""
     city = district()
     base = skyline(version, ())
+    radius = get_geo().radius_m
     blocks = []
     for poly, height in zip(city.footprints, city.heights, strict=True):
         if height <= FACADE_HEIGHT_M:
@@ -77,12 +77,14 @@ def receivers(version: str) -> Receivers:
             normal = -normal
         # Offset outward to avoid self-intersection. A neighbour can mask the wall.
         blocks.append(np.column_stack((middle + 0.15 * normal, normal, lengths[valid])))
-    walls = np.vstack(blocks)
-    walls = walls[(np.abs(walls[:, :2]) < RADIUS_M).all(axis=1)]
+    walls = np.vstack(blocks) if blocks else np.empty((0, 5))
+    walls = walls[(np.abs(walls[:, :2]) < radius).all(axis=1)]
+    walls = walls[sg.contains_xy([base.coverage], walls[:, 0], walls[:, 1])]
     covered, _ = base.index.query(sg.points(walls[:, :2]), predicate="intersects")
     walls = np.delete(walls, np.unique(covered), axis=0)
-    axis = np.arange(-RADIUS_M, RADIUS_M + 1.0, 12.0)
+    axis = np.arange(-radius, radius + 1.0, 12.0)
     grid = np.column_stack((np.repeat(axis, len(axis)), np.tile(axis, len(axis))))
+    grid = grid[sg.contains_xy([base.coverage], grid[:, 0], grid[:, 1])]
     park_ids = {p.id: p.name for p in city.seats if p.kind == "park"}
     groups = []
     park_sites = []
@@ -99,6 +101,8 @@ def receivers(version: str) -> Receivers:
             park_sites.append(sites)
             cursor += len(sites)
     parks = np.vstack(park_sites) if park_sites else np.empty((0, 2))
+    walls.flags.writeable = False
+    parks.flags.writeable = False
     return Receivers(walls[:, :2], walls[:, 2:4], walls[:, 4], parks, tuple(groups))
 
 
@@ -110,11 +114,12 @@ class Light:
     park_minutes: tuple[float, ...]
 
 
-@lru_cache(maxsize=32)
+@geo_cache(maxsize=32)
 def sunlight(version: str, edits: Edits, start: datetime) -> tuple[Light, ...]:
     """Hourly geometric gains are reusable across changes in weather, capacity or demand."""
     sky = skyline(version, edits)
     walls = receivers(version)
+    total = float(walls.widths.sum())
     park = np.zeros((HOURS, len(walls.park_groups)))
     if len(walls.parks):
         # Five-minute sampling avoids missing a shadow crossing a small park entrance.
@@ -128,7 +133,7 @@ def sunlight(version: str, edits: Edits, start: datetime) -> tuple[Light, ...]:
         az, alt = angles(t + timedelta(minutes=30))
         visible = 0.0
         gain = 0.0
-        if alt > 0:
+        if alt > 0 and total > 0:
             a, h = math.radians(az), math.radians(alt)
             incidence = (
                 walls.normals[:, 0] * math.sin(a) + walls.normals[:, 1] * math.cos(a)
@@ -136,7 +141,6 @@ def sunlight(version: str, edits: Edits, start: datetime) -> tuple[Light, ...]:
             facing = np.flatnonzero(incidence > 0)
             states = sky.evaluate(walls.points[facing], az, alt, height_m=FACADE_HEIGHT_M)
             lit = facing[states == SUN]
-            total = float(walls.widths.sum())
             visible = 100 * float(walls.widths[lit].sum()) / total
             fraction = float(np.dot(walls.widths[lit], incidence[lit])) / total
             gain = GLAZING_M2 * SOLAR_TRANSMITTANCE * BEAM_KW_M2 * math.sin(h) ** 0.3 * fraction
@@ -297,6 +301,13 @@ def winterverse(request: WinterRequest) -> WinterReport:
         )
         for i, (name, start, stop) in enumerate(sites.park_groups)
     ]
+    gaps = []
+    if not len(sites.points):
+        gaps.append(
+            "No mapped facade samples are available. The simulation credits zero solar gain."
+        )
+    if not parks:
+        gaps.append("No park samples are available. Zero park minutes indicate missing data.")
     return WinterReport(
         model_version=WINTER_VERSION,
         settings=settings,
@@ -312,7 +323,7 @@ def winterverse(request: WinterRequest) -> WinterReport:
         route_id=chosen.id,
         route_comfort=comfort(walk.weather, 30 * adjusted / chosen.duration_seconds),
         route_adjusted_sun_seconds=adjusted,
-        explanation=explain(reference, weather, scenario)
+        explanation=" ".join([*gaps, explain(reference, weather, scenario)])
         + (
             f" At the same weather, point comfort changes from {original.comfort:g} to {point.comfort:g} out of 100 with the skyline edit."
             if abs(original.comfort - point.comfort) > 1e-8
@@ -320,6 +331,7 @@ def winterverse(request: WinterRequest) -> WinterReport:
         ),
         assumptions=[
             NOTICE,
+            *gaps,
             "Only confirmed sunlight contributes to gains and park minutes. Low-angle rays can leave the map near sunrise or sunset.",
             "Each hour uses a single heat balance. Sun on modelled first-storey walls offsets demand. No measured windows or indoor temperatures.",
             "The reference has clear skies, wind at 1 m/s and no edits. The selected weather lasts for the chosen duration, then recovers over three hours.",

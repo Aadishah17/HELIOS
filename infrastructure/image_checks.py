@@ -8,9 +8,8 @@ import sys
 import time
 import uuid
 from copy import deepcopy
+from pathlib import Path
 from types import SimpleNamespace
-
-from helios.main import handler
 
 
 def require(condition, check):
@@ -18,16 +17,77 @@ def require(condition, check):
         raise SystemExit(f"Image check failed at {check}.")
 
 
+def check_delhi(directory, expected, call):
+    """Match the package to the host manifest before exercising the city APIs."""
+    manifest = (directory / "manifest.json").read_bytes()
+    require(
+        hashlib.sha256(manifest).hexdigest() == expected["manifestSha256"],
+        "Delhi manifest",
+    )
+    database = directory / "city.sqlite3"
+    require(database.stat().st_size == expected["bytes"], "Delhi database size")
+    with database.open("rb") as stream:
+        require(
+            hashlib.file_digest(stream, "sha256").hexdigest() == expected["sha256"],
+            "Delhi database SHA-256",
+        )
+    index = call("GET", "/geography/delhi", version=expected["version"])
+    require(
+        index["version"] == expected["version"]
+        and index["places"]
+        and index["boundary"],
+        "Delhi geography",
+    )
+    # India Gate is a fixed public sample. Do not record query strings or locations.
+    area_id = "delhi-77239-28612"
+    selection = call("GET", "/locations", area_id=area_id)["areas"]
+    require(
+        len(selection) == 1 and selection[0]["areaId"] == area_id,
+        "Delhi location selection",
+    )
+    journey = call(
+        "POST",
+        "/routes/delhi",
+        {
+            "origin": [77.2245, 28.6299],
+            "destination": [77.2341, 28.6259],
+            "speedMps": 1.25,
+        },
+        version=expected["version"],
+    )
+    require(
+        len(journey["line"]) > 2
+        and journey["distanceM"] > 0
+        and journey["durationSeconds"] > 0,
+        "Delhi walking route",
+    )
+    return {**expected, "places": len(index["places"])}
+
+
 def main():
+    from helios.main import handler
+
     require(os.environ["HELIOS_MODE"] == "local", "local storage")
     shared = json.load(sys.stdin)
     walk = json.loads(shared["event"]["body"])
     timings = []
 
-    def call(method, endpoint, body=None, *, status=(200,), owner=None):
+    def call(
+        method,
+        endpoint,
+        body=None,
+        *,
+        status=(200,),
+        owner=None,
+        version=None,
+        area_id=None,
+    ):
         gateway = deepcopy(shared["event"])
         path = "/api/v1" + endpoint
         gateway["rawPath"] = path
+        if area_id:
+            gateway["rawQueryString"] = "areaId=" + area_id
+            gateway["queryStringParameters"] = {"areaId": area_id}
         gateway["requestContext"]["http"].update(method=method, path=path)
         gateway["headers"]["origin"] = "http://localhost:5173"
         if owner:
@@ -71,7 +131,13 @@ def main():
             meta["source"] == "local" and meta["calculationId"] == identifier,
             "source label",
         )
-        require(meta["datasetVersion"] == walk["datasetVersion"], "dataset identity")
+        if area_id:
+            version = response["data"]["areas"][0]["datasetVersion"]
+            require(version and version != walk["datasetVersion"], "area dataset")
+        require(
+            meta["datasetVersion"] == (version or walk["datasetVersion"]),
+            "dataset identity",
+        )
         timings[-1]["cacheHit"] = meta["cacheHit"]
         return response["data"]
 
@@ -90,7 +156,12 @@ def main():
     )
     call("POST", "/routes/calculate", walk)
     call("GET", "/health")
+    city = {}
+    if "delhi" in shared:
+        directory = Path(os.environ.get("LAMBDA_TASK_ROOT", "/var/task")) / "data/delhi"
+        city["delhi"] = check_delhi(directory, shared["delhi"], call)
     area = call("GET", "/locations")["areas"][0]
+    require(area["areaId"] == walk["areaId"], "default area after location selection")
     for feature in ("buildings", "network"):
         geo = call("GET", "/geography/" + feature)
         require(len(geo["features"]) > 0, "geometry")
@@ -170,6 +241,7 @@ def main():
                 "python": platform.python_version(),
                 "model": restored["modelVersion"],
                 "dataset": walk["datasetVersion"],
+                **city,
                 "winterverseMs": winter_time,
                 "constrainedHours": report["scenario"]["totals"]["constrainedHours"],
                 "winterModel": report["modelVersion"],

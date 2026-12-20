@@ -18,14 +18,26 @@ from numpy.typing import NDArray
 from shapely import affinity
 
 from .district import District, district, validate_point
-from .geo import RADIUS_M, UNPROJECT, xy
+from .geo import RADIUS_M, get_geo, xy
 from .models import Collection, Edit, Feature, Polygon, Problem, Scene, Shadows, State
-from .results import result_cache
+from .results import geo_cache, result_cache
 from .solar import position
 
 type Array = NDArray[np.float64]
 type Edits = tuple[Edit, ...]
-CORE = sg.box(-RADIUS_M, -RADIUS_M, RADIUS_M, RADIUS_M)
+
+
+@lru_cache(maxsize=8)
+def _core(radius: float) -> sg.Polygon:
+    return sg.box(-radius, -radius, radius, radius)
+
+
+def _survey_core(coverage: sg.Geometry) -> sg.Geometry:
+    core = _core(get_geo().radius_m)
+    return core if coverage.covers(core) else sg.intersection(core, coverage, grid_size=0.001)
+
+
+CORE = _core(RADIUS_M)
 # No building in the 2.5 km square can reach a sample beyond this diagonal.
 MAX_RAY_M = 3600.0
 SUN, SHADE, UNKNOWN, NIGHT = range(4)
@@ -83,11 +95,12 @@ def rectangle(edit: Edit) -> sg.Polygon:
 
 
 def validate_edits(city: District, edits: Edits) -> tuple[sg.Polygon, ...]:
+    core = _core(get_geo().radius_m)
     polygons: list[sg.Polygon] = []
     for edit in edits:
         validate_point(edit.center)
         b = rectangle(edit)
-        if not CORE.covers(b):
+        if not core.covers(b) or not city.coverage.covers(b):
             raise Problem("INVALID_PARCEL", "Move the entire building inside the mapped area.")
         if len(city.public_spaces.query(b, predicate="intersects")):
             raise Problem("PUBLIC_SPACE_CONFLICT", "Keep public parks and benches clear.")
@@ -120,7 +133,7 @@ class Sky:
         self,
         footprints: tuple[sg.Polygon, ...],
         heights: tuple[float, ...],
-        coverage: sg.Polygon,
+        coverage: sg.Geometry,
         *,
         boundary_height: float | None = None,
     ):
@@ -130,6 +143,7 @@ class Sky:
         # A local virtual tower cannot change the height prior outside the survey.
         self.boundary_height = self.tallest if boundary_height is None else boundary_height
         self.coverage = coverage
+        self._convex = coverage.equals(coverage.convex_hull)
         self.index = sg.STRtree(footprints)
         self.groups = []
         for lower, upper in [(0, 12.8), (12.8, 25.6), (25.6, 55), (55, 110), (110, 300)]:
@@ -138,6 +152,7 @@ class Sky:
                 continue
             tree = sg.STRtree([footprints[i] for i in selected])
             chosen = np.array([heights[i] for i in selected], dtype=float)
+            chosen.flags.writeable = False
             # Cached footprints are shared across request workers. Never attach
             # mutable prepared GEOS indexes to those shared geometry instances.
             self.groups.append(Group(tree, chosen, float(chosen.max())))
@@ -166,9 +181,18 @@ class Sky:
             + direction
             * np.minimum(max(0.0, self.boundary_height - height_m) * multiplier, MAX_RAY_M)[:, None]
         )
-        out[live] = np.where(
-            sg.contains_xy([self.coverage], terminal[:, 0], terminal[:, 1]), SUN, UNKNOWN
-        )
+        # Empty mapping cannot establish open sky. A virtual tower can still
+        # shade a sample, but cannot fill gaps in the original survey.
+        out[live] = UNKNOWN
+        if self.boundary_height > 0:
+            clear = sg.contains_xy([self.coverage], terminal[:, 0], terminal[:, 1])
+            clear &= sg.contains_xy([self.coverage], src[:, 0], src[:, 1])
+            if not self._convex and clear.any():
+                # At the NCT boundary a ray can leave Delhi and re-enter it,
+                # even when both ends of the ray are on surveyed ground.
+                rays = sg.linestrings(np.stack((src[clear], terminal[clear]), axis=1))
+                clear[clear] = sg.covered_by(rays, self.coverage)
+            out[live[clear]] = SUN
         for group in self.groups:
             if group.tallest <= height_m:
                 continue
@@ -200,35 +224,40 @@ class Sky:
 
     def ground(self, when: datetime) -> tuple[sg.Geometry, float]:
         sun = position(when)
-        if not sun.daylight:
+        if not sun.daylight or not self.footprints:
             return sg.GeometryCollection(), 0.0
         # A projected caster can touch the core only if the volume swept by
         # the core back toward the sun reaches the original footprint.
         dx, dy = shadow_vector(self.tallest, sun.azimuth_deg, sun.elevation_deg)
-        search = project_prism(CORE, -dx, -dy)
+        core = _core(get_geo().radius_m)
+        search = project_prism(core, -dx, -dy)
         ids = self.index.query(search, predicate="intersects")
         parts = [self.footprints[i] for i in ids]
         all_shade = union_shadow(
             parts, [self.heights[i] for i in ids], sun.azimuth_deg, sun.elevation_deg
         )
         solid = sg.union_all(parts, grid_size=0.001)
+        surveyed = _survey_core(self.coverage)
         ground = sg.difference(
-            sg.intersection(all_shade, CORE, grid_size=0.001), solid, grid_size=0.001
+            sg.intersection(all_shade, surveyed, grid_size=0.001), solid, grid_size=0.001
         )
         return ground, float(ground.area)
 
 
-@lru_cache(maxsize=8)
+@geo_cache(maxsize=8)
 def skyline(version: str, edits: Edits) -> Sky:
     city = district()
     if city.area.dataset_version != version:
         raise Problem("DATASET_MISMATCH", "Reload the current area.", 409)
     additions = validate_edits(city, edits)
+    mapped = city.structures.query(_survey_core(city.coverage), predicate="intersects")
     return Sky(
         city.footprints + additions,
         city.heights + tuple(b.height_m for b in edits),
         city.coverage,
-        boundary_height=max(city.heights),
+        # Buffer-only buildings may cast known shadows, but do not establish
+        # that the actual study window has been mapped.
+        boundary_height=max(city.heights) if len(mapped) else 0.0,
     )
 
 
@@ -250,11 +279,12 @@ def shadow_result(version: str, edits: Edits, instant: datetime) -> Shadows:
     sky = skyline(version, edits)
     shade, area = sky.ground(instant)
     features = []
+    unproject = get_geo().unproject
     # Display precision only. Preserve the unsimplified analytic area and all rays.
     for p in polygons(sg.simplify(shade, 0.05, preserve_topology=True)):
         if p.area < 0.02:
             continue
-        ll = sg.transform(p, UNPROJECT.transform, interleaved=False)
+        ll = sg.transform(p, unproject.transform, interleaved=False)
         coords = [np.asarray(r.coords).round(8).tolist() for r in (ll.exterior, *ll.interiors)]
         features.append(
             Feature[Polygon, dict[str, str]](geometry=Polygon(coordinates=coords), properties={})

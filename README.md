@@ -20,6 +20,17 @@ Open [Route](https://main.d1c4je2njhvj3c.amplifyapp.com/route) and choose **Wint
 
 The Amplify website and Android debug build reached the Mumbai API. Both calculations matched their [CloudWatch Lambda reports](docs/evidence/aws/live-verification.json). [Verification details](docs/TESTING.md#live-aws-verification) distinguish live requests from local tests.
 
+## Explore Delhi locally
+
+The [hosted demo](https://main.d1c4je2njhvj3c.amplifyapp.com/route) and the video use Connaught Place. The source release adds 3,268 searchable places across Delhi NCT. Start the [local demo](#start-the-local-demo) to try either of these walks.
+
+- **Neighbourhood sunlight.** Open the Delhi search, choose Dwarka, then **Open neighbourhood**. Compare walks or try Winter Walk. **Launch Demo** returns to the original metro-to-park example.
+- **City walk.** Choose Khan Market and Lodhi Gardens. **Find city walk** follows the mapped pedestrian network and shows an estimated 1.30 km in about 16 minutes at the default speed. The first 13 m and last 6 m are gaps between the selected pins and the path. Check access on the ground. Sunlight comparisons apply only inside a local study.
+
+![The HELIOS city walk preview showing a mapped path between Khan Market and Lodhi Gardens](docs/evidence/web/delhi-walk.png)
+
+[Data, licence and reproducible build](docs/DATA_SOURCES.md#delhi-nct-index) · [Device and browser checks](docs/TESTING.md#delhi-release-checks)
+
 ## Start the local demo
 
 Use Python 3.12, uv and Node.js 22.12 or newer with npm. The initial install needs network access. The map, street graph and calibrated example are included. There is no account setup, API key, live weather dependency or map service to configure. Run from the repository root.

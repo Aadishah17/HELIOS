@@ -284,9 +284,32 @@ main {
   background: var(--hover);
   border-color: #697b94;
 }
-.search-place svg,
-.city-name {
+.search-place svg {
   color: var(--muted);
+}
+.delhi-label {
+  color: var(--light);
+  font-weight: 650;
+  border-right: 1px solid var(--stroke);
+  padding-right: 9px;
+}
+.coverage-note {
+  color: #ffe0ba;
+  border-left: 2px solid var(--gold);
+  line-height: 1.5;
+  font-size: 0.89rem;
+  margin: 12px 0 16px;
+  padding-left: 10px;
+}
+.compact-info .city-walk-link {
+  margin-left: auto;
+  font-size: 0.86rem;
+}
+.compact-info:has(.city-walk-link) {
+  gap: 9px;
+}
+.compact-info:has(.city-walk-link) > span + span {
+  padding-left: 9px;
 }
 .search-place svg:last-child {
   margin-left: auto;

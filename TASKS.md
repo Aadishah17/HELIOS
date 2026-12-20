@@ -23,7 +23,8 @@ Each checked item links to evidence or gives a command. Local tests, emulator ch
 - [ ] Real outdoor sensor and camera checks need a physical Android handset.
 - [x] Published the [repository](https://github.com/Aadishah17/HELIOS) and [public demo](https://www.youtube.com/watch?v=qiZ3b0tULs0). The solo entrant confirmed event check-in and student verification.
 - [x] The entrant confirmed the public YouTube video plays while signed out.
-- [ ] Review the [Winter Hacks form](https://www.wemakedevs.org/aws/winter/submit) and obtain final approval before submitting.
+- [x] Reviewed the [Winter Hacks form](https://www.wemakedevs.org/aws/winter/submit) with the solo entrant's approval. The event dashboard records submission status.
+- [x] On 20 December 2026, reproduced the Delhi map index and verified [local Delhi search, city walks and neighbourhood studies](docs/TESTING.md#delhi-release-checks) on web and Android. The deployed demo and video show the Connaught Place study.
 
 The log below preserves earlier observations and next actions as they were recorded. The checklist above and [release evidence](docs/TESTING.md) supersede earlier status reports.
 

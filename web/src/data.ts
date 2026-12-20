@@ -64,18 +64,19 @@ export function useQueriesForMap() {
   const sort = useSpace((s) => s.sort)
   const page = usePage()
   const receiving = useLocation().pathname === '/share'
-  const { datasetVersion: version } = area
+  const { datasetVersion: version, areaId } = area
+  const canRoute = area.routingAvailable !== false
   const stable = useStable(walk, 300)
   const moving = walk !== stable || playing
   const scene = useMemo(() => sceneOf(walk), [walk])
   const network = useQuery({
     queryKey: ['network', version],
-    queryFn: ({ signal }) => matching(read('geography/network', signal), version),
+    queryFn: ({ signal }) => matching(read('geography/network', signal, areaId), version),
     staleTime: Infinity,
   })
   const buildings = useQuery({
     queryKey: ['buildings', version],
-    queryFn: ({ signal }) => matching(read('geography/buildings', signal), version),
+    queryFn: ({ signal }) => matching(read('geography/buildings', signal, areaId), version),
     staleTime: Infinity,
   })
   const profile = useQuery({
@@ -112,7 +113,7 @@ export function useQueriesForMap() {
       walk.winterWalk && prior?.data.winterWalk && prior.meta.datasetVersion === version
         ? prior
         : undefined,
-    enabled: !moving && !frozen && !receiving,
+    enabled: canRoute && !moving && !frozen && !receiving,
   })
   const grid = useQuery({
     queryKey: ['grid', scene],
@@ -130,7 +131,7 @@ export function useQueriesForMap() {
     queryKey: ['change', walk, point],
     queryFn: ({ signal }) =>
       matching(calculate('simulation/compare', { walk, point }, signal), version),
-    enabled: !moving && page === 'twin' && !frozen && walk.edits.length > 0,
+    enabled: canRoute && !moving && page === 'twin' && !frozen && walk.edits.length > 0,
   })
   const ground = useQuery({
     queryKey: ['point', scene, point],
@@ -140,7 +141,7 @@ export function useQueriesForMap() {
       !moving &&
       (page === 'thermal' ||
         page === 'explore' ||
-        (page === 'twin' && (frozen !== null || walk.edits.length === 0))),
+        (page === 'twin' && (!canRoute || frozen !== null || walk.edits.length === 0))),
   })
   // A placeholder is for the map and labelled cards only. Never feed its
   // recommendation to a new Winterverse calculation, save or share.
@@ -157,6 +158,7 @@ export function useQueriesForMap() {
         comparison: comparison!,
       }),
     enabled:
+      canRoute &&
       !moving &&
       !frozen &&
       !receiving &&

@@ -33,7 +33,7 @@ export interface paths {
         };
         /**
          * Locations
-         * @description Return the supported area, searchable places and repeatable demo inputs.
+         * @description Return the selected study window, searchable places and repeatable walk inputs.
          */
         get: operations["locations_api_v1_locations_get"];
         put?: never;
@@ -78,6 +78,46 @@ export interface paths {
         get: operations["network_api_v1_geography_network_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/geography/delhi": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Delhi Index
+         * @description Return the NCT outline and local place index for citywide search.
+         */
+        get: operations["delhi_index_api_v1_geography_delhi_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/routes/delhi": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Delhi Walk
+         * @description Follow connected mapped streets. Exposure estimates apply only inside a local study.
+         */
+        post: operations["delhi_walk_api_v1_routes_delhi_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -475,6 +515,10 @@ export interface components {
             attribution: string;
             /** Estimatedpct */
             estimatedPct: number;
+            /** Routingavailable */
+            routingAvailable?: boolean | null;
+            /** Coveragenote */
+            coverageNote?: string | null;
         };
         BBox: [
             number,
@@ -609,6 +653,36 @@ export interface components {
             number,
             number
         ];
+        /** DelhiIndex */
+        DelhiIndex: {
+            /** Version */
+            version: string;
+            bounds: components["schemas"]["BBox"];
+            /** Boundary */
+            boundary: components["schemas"]["Coord"][][];
+            /** Places */
+            places: components["schemas"]["Place"][];
+        };
+        /** DelhiRoute */
+        DelhiRoute: {
+            /** Line */
+            line: components["schemas"]["Coord"][];
+            /** Distancem */
+            distanceM: number;
+            /** Durationseconds */
+            durationSeconds: number;
+            /** Originsnapm */
+            originSnapM: number;
+            /** Destinationsnapm */
+            destinationSnapM: number;
+        };
+        /** DelhiWalk */
+        DelhiWalk: {
+            origin: components["schemas"]["Coord"];
+            destination: components["schemas"]["Coord"];
+            /** Speedmps */
+            speedMps: number;
+        };
         /** Detour */
         Detour: {
             /**
@@ -961,6 +1035,16 @@ export interface components {
         Reply_Comparison_: {
             meta: components["schemas"]["Meta"];
             data: components["schemas"]["Comparison"];
+        };
+        /** Reply[DelhiIndex] */
+        Reply_DelhiIndex_: {
+            meta: components["schemas"]["Meta"];
+            data: components["schemas"]["DelhiIndex"];
+        };
+        /** Reply[DelhiRoute] */
+        Reply_DelhiRoute_: {
+            meta: components["schemas"]["Meta"];
+            data: components["schemas"]["DelhiRoute"];
         };
         /** Reply[Grid] */
         Reply_Grid_: {
@@ -1673,7 +1757,10 @@ export interface operations {
     };
     locations_api_v1_locations_get: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Default Connaught Place, or delhi-LON-LAT rounded to thousandths of a degree. */
+                areaId?: string;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -1810,7 +1897,10 @@ export interface operations {
     };
     buildings_api_v1_geography_buildings_get: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Default Connaught Place, or delhi-LON-LAT rounded to thousandths of a degree. */
+                areaId?: string;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -1947,7 +2037,10 @@ export interface operations {
     };
     network_api_v1_geography_network_get: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Default Connaught Place, or delhi-LON-LAT rounded to thousandths of a degree. */
+                areaId?: string;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -1961,6 +2054,284 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Reply_Network_"];
+                };
+            };
+            /** @description Invalid JSON */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Missing owner capability */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Owner capability rejected */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Record unavailable */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Stale version */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Record expired */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request or result too large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Send JSON */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Invalid input or no route */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Rate limited */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Service error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Unavailable dataset or storage */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Time limit exceeded */
+            504: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    delhi_index_api_v1_geography_delhi_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Reply_DelhiIndex_"];
+                };
+            };
+            /** @description Invalid JSON */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Missing owner capability */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Owner capability rejected */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Record unavailable */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Stale version */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Record expired */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request or result too large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Send JSON */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Invalid input or no route */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Rate limited */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Service error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Unavailable dataset or storage */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Time limit exceeded */
+            504: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    delhi_walk_api_v1_routes_delhi_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DelhiWalk"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Reply_DelhiRoute_"];
                 };
             };
             /** @description Invalid JSON */

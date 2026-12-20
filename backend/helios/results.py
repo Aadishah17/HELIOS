@@ -9,6 +9,8 @@ from datetime import UTC, datetime
 from functools import lru_cache, wraps
 from typing import Any
 
+from .geo import Coord, get_geo
+
 
 @dataclass
 class Lookup:
@@ -29,9 +31,28 @@ def observe[T](fn: Callable[..., T], *args: Any) -> tuple[T, Lookup]:
         _observation.reset(token)
 
 
-def result_cache[**P, T](maxsize: int) -> Callable[[Callable[P, T]], Callable[P, T]]:
+def geo_cache[**P, T](maxsize: int) -> Callable[[Callable[P, T]], Callable[P, T]]:
+    """Key pure helper results by the projection active during this synchronous call."""
+
     def decorate(fn: Callable[P, T]) -> Callable[P, T]:
         @lru_cache(maxsize=maxsize)
+        def compute(_scope: tuple[str, Coord, float], /, *args: Any, **kwargs: Any) -> T:
+            return fn(*args, **kwargs)
+
+        @wraps(fn)
+        def get(*args: Any, **kwargs: Any) -> T:
+            # Long-lived angle caches must not retain thousands of PROJ transformers.
+            geo = get_geo()
+            return compute((geo.area_id, geo.center, geo.radius_m), *args, **kwargs)
+
+        return get
+
+    return decorate
+
+
+def result_cache[**P, T](maxsize: int) -> Callable[[Callable[P, T]], Callable[P, T]]:
+    def decorate(fn: Callable[P, T]) -> Callable[P, T]:
+        @geo_cache(maxsize=maxsize)
         def compute(*args: Any, **kwargs: Any) -> tuple[T, datetime]:
             # Only misses enter compute. A nested call can never make a missed
             # outer result a hit. The outermost return supplies its timestamp.

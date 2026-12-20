@@ -6,6 +6,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonObject
 import retrofit2.HttpException
 import java.io.IOException
@@ -38,6 +39,22 @@ enum class Origin { Live, Cache, Example }
 data class Display<T>(val value: T, val origin: Origin)
 data class Geography(val buildings: String, val network: String, val version: String)
 
+@Serializable
+data class CachedWalk(val catalog: Envelope<Areas>, val study: Study) {
+    fun compatible(): Boolean {
+        val area = catalog.data.areas.singleOrNull() ?: return false
+        return study.scene.matches(area) && area.datasetVersion == catalog.meta.datasetVersion &&
+            study.meta.modelVersion == catalog.meta.modelVersion &&
+            study.meta.datasetVersion == catalog.meta.datasetVersion &&
+            study.meta.scenarioVersion == catalog.meta.scenarioVersion && study.comparison.routes.isNotEmpty() &&
+            (study.winterverse == null || study.winterverse.matches(study.scene, study.comparison))
+    }
+}
+
+// Keep the existing demo slots, and one bounded set for the latest custom walk.
+// Never include a coordinate or user-selected area ID in a plaintext Room key.
+fun cacheSlot(areaId: String, name: String) = if (areaId == DEMO_AREA_ID) name else "delhi-$name"
+
 suspend fun <T> safely(action: suspend () -> T): T? = try {
     action()
 } catch (cancelled: CancellationException) {
@@ -59,20 +76,53 @@ class Repository(val api: Api, val cache: OfflineStore) {
         return areas to Study(scenario, route.data, route.meta, winterverse = winter?.data, winterMeta = winter?.meta)
     }
 
-    suspend fun geography(version: String, live: Boolean): Geography = withContext(Dispatchers.IO) {
+    suspend fun catalog(id: String): Envelope<Areas> {
+        val result = api.areas(areaQuery(id))
+        val area = result.data.areas.singleOrNull() ?: throw VersionMismatch()
+        if (area.areaId != id || area.datasetVersion != result.meta.datasetVersion) throw VersionMismatch()
+        return result
+    }
+
+    suspend fun lastWalk(): CachedWalk? {
+        if (safely { cache.read<Boolean>("latest-is-delhi") } == true) {
+            val custom = safely { cache.read<CachedWalk>("delhi-study") }
+            if (custom?.compatible() == true) return custom
+        }
+        val study = cache.read<Study>("study") ?: return null
+        val catalog = cache.read<Envelope<Areas>>("locations") ?: return null
+        return CachedWalk(catalog, study).takeIf { it.compatible() }
+    }
+
+    suspend fun rememberWalk(catalog: Envelope<Areas>, study: Study) {
+        val saved = CachedWalk(catalog, study)
+        if (!saved.compatible()) throw VersionMismatch()
+        val custom = study.scene.walk.areaId != DEMO_AREA_ID
+        if (custom) {
+            cache.write("delhi-study", saved)
+        } else {
+            cache.write("locations", catalog)
+            cache.write("study", study)
+        }
+        cache.write("latest-is-delhi", custom)
+    }
+
+    suspend fun geography(area: Area, live: Boolean): Geography = withContext(Dispatchers.IO) {
+        val version = area.datasetVersion
+        val query = areaQuery(area.areaId)
         suspend fun readLayer(
             name: String,
-            fetch: suspend () -> Envelope<JsonObject>,
+            fetch: suspend (String?) -> Envelope<JsonObject>,
         ): String {
-            if (safely { cache.asset("layers/$name.version") } == version) {
+            if (query == null && safely { cache.asset("layers/$name.version") } == version) {
                 return cache.asset("layers/$name.geojson")
             }
-            val stored = safely { cache.read<Envelope<JsonObject>>(name) }
+            val key = cacheSlot(area.areaId, name)
+            val stored = safely { cache.read<Envelope<JsonObject>>(key) }
             if (stored?.meta?.datasetVersion == version) return stored.data.toString()
             if (!live) throw OfflineOnly()
-            val response = fetch()
+            val response = fetch(query)
             if (response.meta.datasetVersion != version) throw VersionMismatch()
-            cache.write(name, response)
+            safely { cache.write(key, response) }
             return response.data.toString()
         }
         Geography(readLayer("buildings", api::buildings), readLayer("network", api::network), version)

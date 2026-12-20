@@ -78,6 +78,32 @@ def dataset() -> tuple[str, str]:
     return version, digest
 
 
+def delhi_identity(directory: Path) -> dict[str, Any]:
+    """Only the manifest needs to travel alongside an already-built offline image."""
+    path = directory / "manifest.json"
+    if path.resolve() != path or not path.is_file():
+        raise ValueError("Missing or invalid Delhi manifest.")
+    raw = path.read_bytes()
+    document = json.loads(raw)
+    if (
+        not isinstance(document, dict)
+        or document.get("file") != "city.sqlite3"
+        or not isinstance(document.get("version"), str)
+        or not VERSION.fullmatch(document["version"])
+        or type(document.get("bytes")) is not int
+        or document["bytes"] <= 0
+        or not isinstance(document.get("sha256"), str)
+        or not re.fullmatch("[a-f0-9]{64}", document["sha256"])
+    ):
+        raise ValueError("Check the Delhi file name, version, size and SHA-256.")
+    return {
+        "version": document["version"],
+        "bytes": document["bytes"],
+        "sha256": document["sha256"],
+        "manifestSha256": hashlib.sha256(raw).hexdigest(),
+    }
+
+
 def event(body: dict[str, Any]) -> dict[str, Any]:
     """API Gateway HTTP payload v2, using only the public demo route."""
     path = "/api/v1/routes/compare"
@@ -133,6 +159,7 @@ def stage(directory: Path) -> Path:
     template = directory / "template.yaml"
     shutil.copyfile(HERE / template.name, template)
     context = directory / "build" / "context"
+    context.mkdir(parents=True)
     files = [
         (HERE / "Dockerfile", "Dockerfile"),
         (ROOT / "backend/requirements.txt", "requirements.txt"),
@@ -140,14 +167,40 @@ def stage(directory: Path) -> Path:
         (ROOT / "data/manifest.json", "data/manifest.json"),
     ]
     sources = ROOT / "backend" / "helios"
+    city = ROOT / "data/delhi"
+    include_delhi = (
+        city.exists() or city.is_symlink() or (sources / "delhi.py").exists()
+    )
+    if include_delhi:
+        # Never follow a manifest-supplied path or pick up SQLite sidecar files.
+        files.extend(
+            [
+                (city / "manifest.json", "data/delhi/manifest.json"),
+                (city / "city.sqlite3", "data/delhi/city.sqlite3"),
+            ]
+        )
     files.extend(
-        (p, p.relative_to(sources.parent).as_posix()) for p in sources.rglob("*.py")
+        (p, p.relative_to(sources.parent).as_posix())
+        for p in sorted(sources.rglob("*.py"))
     )
     for source, name in files:
         if source.resolve() != source or not source.is_file():
             raise ValueError(f"Invalid build input {name}")
         (context / name).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(source, context / name)
+    if include_delhi:
+        # Verify the actual copy consumed by both the OCI and BuildKit workflows.
+        staged = context / "data/delhi"
+        expected = delhi_identity(staged)
+        with (staged / "city.sqlite3").open("rb") as stream:
+            if (
+                os.fstat(stream.fileno()).st_size != expected["bytes"]
+                or hashlib.file_digest(stream, "sha256").hexdigest()
+                != expected["sha256"]
+            ):
+                raise ValueError(
+                    "The packaged Delhi database differs from its manifest."
+                )
     return template
 
 
@@ -310,7 +363,7 @@ def winter_input() -> dict[str, Any]:
     }
 
 
-def suite(*, oci: bool = False) -> None:
+def suite(*, oci: bool = False, cp_only: bool = False) -> None:
     """Invoke all routes inside the exact local SAM image. Only /tmp is writable."""
     prepare()
     baseline = json.loads((BUILD / "sam-local.json").read_text(encoding="utf-8"))
@@ -324,6 +377,8 @@ def suite(*, oci: bool = False) -> None:
         ),
         "routesSha256": baseline["routesSha256"],
     }
+    if not cp_only:
+        inputs["delhi"] = delhi_identity(ROOT / "data/delhi")
     local = json.loads((BUILD / "env.json").read_text(encoding="utf-8"))["ApiFunction"]
     variables = [
         item for key, value in local.items() for item in ["--env", f"{key}={value}"]
@@ -551,11 +606,18 @@ def main() -> None:
         subs.add_parser(task)
     subs.add_parser("prepare")
     for command in ("invoke", "suite"):
-        subs.add_parser(command).add_argument(
+        sub = subs.add_parser(command)
+        sub.add_argument(
             "--oci",
             action="store_true",
             help="Use the local image loaded from the archive produced by oci.py.",
         )
+        if command == "suite":
+            sub.add_argument(
+                "--cp-only",
+                action="store_true",
+                help="Replay the Connaught Place checks against a pre-Delhi image.",
+            )
     site = subs.add_parser("web")
     site.add_argument("--api-origin", required=True)
     site.add_argument("--web-origin", required=True)
@@ -566,7 +628,7 @@ def main() -> None:
     elif args.action == "prepare":
         prepare()
     elif args.action == "suite":
-        suite(oci=args.oci)
+        suite(oci=args.oci, cp_only=args.cp_only)
     elif args.action == "invoke":
         invoke(args.region, oci=args.oci)
     else:

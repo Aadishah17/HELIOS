@@ -2,7 +2,10 @@ import { defineConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 
-const proxy = { '/api': 'http://127.0.0.1:8000' }
+const localPort = Number(process.env.HELIOS_LOCAL_API_PORT ?? 8000)
+if (!Number.isInteger(localPort) || localPort < 1 || localPort > 65535)
+  throw new Error('HELIOS_LOCAL_API_PORT must be a local port number.')
+const proxy = { '/api': 'http://127.0.0.1:' + localPort }
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],

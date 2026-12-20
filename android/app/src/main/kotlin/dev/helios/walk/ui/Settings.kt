@@ -34,7 +34,7 @@ fun Settings(state: StudioState, studio: Studio, connect: () -> Unit, close: () 
     val context = LocalContext.current
     Section {
         Heading("Walk settings")
-        Note("Demo in ${state.area?.name ?: "the mapped area"}. Reset returns to the original winter morning and removes local building edits.")
+        Note("Reset returns to the original winter morning in Connaught Place and removes local building edits.")
         Primary("Reset demo", Glyph.Rotate) { studio.reset(); close() }
         SwitchRow("Use saved data only", state.storedOnly) {
             if (it) studio.offline() else connect()
@@ -195,6 +195,8 @@ fun SharePanel(state: StudioState, studio: Studio, close: () -> Unit) {
                 }) { Text("Share link") }
             }
             Tiny("Revoke the link or delete its snapshot in Settings.")
+        } else if (area?.canRoute == false) {
+            Note("There is no connected local walk to share here. Choose a different Delhi neighbourhood.")
         } else if (area == null || scene == null || !state.available || state.comparison == null) {
             Note("Reconnect and calculate a walk to share it.")
         } else if (!state.readyToShare) {

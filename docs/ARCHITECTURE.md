@@ -1,6 +1,10 @@
 # One scenario across four modules
 
-HELIOS works from a single neighbourhood, a selected local instant and a versioned set of user inputs. Browser and phone share computations through one [FastAPI application](../backend/helios/main.py). The web client draws the editable skyline. The Android client combines an offline-capable walking list, a native map and device inputs. Each uses the returned ordered route and simulated series.
+Each HELIOS study works from one selected neighbourhood, a selected local instant and a versioned set of user inputs. Browser and phone share computations through one [FastAPI application](../backend/helios/main.py). The web client draws the editable skyline. The Android client combines an offline-capable walking list, a native map and device inputs. Each uses the returned ordered route and simulated series.
+
+## Choosing an area
+
+[Delhi search](../backend/helios/delhi.py) checks the packaged database digest before opening it read-only. The HTTP layer binds a request-local projection and restores the previous context at the end of the request. Each district has a separate dataset version. Route, solar and shadow results must stay with that version. A saved study loads its own area before validation. The [city walk solver](../backend/helios/journeys.py) uses a separate pedestrian graph and leaves the current study untouched. See [the API](API.md#delhi-search-and-city-walks) for the inputs.
 
 ## Runtime and data ownership
 

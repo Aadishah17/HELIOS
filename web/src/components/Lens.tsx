@@ -7,6 +7,7 @@ import { datePart, isStudyDate, lastLensDay, localDay, wallTime } from '../forma
 import { calculate } from '../api'
 import { useOnline } from '../data'
 import { Loading, Warning } from '../ui'
+import { inside } from '../map/geometry'
 import specimen from '../lens/reference.json'
 import Annotation from '../lens/Annotation'
 import { decodeLocal, type LocalImage } from '../lens/image'
@@ -21,6 +22,7 @@ const synthetic: LocalImage = {
 
 function Windows({ input, result }: { input: LensInput; result: LensResult }) {
   const select = useSpace((s) => s.select)
+  const area = useSpace((s) => s.area)
   const nav = useNavigate()
   return (
     <section className="panel-section">
@@ -51,7 +53,9 @@ function Windows({ input, result }: { input: LensInput; result: LensResult }) {
       {input.calibration && !input.calibration.check && (
         <p className="note">No independent check. Fit residual alone cannot establish accuracy.</p>
       )}
-      {!result.inArea && <p className="note">Outside this map. Twin will use a reference scene.</p>}
+      {(!result.inArea || !inside(input.location, area.bounds)) && (
+        <p className="note">Outside this map. Twin will use a reference scene.</p>
+      )}
       {result.candidates.length === 0 ? (
         <Warning error="No plausible match. Check the date, units, tolerances and bearing." />
       ) : null}

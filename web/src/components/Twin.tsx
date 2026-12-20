@@ -392,13 +392,14 @@ export default function Twin({ explore }: { explore: boolean }) {
   const nav = useNavigate()
   const study = useSpace((s) => s.study)
   const set = useSpace((s) => s.set)
-  const winter = !explore && study === 'winterverse'
+  const canRoute = area.routingAvailable !== false
+  const winter = !explore && canRoute && study === 'winterverse'
   return (
     <>
       <h1>{explore ? area.name : 'City Twin'}</h1>
       {explore ? (
         <p className="intro">{area.city} · Select a street or building to inspect its sunlight.</p>
-      ) : (
+      ) : canRoute ? (
         <div className="action-row study-tabs">
           <button
             className="secondary"
@@ -417,9 +418,9 @@ export default function Twin({ explore }: { explore: boolean }) {
             Winterverse
           </button>
         </div>
-      )}
+      ) : null}
       <Reconstruction />
-      {!explore && walk.winterWalk && <WinterWalkPanel />}
+      {!explore && canRoute && walk.winterWalk && <WinterWalkPanel />}
       {winter ? (
         <Winterverse />
       ) : (
@@ -427,7 +428,7 @@ export default function Twin({ explore }: { explore: boolean }) {
           {!explore && (
             <>
               <Editor />
-              {walk.edits.length > 0 && !frozen && <Impact />}
+              {canRoute && walk.edits.length > 0 && !frozen && <Impact />}
             </>
           )}
           <Presets />
@@ -474,7 +475,7 @@ export default function Twin({ explore }: { explore: boolean }) {
             Edit skyline
           </button>
         )}
-        {!explore && !winter && (
+        {canRoute && !explore && !winter && (
           <button className="secondary" onClick={() => set({ study: 'winterverse' })}>
             <Snowflake size={17} />
             Study effects

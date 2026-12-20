@@ -54,7 +54,7 @@ class NativeFlowTest {
     }
 
     @Test fun controlsHaveLabelsTouchTargetsAndReadableForegroundColors() {
-        for (label in listOf("Open shared snapshot", "Share this walk", "Settings and diagnostics")) {
+        for (label in listOf("Search Delhi", "Open shared snapshot", "Share this walk", "Settings and diagnostics")) {
             ui.onNodeWithContentDescription(label).assertHasClickAction()
                 .assertHeightIsAtLeast(48.dp).assertWidthIsAtLeast(48.dp)
         }
@@ -67,6 +67,20 @@ class NativeFlowTest {
                 assertTrue("Foreground contrast is $contrast", contrast >= 4.5)
             }
         }
+    }
+
+    @Test fun offlineLocatorNeverReplacesThePublicDemoOrStartsRequests() {
+        val before = studio.state.value
+        ui.onNodeWithContentDescription("Search Delhi").performClick()
+        waitFor { it.locator != null }
+        ui.onNodeWithText("Delhi NCT").assertIsDisplayed()
+        ui.onNodeWithText("Connaught Place demo works offline", substring = true).assertExists()
+        assertTrue(studio.state.value.busy.isEmpty())
+        ui.onNodeWithContentDescription("Close Delhi search").performClick()
+        waitFor { it.locator == null }
+        assertEquals(before.study, studio.state.value.study)
+        assertEquals(before.scenario, studio.state.value.scenario)
+        assertTrue(studio.state.value.storedOnly)
     }
 
     @Test fun offlineThermalOffersLegibleTextAndBothSeasonalLayers() {

@@ -31,6 +31,7 @@ export type Dialog =
   | 'diagnostics'
   | 'layers'
   | 'search'
+  | 'city-walk'
   | 'details'
 export type Pick = 'origin' | 'destination' | 'inspect' | 'move' | 'add'
 export type Command =
@@ -60,7 +61,9 @@ type PickSaved = {
 type PickShare = { shareId: Share['shareId']; expiresAt: string }
 type Message = { text: string; error?: boolean }
 interface Session {
+  demoArea: Area
   area: Area
+  switchArea: (area: Area) => void
   walk: Walk
   point: Coord
   building: Building | null
@@ -95,7 +98,7 @@ interface Session {
   undo: () => void
   redo: () => void
   select: (lens: Selection) => void
-  open: (snapshot: Envelope<Snapshot>) => void
+  open: (snapshot: Envelope<Snapshot>, area?: Area) => void
   reset: () => void
 }
 
@@ -103,6 +106,7 @@ export const thermalLayers: Layer[] = ['direct', 'shade', 'daily', 'comfort', 'w
 
 function defaults(area: Area) {
   return {
+    area,
     walk: area.demo,
     point: area.inspection,
     building: null,
@@ -119,7 +123,7 @@ function defaults(area: Area) {
       buildings: true,
       shadows: true,
       labels: true,
-      routes: true,
+      routes: area.routingAvailable !== false,
       exposure: false,
     },
     mode3d: true,
@@ -137,13 +141,14 @@ function defaults(area: Area) {
   }
 }
 
-export function makeSpace(area: Area) {
+export function makeSpace(demoArea: Area) {
   // A dismissed dialog can still finish a save. Persist changes in the same
   // order as the workspace, even if a new dialog opens during a slow write.
   let writing = Promise.resolve()
   return createStore<Session>((set, get) => ({
-    ...defaults(area),
-    area,
+    ...defaults(demoArea),
+    demoArea,
+    switchArea: (area) => set(defaults(area)),
     saved: [],
     updateSaved: async (edit) => {
       const saved = edit(get().saved)
@@ -187,7 +192,7 @@ export function makeSpace(area: Area) {
           ? {}
           : {
               walk: { ...state.walk, edits },
-              activeEdit: active ?? edits.at(-1)?.id ?? area.parcel.id,
+              activeEdit: active ?? edits.at(-1)?.id ?? state.area.parcel.id,
               before: [...state.before.slice(-29), state.walk.edits],
               after: [],
               picking: null,
@@ -200,7 +205,7 @@ export function makeSpace(area: Area) {
         if (!edits || state.frozen) return {}
         return {
           walk: { ...state.walk, edits },
-          activeEdit: edits.at(-1)?.id ?? area.parcel.id,
+          activeEdit: edits.at(-1)?.id ?? state.area.parcel.id,
           before: state.before.slice(0, -1),
           after: [...state.after, state.walk.edits],
         }
@@ -211,13 +216,13 @@ export function makeSpace(area: Area) {
         if (!edits || state.frozen) return {}
         return {
           walk: { ...state.walk, edits },
-          activeEdit: edits.at(-1)?.id ?? area.parcel.id,
+          activeEdit: edits.at(-1)?.id ?? state.area.parcel.id,
           before: [...state.before, state.walk.edits],
           after: state.after.slice(0, -1),
         }
       }),
     select: (lens) => {
-      const { walk, frozen } = get()
+      const { walk, frozen, area } = get()
       if (frozen) return
       const point = inside(lens.input.location, area.bounds) ? lens.input.location : area.inspection
       set({
@@ -229,10 +234,10 @@ export function makeSpace(area: Area) {
         building: null,
         picking: null,
         command: { type: 'focus', point },
-        study: 'winterverse',
+        study: area.routingAvailable === false ? 'skyline' : 'winterverse',
       })
     },
-    open: (envelope) => {
+    open: (envelope, area = get().area) => {
       validateSnapshot(envelope, area)
       const { scenario } = envelope.data
       set({
@@ -253,7 +258,7 @@ export function makeSpace(area: Area) {
         activeEdit: scenario.walk.edits[0]?.id ?? area.parcel.id,
       })
     },
-    reset: () => set({ ...defaults(area), notice: { text: 'Winter walk restored.' } }),
+    reset: () => set({ ...defaults(demoArea), notice: { text: 'Winter walk restored.' } }),
   }))
 }
 

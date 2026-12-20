@@ -1,5 +1,7 @@
 # HELIOS web
 
+Use the [Delhi selector](../web/src/delhi/Delhi.tsx) with the local API. You can search by name, place a pin by touch or use the keyboard. The [browser tests](../web/e2e/delhi.spec.ts) cover narrow displays, network retries, city walking estimates, returning to the original walk and the accessible name of the area selector.
+
 ## Design and performance choices
 
 The laptop is the initial planning surface over broadband. Mobile 4G users retain the same interactive route summary and controls. The HELIOS web maintainer owns WCAG 2.2 AA review. The public, login-free app has no search-indexing dependency.

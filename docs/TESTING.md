@@ -1,5 +1,19 @@
 # Release verification
 
+## Delhi release checks
+
+On 20 December 2026, the [local release](../README.md#explore-delhi-locally) used index `dl-261219-e89c400a6`. Rebuilding from the [documented extract](DATA_SOURCES.md#delhi-nct-index) reproduced the database and manifest byte for byte. The hosted demo still uses Connaught Place.
+
+| Check | Local result |
+| --- | --- |
+| Service and API | 170 tests passed with 95% coverage. Windows skipped the Unix socket check. The schema, example responses, walk reference and 14 winter scenarios matched. |
+| Web | 106 unit tests and 25 Chromium cases passed, including keyboard access, reconnect and the [Khan Market walk](evidence/web/delhi-walk.png). The production build and dependency audit passed. |
+| Android | 32 JVM tests passed with the directory check enabled. Lint and both debug builds passed. On an API 37 emulator, 10 native and storage tests, two service tests and the [Delhi flow](../android/app/src/androidTest/kotlin/dev/helios/walk/DelhiFlowTest.kt) passed. |
+| Handoffs | The browser and emulator completed two round trips, including the cold wave. Both clients cleared their test data. |
+| Packaging | 61 infrastructure tests passed. SAM template validation and offline staging checked the packaged index. Docker was unavailable for a fresh Lambda image build. |
+
+To include the JVM service check, start the local API on port 8000 and run `testDebugUnitTest` from `android` with `HELIOS_DEBUG_ORIGIN=http://127.0.0.1:8000` and `HELIOS_ANDROID_DELHI_TEST=true`. Unset both before building for the emulator so it reaches the host via `10.0.2.2`. See the [device instructions](ANDROID.md#reproduce-device-checks).
+
 ## Offline and reconnect checks, 20 December 2026
 
 The public website returned HTTP 429 during both a demo download and a Thermal refresh. The [web client tests](../web/test/api.test.ts) cover pacing, a single retry after a short delay, cancellation, timeouts and the exclusion of private requests. The new [browser case](../web/e2e/flows.spec.ts) interrupts the first grid request. Chromium, Firefox and WebKit each recovered automatically. All 90 unit tests and 62 browser cases passed.

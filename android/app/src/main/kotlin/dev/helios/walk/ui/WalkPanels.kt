@@ -54,15 +54,22 @@ fun Explore(state: StudioState, studio: Studio, share: () -> Unit) {
             Primary("Share result back", Glyph.Share, enabled = state.readyToShare, onClick = share)
             HorizontalDivider(color = Edge)
         }
-        ComparisonSummary(state)
-        Primary(
-            if (state.available && !state.shared) "Compare walks" else "View walking steps",
-            Glyph.Route, enabled = state.comparison != null || state.available,
-        ) {
-            if (state.available && !state.shared && Work.Compare !in state.busy && state.comparison == null) studio.calculate()
-            studio.requestTab(Tab.Route)
+        if (area.canRoute) {
+            ComparisonSummary(state)
+            Primary(
+                if (state.available && !state.shared) "Compare walks" else "View walking steps",
+                Glyph.Route, enabled = state.comparison != null || state.available,
+            ) {
+                if (state.available && !state.shared && Work.Compare !in state.busy && state.comparison == null) studio.calculate()
+                studio.requestTab(Tab.Route)
+            }
+            WinterLink(state, studio)
+        } else {
+            CoverageMessage(area)
+            Primary("Explore thermal map", Glyph.Thermal) { studio.requestTab(Tab.Thermal) }
         }
-        WinterLink(state, studio)
+        NeighbourhoodLink(area, studio)
+        if (area.canRoute) area.coverageNote?.takeIf { it.isNotBlank() }?.let { Tiny(it, Dawn) }
     }
     HorizontalDivider(color = Edge)
     Section {
@@ -101,6 +108,29 @@ fun Explore(state: StudioState, studio: Studio, share: () -> Unit) {
         Tiny("${area.estimatedPct.fixed(0)}% of building heights estimated. Modelled daylight excludes trees and traffic.")
         state.shadows?.value?.meta?.warnings?.forEach { Tiny(it, Dawn) }
     }
+}
+
+@Composable
+private fun NeighbourhoodLink(area: Area, studio: Studio) {
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 56.dp).clip(RoundedCornerShape(14.dp))
+            .clickable(role = Role.Button) { studio.openLocator() }.padding(horizontal = 12.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Mark(Glyph.Search, color = Gold)
+        Column(Modifier.weight(1f)) {
+            Text("Explore Delhi", style = MaterialTheme.typography.titleMedium)
+            Tiny("Current area · ${area.name}")
+        }
+        Mark(Glyph.Next, color = Muted)
+    }
+}
+
+@Composable
+internal fun CoverageMessage(area: Area) {
+    Heading("No connected walk here")
+    area.coverageNote?.takeIf { it.isNotBlank() }?.let { Note(it, Dawn) }
+    Note("You can still inspect sunlight, shadows and outdoor points. Route comparisons and Winterverse need a connected walking path.")
 }
 
 @Composable
@@ -241,6 +271,14 @@ internal fun TimeControls(state: StudioState, studio: Studio) {
 fun RoutePanel(state: StudioState, studio: Studio) {
     val area = state.area ?: return
     val walk = state.walk ?: return
+    if (!area.canRoute) {
+        Section {
+            CoverageMessage(area)
+            Primary("Choose another area", Glyph.Search) { studio.openLocator() }
+            TextButton(onClick = { studio.openLocator(acrossCity = true) }) { Text("Preview a walk across Delhi") }
+        }
+        return
+    }
     var choose by rememberSaveable { mutableStateOf<Target?>(null) }
     var options by rememberSaveable { mutableStateOf(false) }
     var following by rememberSaveable { mutableStateOf(false) }
@@ -269,6 +307,7 @@ fun RoutePanel(state: StudioState, studio: Studio) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 LocationAction(state, studio, start = true)
                 TextButton(onClick = { options = !options }) { Text(if (options) "Hide settings" else "Walk settings") }
+                TextButton(onClick = { studio.openLocator(acrossCity = true) }) { Text("Preview a walk across Delhi") }
             }
         }
         if (options && !locked) WalkSettings(state, studio)

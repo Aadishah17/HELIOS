@@ -36,6 +36,7 @@ describe('OpenAPI v1 contract', () => {
       'locations',
       'geography/buildings',
       'geography/network',
+      'geography/delhi',
       'scenarios/{id}',
     ]
     const post = [
@@ -45,6 +46,7 @@ describe('OpenAPI v1 contract', () => {
       'shadows/compare',
       'routes/compare',
       'routes/calculate',
+      'routes/delhi',
       'thermal/grid',
       'thermal/point',
       'thermal/discover',

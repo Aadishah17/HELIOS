@@ -10,6 +10,24 @@ import { Modal } from '../ui'
 type Endpoint = 'origin' | 'destination'
 export function PlacePicker({ endpoint, close }: { endpoint?: Endpoint; close: () => void }) {
   const area = useSpace((s) => s.area)
+  return (
+    <Modal
+      title={
+        endpoint === 'origin'
+          ? 'Start your walk'
+          : endpoint
+            ? 'Choose a destination'
+            : 'Search ' + area.name
+      }
+      close={close}
+    >
+      <Nearby {...(endpoint && { endpoint })} close={close} />
+    </Modal>
+  )
+}
+
+export function Nearby({ endpoint, close }: { endpoint?: Endpoint; close: () => void }) {
+  const area = useSpace((s) => s.area)
   const frozen = useLocked()
   const set = useSpace((s) => s.set)
   const change = useSpace((s) => s.change)
@@ -37,16 +55,7 @@ export function PlacePicker({ endpoint, close }: { endpoint?: Endpoint; close: (
     close()
   }
   return (
-    <Modal
-      title={
-        endpoint === 'origin'
-          ? 'Start your walk'
-          : endpoint
-            ? 'Choose a destination'
-            : 'Search ' + area.name
-      }
-      close={close}
-    >
+    <>
       <label className="input-with-icon">
         <Search size={18} />
         <input
@@ -80,7 +89,7 @@ export function PlacePicker({ endpoint, close }: { endpoint?: Endpoint; close: (
                   <small>{p.kind.replaceAll('_', ' ')}</small>
                 </span>
               </button>
-              {!endpoint && !frozen ? (
+              {!endpoint && !frozen && area.routingAvailable !== false ? (
                 <div className="actions">
                   <button
                     className="badge"
@@ -108,7 +117,7 @@ export function PlacePicker({ endpoint, close }: { endpoint?: Endpoint; close: (
           <p>No results in this area. Try a shorter name or select a point on the map.</p>
         )}
       </div>
-    </Modal>
+    </>
   )
 }
 export function Endpoints() {

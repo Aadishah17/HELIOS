@@ -277,10 +277,37 @@ export function WalkSummary({ inline = false }: { inline?: boolean }) {
 
 export default function RoutePanel() {
   const { walk, paths, moving, comparison } = useData()
+  const area = useSpace((s) => s.area)
   const set = useSpace((s) => s.set)
   const layers = useSpace((s) => s.layers)
   const change = useSpace((s) => s.change)
   const frozen = useLocked()
+  const cityWalk = (
+    <button
+      className="link city-walk-link"
+      onClick={() => set({ dialog: 'city-walk', playing: false })}
+    >
+      <RouteIcon size={15} />
+      City walk
+    </button>
+  )
+  if (area.routingAvailable === false)
+    return (
+      <>
+        <h1>Local walks unavailable</h1>
+        <p className="coverage-note" role="status">
+          {area.coverageNote || 'There is no connected walking network here.'}
+        </p>
+        <p className="intro">
+          Explore sunlight and the thermal map here, or choose another neighbourhood to compare
+          walks.
+        </p>
+        <button className="primary" onClick={() => set({ dialog: 'search', playing: false })}>
+          Search Delhi
+        </button>
+        {cityWalk}
+      </>
+    )
   return (
     <>
       <div className="panel-heading route-heading">
@@ -325,7 +352,13 @@ export default function RoutePanel() {
           <Footprints size={14} />
           {(walk.speedMps * 3.6).toFixed(1)} km/h
         </span>
+        {cityWalk}
       </div>
+      {area.coverageNote && (
+        <p className="coverage-note" role="status">
+          {area.coverageNote}
+        </p>
+      )}
       <Endpoints />
       {walk.winterWalk ? <WinterWalkPanel /> : <Preference key={frozen ? 'locked' : 'editable'} />}
       {!frozen && !walk.winterWalk && (

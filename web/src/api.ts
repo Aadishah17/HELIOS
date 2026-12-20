@@ -5,6 +5,9 @@ import type {
   Comparison,
   Coord,
   DaySample,
+  DelhiIndex,
+  DelhiRoute,
+  DelhiWalk,
   Envelope,
   Grid,
   LensInput,
@@ -32,6 +35,7 @@ export const webOrigin = import.meta.env.VITE_WEB_URL || 'https://helios.example
 type Read = {
   health: { status: 'ok' }
   locations: { areas: Area[] }
+  'geography/delhi': DelhiIndex
   'geography/buildings': Buildings
   'geography/network': Network
 }
@@ -42,6 +46,7 @@ type Calculation = {
   'shadows/calculate': [Scene, Shadows]
   'shadows/compare': [Scene, { before: Shadows; after: Shadows }]
   'routes/calculate': [Walk, Route]
+  'routes/delhi': [DelhiWalk, DelhiRoute]
   'routes/compare': [Walk, Comparison]
   'thermal/grid': [{ scene: Scene; resolution: number }, Grid]
   'thermal/point': [{ scene: Scene; point: Coord }, PointResult]
@@ -77,6 +82,7 @@ function endpoint(path: string) {
 
 type Options = {
   signal?: AbortSignal | undefined
+  areaId?: string | undefined
   body?: unknown
   ownerKey?: string
   remove?: boolean
@@ -98,9 +104,31 @@ export function waitForCapacity(ms: number, signal: AbortSignal) {
   })
 }
 
+// Public queries share one budget across map updates, downloads and reconnects.
+// Leave room under the gateway's 12-request burst and 5 requests/second limit.
+const burst = 8
+const refillMs = 250
+let available = burst
+let lastRefill = 0
+
+async function reserveCapacity(cost: number, signal: AbortSignal) {
+  for (;;) {
+    signal.throwIfAborted()
+    const now = performance.now()
+    available = Math.min(burst, available + (now - lastRefill) / refillMs)
+    lastRefill = now
+    if (available >= cost) {
+      available -= cost
+      return
+    }
+    // Recheck on wake. Other queries can wake together after a suspended tab.
+    await waitForCapacity(Math.ceil((cost - available) * refillMs), signal)
+  }
+}
+
 async function request<T>(
   path: string,
-  { signal, body, ownerKey, remove, repeatable }: Options = {},
+  { signal, areaId, body, ownerKey, remove, repeatable }: Options = {},
 ): Promise<Envelope<T>> {
   const headers = new Headers({ Accept: 'application/json' })
   if (body !== undefined) headers.set('Content-Type', 'application/json')
@@ -117,6 +145,13 @@ async function request<T>(
   }
   const deadline = signal ? AbortSignal.any([signal, timeout]) : timeout
   const url = endpoint(path)
+  // Only a coarse public map tile is permitted in the URL. Keep the default demo
+  // query-free so previously downloaded copies work without the Delhi dataset.
+  if (areaId !== undefined && areaId !== 'connaught-place') {
+    if (!/^delhi-\d{5}-\d{5}$/.test(areaId))
+      throw new ServiceError('Select a neighbourhood within Delhi.', 400)
+    url.searchParams.set('areaId', areaId)
+  }
   const options: RequestInit = {
     method: remove ? 'DELETE' : body === undefined ? 'GET' : 'POST',
     headers,
@@ -127,8 +162,15 @@ async function request<T>(
     signal: deadline,
     ...(body !== undefined && { body: JSON.stringify(body) }),
   }
-  const send = () => fetch(url, options).catch(transportError)
-  let response = await send()
+  const send = async () => {
+    if (repeatable && url.origin !== location.origin) {
+      // Cross-origin JSON POSTs can send OPTIONS before the calculation.
+      await reserveCapacity(body === undefined ? 1 : 2, deadline)
+      deadline.throwIfAborted()
+    }
+    return fetch(url, options)
+  }
+  let response = await send().catch(transportError)
   // A gateway burst limit can clear quickly. Keep the original deadline and
   // never replay a save, a capability request or an ambiguous network failure.
   if (repeatable && response.status === 429) {
@@ -136,7 +178,7 @@ async function request<T>(
     if (Number.isInteger(seconds) && seconds >= 0 && seconds <= 2) {
       await response.body?.cancel().catch(() => undefined)
       await waitForCapacity(Math.max(1, seconds) * 1000, deadline).catch(transportError)
-      response = await send()
+      response = await send().catch(transportError)
     }
   }
   if (remove && response.status === 204) return undefined as never
@@ -162,8 +204,23 @@ async function request<T>(
   return value as Envelope<T>
 }
 
-export function read<K extends keyof Read>(path: K, signal?: AbortSignal) {
-  return request<Read[K]>(path, { signal, repeatable: true })
+export function read<K extends keyof Read>(path: K, signal?: AbortSignal, areaId?: string) {
+  return request<Read[K]>(path, { signal, areaId, repeatable: true })
+}
+
+export async function readArea(areaId: string, signal: AbortSignal) {
+  const { data, meta } = await read('locations', signal, areaId)
+  const area = data.areas?.[0]
+  if (
+    !area ||
+    area.areaId !== areaId ||
+    !area.datasetVersion ||
+    area.datasetVersion !== meta.datasetVersion ||
+    area.demo?.areaId !== areaId ||
+    area.demo.datasetVersion !== area.datasetVersion
+  )
+    throw new ServiceError('HELIOS returned a different neighbourhood. Try again.', 409)
+  return area
 }
 
 export function calculate<K extends keyof Calculation>(

@@ -27,6 +27,8 @@ fun shareCode(value: String, host: String, manual: Boolean = false): String? {
 }
 
 fun Scenario.requiresConsent(area: Area): Boolean {
+    // Even a generated Delhi walk discloses the neighbourhood selected by the user.
+    if (area.areaId != DEMO_AREA_ID) return true
     val publicPoints = setOf(area.demo.origin, area.demo.destination)
     val known = publicPoints + area.center + area.inspection
     return setOf(walk.origin, walk.destination) != publicPoints ||

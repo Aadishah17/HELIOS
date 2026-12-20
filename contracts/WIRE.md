@@ -44,6 +44,12 @@ POST /simulation/compare body {walk:Walk,point:Coord} -> {before:{comparison:Com
 
 Lens and persistence contract follows.
 
+## Delhi and neighbourhoods
+
+`GET /geography/delhi` returns `version`, `bounds`, `boundary` and `places`. Clients search the directory locally. For a neighbourhood study, pass the same optional `areaId` (for example `delhi-77239-28612`) to `GET /locations`, `GET /geography/buildings` and `GET /geography/network`. Omit it for the Connaught Place demo. Use the selected area's dataset version in its scenes.
+
+`POST /routes/delhi` accepts `origin` and `destination` as longitude/latitude pairs and `speedMps` from 0.6 to 2.5. It returns `line`, `distanceM`, `durationSeconds`, `originSnapM` and `destinationSnapM`. The two snap distances are gaps to the mapped path, excluded from distance and time. The city preview leaves the current sunlight study unchanged.
+
 ## Lens
 
 Location and date required, bounds for Lens are India including locations outside the dataset. Angles in degrees clockwise from true north. A photo stays on device. Inputs are numeric measurements only. Coordinates in original decoded image pixels and in metres on the ground. True north calibration is the compass bearing of positive ground Y, positive X points to its right. No assumed direction if null.

@@ -2,10 +2,10 @@ import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import { QRCodeSVG } from 'qrcode.react'
 import { Bookmark, Check, Copy, QrCode, RotateCcw, Trash2 } from 'lucide-react'
-import { message, scenarios, ServiceError, shareToken, webOrigin } from '../api'
+import { message, readArea, scenarios, ServiceError, shareToken, webOrigin } from '../api'
 import { useData } from '../data'
 import { type LocalSave, useSpace, thermalLayers } from '../state'
-import type { Coord, Envelope, Share, Snapshot, SnapshotInput } from '../contracts'
+import type { Area, Coord, Envelope, Share, Snapshot, SnapshotInput } from '../contracts'
 import {
   identicalPoint,
   isDemo,
@@ -61,7 +61,8 @@ export default function ShareTools() {
   const dialog = useSpace((s) => s.dialog)
   const saved = useSpace((s) => s.saved)
   const updateSaved = useSpace((s) => s.updateSaved)
-  const area = useSpace((s) => s.area)
+  const activeArea = useSpace((s) => s.area)
+  const demoArea = useSpace((s) => s.demoArea)
   const point = useSpace((s) => s.point)
   const online = useOnline()
   const camera = useSpace((s) => s.camera)
@@ -86,7 +87,9 @@ export default function ShareTools() {
   const [busy, progress] = useState(false)
   const active = useRef<AbortController | null>(null)
   useLayoutEffect(() => () => active.current?.abort(), [])
-  const [copy, choose] = useState<SnapshotInput>()
+  const [savedScene, choose] = useState<{ scenario: SnapshotInput; area: Area }>()
+  const area = savedScene?.area ?? activeArea
+  const copy = savedScene?.scenario
   const [confirm, setConfirm] = useState<string>()
   const [w, s, e, n] = area.bounds
   const source: SnapshotInput = copy ?? {
@@ -112,11 +115,13 @@ export default function ShareTools() {
     (edit) => !identicalPoint(edit.center, area.parcel.center),
   )
   const needsChoice =
+    area.areaId !== demoArea.areaId ||
     !isDemo(area, scene.walk) ||
     !identicalPoint(area.inspection, scene.point) ||
     customBuildings.length > 0 ||
     Boolean(scene.lens && !knownLensPoint)
   const locations = JSON.stringify([
+    area.areaId,
     scene.walk.origin,
     scene.walk.destination,
     scene.point,
@@ -161,8 +166,17 @@ export default function ShareTools() {
       progress(false)
     }
   }
-  function restore(result: Envelope<Snapshot>) {
-    open(result)
+  async function snapshotArea(result: Envelope<Snapshot>, signal: AbortSignal) {
+    const id = result.data.scenario?.walk?.areaId
+    if (id === activeArea.areaId) return activeArea
+    if (id === demoArea.areaId) return demoArea
+    if (!id) throw new ServiceError('The saved walk has no neighbourhood.', 409)
+    return readArea(id, signal)
+  }
+  async function restore(result: Envelope<Snapshot>, signal: AbortSignal) {
+    const target = await snapshotArea(result, signal)
+    if (signal.aborted) return
+    open(result, target)
     const layer = result.data.scenario.layer
     navigate(
       thermalLayers.some((t) => t === layer)
@@ -194,7 +208,7 @@ export default function ShareTools() {
       await updateSaved((records) => [created, ...records])
       if (signal.aborted) return
       setCurrent(record)
-      choose(snapshot.scenario)
+      choose({ scenario: snapshot.scenario, area })
     }
     if (dialog === 'save') {
       set({ notice: { text: 'Saved to this tab. Open Saved to restore the walk.' } })
@@ -252,7 +266,7 @@ export default function ShareTools() {
             e.preventDefault()
             void run(async (signal) => {
               const result = await scenarios.resolve(code, signal)
-              if (!signal.aborted) restore(result)
+              if (!signal.aborted) await restore(result, signal)
             })
           }}
         >
@@ -331,6 +345,8 @@ export default function ShareTools() {
               No photograph or GPS trace is included.
             </p>
             <dl className="metrics">
+              <dt>Neighbourhood</dt>
+              <dd>{area.name}</dd>
               <dt>From</dt>
               <dd>{placeName(area.places, scene.walk.origin)}</dd>
               <dt>To</dt>
@@ -500,7 +516,7 @@ export default function ShareTools() {
               onClick={() =>
                 void run(async (signal) => {
                   const result = await scenarios.open(record.id, record.ownerKey, signal)
-                  if (!signal.aborted) restore(result)
+                  if (!signal.aborted) await restore(result, signal)
                 })
               }
             >
@@ -514,9 +530,11 @@ export default function ShareTools() {
                 void run(async (signal) => {
                   const result = await scenarios.open(record.id, record.ownerKey, signal)
                   if (signal.aborted) return
-                  validateSnapshot(result, area)
+                  const target = await snapshotArea(result, signal)
+                  if (signal.aborted) return
+                  validateSnapshot(result, target)
                   setCurrent(record)
-                  choose(result.data.scenario)
+                  choose({ scenario: result.data.scenario, area: target })
                   set({ dialog: 'share' })
                 })
               }

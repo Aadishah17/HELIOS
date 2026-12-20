@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "HELIOS",
-    "description": "Plan a sunlit walk with the versioned Connaught Place model. Points are longitude, latitude. Times require an explicit offset. Angles use degrees clockwise from true north. Every response includes a trace ID. No photographs are accepted.",
+    "description": "Explore Delhi NCT with a local sunlight model. Points are longitude, latitude. Times require an explicit offset. Angles use degrees clockwise from true north. Every response includes a trace ID. No photographs are accepted.",
     "version": "1.1.0"
   },
   "servers": [
@@ -170,8 +170,23 @@
           "Geography"
         ],
         "summary": "Locations",
-        "description": "Return the supported area, searchable places and repeatable demo inputs.",
+        "description": "Return the selected study window, searchable places and repeatable walk inputs.",
         "operationId": "locations_api_v1_locations_get",
+        "parameters": [
+          {
+            "name": "areaId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^(connaught-place|delhi-[0-9]{5}-[0-9]{5})$",
+              "description": "Default Connaught Place, or delhi-LON-LAT rounded to thousandths of a degree.",
+              "default": "connaught-place",
+              "title": "Areaid"
+            },
+            "description": "Default Connaught Place, or delhi-LON-LAT rounded to thousandths of a degree."
+          }
+        ],
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -324,6 +339,21 @@
         "summary": "Buildings",
         "description": "Get all licensed building footprints including the solar buffer.",
         "operationId": "buildings_api_v1_geography_buildings_get",
+        "parameters": [
+          {
+            "name": "areaId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^(connaught-place|delhi-[0-9]{5}-[0-9]{5})$",
+              "description": "Default Connaught Place, or delhi-LON-LAT rounded to thousandths of a degree.",
+              "default": "connaught-place",
+              "title": "Areaid"
+            },
+            "description": "Default Connaught Place, or delhi-LON-LAT rounded to thousandths of a degree."
+          }
+        ],
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -476,6 +506,21 @@
         "summary": "Network",
         "description": "Get bounded street context, walkable paths, crossings, public seats and parks.",
         "operationId": "network_api_v1_geography_network_get",
+        "parameters": [
+          {
+            "name": "areaId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^(connaught-place|delhi-[0-9]{5}-[0-9]{5})$",
+              "description": "Default Connaught Place, or delhi-LON-LAT rounded to thousandths of a degree.",
+              "default": "connaught-place",
+              "title": "Areaid"
+            },
+            "description": "Default Connaught Place, or delhi-LON-LAT rounded to thousandths of a degree."
+          }
+        ],
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -483,6 +528,320 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Reply_Network_"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid JSON",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing owner capability",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Owner capability rejected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Record unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Stale version",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Record expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request or result too large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Send JSON",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid input or no route",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Service error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Unavailable dataset or storage",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Time limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/geography/delhi": {
+      "get": {
+        "tags": [
+          "Geography"
+        ],
+        "summary": "Delhi Index",
+        "description": "Return the NCT outline and local place index for citywide search.",
+        "operationId": "delhi_index_api_v1_geography_delhi_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reply_DelhiIndex_"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid JSON",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing owner capability",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Owner capability rejected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Record unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Stale version",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Record expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request or result too large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Send JSON",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid input or no route",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Service error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Unavailable dataset or storage",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Time limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/routes/delhi": {
+      "post": {
+        "tags": [
+          "Routes"
+        ],
+        "summary": "Delhi Walk",
+        "description": "Follow connected mapped streets. Exposure estimates apply only inside a local study.",
+        "operationId": "delhi_walk_api_v1_routes_delhi_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DelhiWalk"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reply_DelhiRoute_"
                 }
               }
             }
@@ -3782,6 +4141,28 @@
           "estimatedPct": {
             "type": "number",
             "title": "Estimatedpct"
+          },
+          "routingAvailable": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Routingavailable"
+          },
+          "coverageNote": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Coveragenote"
           }
         },
         "additionalProperties": false,
@@ -4214,6 +4595,104 @@
         "type": "array",
         "maxItems": 2,
         "minItems": 2
+      },
+      "DelhiIndex": {
+        "properties": {
+          "version": {
+            "type": "string",
+            "title": "Version"
+          },
+          "bounds": {
+            "$ref": "#/components/schemas/BBox"
+          },
+          "boundary": {
+            "items": {
+              "items": {
+                "$ref": "#/components/schemas/Coord"
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Boundary"
+          },
+          "places": {
+            "items": {
+              "$ref": "#/components/schemas/Place"
+            },
+            "type": "array",
+            "title": "Places"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "version",
+          "bounds",
+          "boundary",
+          "places"
+        ],
+        "title": "DelhiIndex"
+      },
+      "DelhiRoute": {
+        "properties": {
+          "line": {
+            "items": {
+              "$ref": "#/components/schemas/Coord"
+            },
+            "type": "array",
+            "title": "Line"
+          },
+          "distanceM": {
+            "type": "number",
+            "title": "Distancem"
+          },
+          "durationSeconds": {
+            "type": "number",
+            "title": "Durationseconds"
+          },
+          "originSnapM": {
+            "type": "number",
+            "title": "Originsnapm"
+          },
+          "destinationSnapM": {
+            "type": "number",
+            "title": "Destinationsnapm"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "line",
+          "distanceM",
+          "durationSeconds",
+          "originSnapM",
+          "destinationSnapM"
+        ],
+        "title": "DelhiRoute"
+      },
+      "DelhiWalk": {
+        "properties": {
+          "origin": {
+            "$ref": "#/components/schemas/Coord"
+          },
+          "destination": {
+            "$ref": "#/components/schemas/Coord"
+          },
+          "speedMps": {
+            "type": "number",
+            "maximum": 2.5,
+            "minimum": 0.6,
+            "title": "Speedmps"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "origin",
+          "destination",
+          "speedMps"
+        ],
+        "title": "DelhiWalk"
       },
       "Detour": {
         "properties": {
@@ -5188,6 +5667,40 @@
           "data"
         ],
         "title": "Reply[Comparison]"
+      },
+      "Reply_DelhiIndex_": {
+        "properties": {
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          },
+          "data": {
+            "$ref": "#/components/schemas/DelhiIndex"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "meta",
+          "data"
+        ],
+        "title": "Reply[DelhiIndex]"
+      },
+      "Reply_DelhiRoute_": {
+        "properties": {
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          },
+          "data": {
+            "$ref": "#/components/schemas/DelhiRoute"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "meta",
+          "data"
+        ],
+        "title": "Reply[DelhiRoute]"
       },
       "Reply_Grid_": {
         "properties": {
